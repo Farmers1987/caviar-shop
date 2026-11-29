@@ -2,6 +2,8 @@
 //   GET /api/dpd-check                          read-only: does the token work, which services
 //   GET /api/dpd-check?action=test&key=…        creates ONE test shipment + label, never a pickup
 //   GET /api/dpd-check?action=remove&id=…&key=… removes a shipment from the DPD list
+//   GET /api/dpd-check?action=order&session=cs_test_…&key=…  runs the order step (mails + DPD) for a
+//       paid SANDBOX checkout, because Stripe cannot reach the site while the Vercel lock is on.
 // The test actions only work while DPD_TEST_KEY is set in Vercel (delete it after testing).
 // Without a pickup request DPD sends no courier; the test shipment is addressed to Dirva and
 // named "TEST – NESIŲSTI", so it is easy to recognise in esiunta.dpd.lt.
@@ -28,6 +30,16 @@ module.exports = async (req, res) => {
     if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
     const r = await fetch(`${BASE}/shipments?limit=10`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
     return res.status(200).json({ ok: r.ok, status: r.status, body: (await r.text()).slice(0, 4000) });
+  }
+  if (action === 'order') {
+    if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
+    const id = String((req.query && req.query.session) || '');
+    if (!/^cs_test_[A-Za-z0-9]+$/.test(id)) return res.status(400).json({ ok: false, error: 'only sandbox sessions (cs_test_…)' });
+    const hook = require('./stripe-webhook.js');
+    let status = 200, body = null;
+    const fakeRes = { setHeader() {}, status(c) { status = c; return this; }, json(b) { body = b; return this; } };
+    await hook({ method: 'POST', body: { type: 'checkout.session.completed', data: { object: { id } } }, headers: {} }, fakeRes);
+    return res.status(200).json({ ok: status === 200, webhookStatus: status, result: body });
   }
   if (action === 'label') {
     if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
