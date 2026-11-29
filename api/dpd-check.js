@@ -1,36 +1,62 @@
-// Read-only DPD connection check. It creates nothing at DPD.
-// It confirms that DPD_API_TOKEN works and lists the services the account can use
-// for domestic deliveries to private customers, so the right service alias
-// (e.g. a chilled one) can be chosen. Remove before launch (see the checklist).
+// DPD connection check and a guarded test tool. Remove before launch (see the checklist).
+//   GET /api/dpd-check                          read-only: does the token work, which services
+//   GET /api/dpd-check?action=test&key=…        creates ONE test shipment + label, never a pickup
+//   GET /api/dpd-check?action=remove&id=…&key=… removes a shipment from the DPD list
+// The test actions only work while DPD_TEST_KEY is set in Vercel (delete it after testing).
+// Without a pickup request DPD sends no courier; the test shipment is addressed to Dirva and
+// named "TEST – NESIŲSTI", so it is easy to recognise in esiunta.dpd.lt.
 
+const crypto = require('crypto');
+const DPD = require('./_dpd.js');
 const BASE = process.env.DPD_API_BASE || 'https://esiunta.dpd.lt/api/v1';
+
+function keyOk(req) {
+  const want = process.env.DPD_TEST_KEY || '';
+  const got = String((req.query && req.query.key) || '');
+  if (want.length < 20 || !got) return false;
+  return crypto.timingSafeEqual(crypto.createHash('sha256').update(want).digest(), crypto.createHash('sha256').update(got).digest());
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex');
   const token = process.env.DPD_API_TOKEN;
   if (!token) return res.status(503).json({ ok: false, error: 'DPD_API_TOKEN is not set in Vercel' });
+  const action = String((req.query && req.query.action) || '');
+
+  if (action === 'test' || action === 'remove') {
+    if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
+    try {
+      if (action === 'remove') {
+        const how = await DPD.removeShipment(String(req.query.id || '').slice(0, 64));
+        return res.status(200).json({ ok: true, removed: req.query.id, how });
+      }
+      const s = DPD.sender();
+      const shipment = await DPD.createShipment({
+        ref: 'TEST-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''),
+        name: 'TEST – NESIŲSTI', email: 'sp@farmersandcompany.lt', phone: s.phone, note: 'TEST - nesiųsti / do not ship',
+        address: { line1: 'Dominikonų g. 11', postal_code: '01131', city: 'Vilnius', country: 'LT' },
+      });
+      let label = null, labelError = null;
+      try { label = await DPD.labelPdf(shipment.id); } catch (e) { labelError = e.message.slice(0, 300); }
+      return res.status(200).json({ ok: true, shipment, tracking: DPD.trackingUrl(shipment.parcel), sender: s, labelError, label });
+    } catch (e) {
+      return res.status(502).json({ ok: false, error: e.message.slice(0, 500) });
+    }
+  }
 
   const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
-  const out = { ok: false, base: BASE, services: {} };
+  const out = { ok: false, base: BASE, mode: DPD.mode(), sender: DPD.sender(), services: {} };
   try {
     for (const serviceType of ['Private', 'Business']) {
-      const url = `${BASE}/services?countryFrom=LT&countryTo=LT&serviceType=${serviceType}`;
-      const r = await fetch(url, { headers });
+      const r = await fetch(`${BASE}/services?countryFrom=LT&countryTo=LT&serviceType=${serviceType}`, { headers });
       const text = await r.text();
       let data; try { data = JSON.parse(text); } catch (e) { data = null; }
-      if (r.status === 401 || r.status === 403) {
-        return res.status(200).json({ ok: false, base: BASE, status: r.status, error: 'DPD rejected the token' });
-      }
+      if (r.status === 401 || r.status === 403) return res.status(200).json({ ok: false, base: BASE, status: r.status, error: 'DPD rejected the token' });
       const list = Array.isArray(data) ? data : (data && (data.items || data.services || data.data)) || [];
       out.services[serviceType] = {
         status: r.status,
-        items: Array.isArray(list)
-          ? list.map((s) => ({
-              alias: s.serviceAlias || s.alias || null,
-              name: s.name || s.title || s.serviceName || null,
-              additional: (s.additionalServices || s.additional_services || []).map((a) => a.serviceAlias || a.alias || a.name || a),
-            }))
-          : [],
+        items: Array.isArray(list) ? list.map((x) => ({ alias: x.serviceAlias || x.alias || null, name: x.name || x.title || x.serviceName || null })) : [],
         raw: Array.isArray(list) && list.length ? undefined : text.slice(0, 400),
       };
     }

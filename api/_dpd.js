@@ -15,12 +15,14 @@ const CUTOFF = process.env.DPD_PICKUP_CUTOFF || '14:00';
 const WINDOW_FROM = process.env.DPD_PICKUP_FROM || '12:00';
 const WINDOW_TO = process.env.DPD_PICKUP_TO || '17:00';
 
+// Parcels are handed to DPD at Dirva, Dominikonų g. 11, Vilnius (the fixed pickup place).
 function sender() {
   return {
-    name: 'Farmers & Company',
-    contactName: process.env.DPD_SENDER_CONTACT || 'Farmers & Company',
+    name: process.env.DPD_SENDER_NAME || 'Farmers & Company (Dirva)',
+    contactName: process.env.DPD_SENDER_CONTACT || 'Dirva',
     phone: process.env.DPD_SENDER_PHONE || '',
-    street: 'Trakų g.', streetNo: '14', city: 'Vilnius', postalCode: '01132', country: 'LT',
+    street: process.env.DPD_SENDER_STREET || 'Dominikonų g.', streetNo: process.env.DPD_SENDER_STREET_NO || '11',
+    city: process.env.DPD_SENDER_CITY || 'Vilnius', postalCode: process.env.DPD_SENDER_POSTAL || '01131', country: 'LT',
   };
 }
 
@@ -142,4 +144,11 @@ async function bookPickupOnce(shipmentId) {
   return { plan, pickup: 'booked' };
 }
 
-module.exports = { mode, sender, pickupPlan, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
+// Removes a shipment from the DPD list (the API has no other cancel). Without a pickup request no courier comes.
+// The docs name an `ids` parameter but no example, so try the query form first, then the path form.
+async function removeShipment(id) {
+  try { await dpd('/shipments?ids=' + encodeURIComponent(id), 'DELETE'); return 'query'; }
+  catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
+}
+
+module.exports = { removeShipment, mode, sender, pickupPlan, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
