@@ -129,7 +129,8 @@ async function labelPdf(shipmentId) {
     shipmentIds: [shipmentId], parcelNumbers: [], offsetPosition: 0, downloadLabel: true, emailLabel: false, labelFormat: 'application/pdf', paperSize: 'A4',
   });
   const pages = (data && data.pages) || [];
-  return pages.length ? pages[0].binaryData : null; // base64 PDF
+  // DPD returns a data URL (data:application/pdf;base64,…); keep only the base64 part.
+  return pages.length && pages[0].binaryData ? String(pages[0].binaryData).replace(/^data:[^,]+,/, '') : null;
 }
 
 // The parcel number of a shipment (assigned when its label is made).
