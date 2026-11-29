@@ -93,6 +93,12 @@ function trackingUrl(parcel) {
 }
 
 // order: { ref, name, email, phone, address: { line1, line2, postal_code, city, country } }
+// Fallback expiry date when the order gives none: today + DPD_DEFAULT_EXPIRY_DAYS (14) in Vilnius.
+function defaultExpiry() {
+  const days = Number(process.env.DPD_DEFAULT_EXPIRY_DAYS || 14);
+  return addDays(vilniusNow().date, days);
+}
+
 async function createShipment(order) {
   const a = order.address || {};
   const body = [{
@@ -104,7 +110,8 @@ async function createShipment(order) {
       contactInfo: order.note ? String(order.note).slice(0, 35) : undefined, postalCode: cleanPostal(a.postal_code), country: a.country || 'LT',
     },
     service: { serviceAlias: order.service || SERVICE },
-    parcels: [{ weight: WEIGHT, mpsReferences: [order.ref] }],
+    // Fresh Food services require the goods' expiry date on each parcel.
+    parcels: [{ weight: WEIGHT, mpsReferences: [order.ref], expiryDate: order.expiryDate || defaultExpiry() }],
     shipmentReferences: [order.ref],
   }];
   const s = findShipment(await dpd('/shipments', 'POST', body));
