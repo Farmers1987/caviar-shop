@@ -116,7 +116,11 @@ async function createShipment(order) {
   }];
   const raw = await dpd('/shipments', 'POST', body);
   const s = findShipment(raw);
-  if (!s.id || !s.parcel) throw new Error('DPD shipment created but no id or parcel number found in the response: ' + JSON.stringify(raw).slice(0, 600));
+  if (!s.id) throw new Error('DPD shipment created but no id in the response: ' + JSON.stringify(raw).slice(0, 600));
+  // DPD gives the parcel number when the label is made, so make it straight away.
+  if (!s.parcel) {
+    try { Object.assign(s, await ensureLabel(s.id)); } catch (e) { s.labelError = e.message.slice(0, 300); }
+  }
   return s;
 }
 
@@ -126,6 +130,26 @@ async function labelPdf(shipmentId) {
   });
   const pages = (data && data.pages) || [];
   return pages.length ? pages[0].binaryData : null; // base64 PDF
+}
+
+// The parcel number of a shipment (assigned when its label is made).
+async function parcelFor(shipmentId) {
+  for (const q of ['?ids=' + encodeURIComponent(shipmentId), '?limit=50']) {
+    try {
+      const d = await dpd('/shipments' + q, 'GET');
+      const list = Array.isArray(d) ? d : (d && (d.items || d.data)) || [];
+      const hit = list.find((x) => x && x.id === shipmentId);
+      if (hit && hit.parcelNumbers && hit.parcelNumbers[0]) return hit.parcelNumbers[0];
+      if (hit && hit.parcels && hit.parcels[0] && hit.parcels[0].parcelNumber) return hit.parcels[0].parcelNumber;
+    } catch (e) { /* try the next form */ }
+  }
+  return null;
+}
+// Makes the label (base64 PDF) and reads the parcel number DPD then assigns.
+async function ensureLabel(shipmentId) {
+  const label = await labelPdf(shipmentId);
+  const parcel = await parcelFor(shipmentId);
+  return { label, parcel };
 }
 
 async function orderPickup(plan, shipmentId) {
@@ -166,4 +190,4 @@ async function removeShipment(id) {
   catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
 }
 
-module.exports = { B2B_SERVICE, removeShipment, mode, sender, pickupPlan, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
+module.exports = { ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };

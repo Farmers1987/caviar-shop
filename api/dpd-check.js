@@ -29,6 +29,11 @@ module.exports = async (req, res) => {
     const r = await fetch(`${BASE}/shipments?limit=10`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
     return res.status(200).json({ ok: r.ok, status: r.status, body: (await r.text()).slice(0, 4000) });
   }
+  if (action === 'label') {
+    if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
+    try { const r = await DPD.ensureLabel(String(req.query.id || '').slice(0, 64)); return res.status(200).json({ ok: true, parcel: r.parcel, tracking: r.parcel ? DPD.trackingUrl(r.parcel) : null, label: r.label }); }
+    catch (e) { return res.status(502).json({ ok: false, error: e.message.slice(0, 500) }); }
+  }
   if (action === 'test' || action === 'remove') {
     if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
     try {
@@ -42,9 +47,8 @@ module.exports = async (req, res) => {
         name: 'TEST – NESIŲSTI', email: 'sp@farmersandcompany.lt', phone: s.phone, note: 'TEST - nesiųsti / do not ship',
         address: { line1: 'Dominikonų g. 11', postal_code: '01131', city: 'Vilnius', country: 'LT' },
       });
-      let label = null, labelError = null;
-      try { label = await DPD.labelPdf(shipment.id); } catch (e) { labelError = e.message.slice(0, 300); }
-      return res.status(200).json({ ok: true, shipment, tracking: DPD.trackingUrl(shipment.parcel), sender: s, labelError, label });
+      const label = shipment.label || null; delete shipment.label;
+      return res.status(200).json({ ok: true, shipment, tracking: shipment.parcel ? DPD.trackingUrl(shipment.parcel) : null, sender: s, label });
     } catch (e) {
       return res.status(502).json({ ok: false, error: e.message.slice(0, 500) });
     }

@@ -216,15 +216,23 @@ async function shipWithDpd(session, o, key) {
   const meta = session.metadata || {};
   o.dpd = {};
   try {
-    let shipmentId = meta.dpd_shipment, parcel = meta.dpd_parcel;
+    let shipmentId = meta.dpd_shipment, parcel = meta.dpd_parcel, label = null;
     if (!shipmentId) {
       const created = await DPD.createShipment(o);
-      shipmentId = created.id; parcel = created.parcel;
+      shipmentId = created.id; parcel = created.parcel; label = created.label || null;
       // Saved straight away so a retry by Stripe never creates a second shipment.
-      await stripe(`checkout/sessions/${session.id}`, key, new URLSearchParams({ 'metadata[dpd_shipment]': shipmentId, 'metadata[dpd_parcel]': parcel }).toString());
+      await stripe(`checkout/sessions/${session.id}`, key, new URLSearchParams({ 'metadata[dpd_shipment]': shipmentId, 'metadata[dpd_parcel]': parcel || '' }).toString());
     }
+    if (!label || !parcel) {
+      try {
+        const r = await DPD.ensureLabel(shipmentId);
+        label = label || r.label;
+        if (!parcel && r.parcel) { parcel = r.parcel; await stripe(`checkout/sessions/${session.id}`, key, new URLSearchParams({ 'metadata[dpd_parcel]': parcel }).toString()); }
+      } catch (e) { console.error('DPD label failed', e.message); }
+    }
+    if (!parcel) throw new Error('DPD gave no parcel number for shipment ' + shipmentId);
     o.parcel = parcel;
-    try { o.label = await DPD.labelPdf(shipmentId); } catch (e) { console.error('DPD label failed', e.message); }
+    o.label = label;
 
     const plan = DPD.pickupPlan();
     o.dpd.plan = plan;

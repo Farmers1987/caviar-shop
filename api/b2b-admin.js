@@ -140,8 +140,9 @@ async function ship(req, res) {
     if (DPD.mode() === 'off' || !process.env.DPD_API_TOKEN) return res.status(400).json({ error: 'dpd_off' });
     const ref = o.ref + (o.shipments.length > 1 ? '-' + no : '');
     const created = await DPD.createShipment({ service: DPD.B2B_SERVICE, ref, name: c.company, email: c.email, phone: o.ship_phone || c.phone || '', note: o.note, address: { line1: o.ship_street, postal_code: o.ship_postal_code, city: o.ship_city, country: 'LT' } });
+    if (!created.parcel) return res.status(502).json({ error: 'failed', detail: 'DPD gave no parcel number' + (created.labelError ? ': ' + created.labelError : '') });
     await patchShipment(o, no, { dpd_shipment: created.id, dpd_parcel: created.parcel, status: 'shipped', shipped_at: new Date().toISOString() });
-    try { label = await DPD.labelPdf(created.id); } catch (e) { console.error('label', e.message); }
+    label = created.label || null;
     try { pickup = await DPD.bookPickupOnce(created.id); } catch (e) { pickup = { pickup: 'failed', error: e.message.slice(0, 200) }; }
   }
   // Made-to-order tins sent from stock that just arrived are not counted against the shared stock.

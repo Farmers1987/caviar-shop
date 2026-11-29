@@ -75,10 +75,11 @@ async function placeOrder(c, b, opts) {
     d = {};
     try {
       const s = await DPD.createShipment({ service: DPD.B2B_SERVICE, ref: o.ref + (split ? '-1' : ''), name: c.company, email: c.email, phone: c.phone || '', note: o.note, address: { line1: c.street, postal_code: c.postal_code, city: c.city, country: 'LT' } });
+      if (!s.parcel) throw new Error('DPD gave no parcel number' + (s.labelError ? ': ' + s.labelError : ''));
       d.parcel = s.parcel;
       await db.rest(`b2b_shipments?order_id=eq.${o.id}&no=eq.1`, { method: 'PATCH', body: { dpd_shipment: s.id, dpd_parcel: s.parcel, status: 'shipped', shipped_at: new Date().toISOString() }, prefer: 'return=minimal' });
       await db.rest(`b2b_orders?id=eq.${o.id}`, { method: 'PATCH', body: { status: split ? 'waiting' : 'shipped' }, prefer: 'return=minimal' });
-      try { d.label = await DPD.labelPdf(s.id); } catch (e) { console.error('b2b label', e.message); }
+      d.label = s.label || null;
       try { Object.assign(d, await DPD.bookPickupOnce(s.id)); } catch (e) { d.pickup = 'failed'; console.error('b2b pickup', e.message); }
     } catch (e) { d = { error: e.message.slice(0, 200) }; console.error('b2b dpd failed', e.message); }
   }
