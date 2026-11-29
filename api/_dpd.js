@@ -10,17 +10,24 @@
 
 const BASE = process.env.DPD_API_BASE || 'https://esiunta.dpd.lt/api/v1';
 const SERVICE = process.env.DPD_SERVICE_ALIAS || 'B2C Fresh Food';
+const B2B_SERVICE = process.env.DPD_B2B_SERVICE_ALIAS || 'B2B Fresh Food'; // deliveries to businesses
 const WEIGHT = Number(process.env.DPD_PARCEL_WEIGHT_KG || 2);
 const CUTOFF = process.env.DPD_PICKUP_CUTOFF || '14:00';
 const WINDOW_FROM = process.env.DPD_PICKUP_FROM || '12:00';
 const WINDOW_TO = process.env.DPD_PICKUP_TO || '17:00';
 
+// Only the number itself (the Vercel value may hold a name or a line break after it).
+function cleanPhone(v) {
+  const m = String(v || '').match(/\+?\d[\d ]{6,}\d/);
+  return m ? m[0].replace(/\s+/g, '') : '';
+}
+
 // Parcels are handed to DPD at Dirva, Dominikonų g. 11, Vilnius (the fixed pickup place).
 function sender() {
   return {
     name: process.env.DPD_SENDER_NAME || 'Farmers & Company (Dirva)',
-    contactName: process.env.DPD_SENDER_CONTACT || 'Dirva',
-    phone: process.env.DPD_SENDER_PHONE || '',
+    contactName: process.env.DPD_SENDER_CONTACT || String(process.env.DPD_SENDER_PHONE || '').replace(/\+?\d[\d ]{6,}\d/, '').trim().slice(0, 35) || 'Dirva',
+    phone: cleanPhone(process.env.DPD_SENDER_PHONE),
     street: process.env.DPD_SENDER_STREET || 'Dominikonų g.', streetNo: process.env.DPD_SENDER_STREET_NO || '11',
     city: process.env.DPD_SENDER_CITY || 'Vilnius', postalCode: process.env.DPD_SENDER_POSTAL || '01131', country: 'LT',
   };
@@ -96,7 +103,7 @@ async function createShipment(order) {
       street: fit([a.line1, a.line2].filter(Boolean).join(', '), a.line1), city: a.city,
       contactInfo: order.note ? String(order.note).slice(0, 35) : undefined, postalCode: cleanPostal(a.postal_code), country: a.country || 'LT',
     },
-    service: { serviceAlias: SERVICE },
+    service: { serviceAlias: order.service || SERVICE },
     parcels: [{ weight: WEIGHT, mpsReferences: [order.ref] }],
     shipmentReferences: [order.ref],
   }];
@@ -151,4 +158,4 @@ async function removeShipment(id) {
   catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
 }
 
-module.exports = { removeShipment, mode, sender, pickupPlan, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
+module.exports = { B2B_SERVICE, removeShipment, mode, sender, pickupPlan, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };

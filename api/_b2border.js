@@ -74,7 +74,7 @@ async function placeOrder(c, b, opts) {
   if (firstGoesNow && DPD.mode() !== 'off' && process.env.DPD_API_TOKEN) {
     d = {};
     try {
-      const s = await DPD.createShipment({ ref: o.ref + (split ? '-1' : ''), name: c.company, email: c.email, phone: c.phone || '', note: o.note, address: { line1: c.street, postal_code: c.postal_code, city: c.city, country: 'LT' } });
+      const s = await DPD.createShipment({ service: DPD.B2B_SERVICE, ref: o.ref + (split ? '-1' : ''), name: c.company, email: c.email, phone: c.phone || '', note: o.note, address: { line1: c.street, postal_code: c.postal_code, city: c.city, country: 'LT' } });
       d.parcel = s.parcel;
       await db.rest(`b2b_shipments?order_id=eq.${o.id}&no=eq.1`, { method: 'PATCH', body: { dpd_shipment: s.id, dpd_parcel: s.parcel, status: 'shipped', shipped_at: new Date().toISOString() }, prefer: 'return=minimal' });
       await db.rest(`b2b_orders?id=eq.${o.id}`, { method: 'PATCH', body: { status: split ? 'waiting' : 'shipped' }, prefer: 'return=minimal' });
