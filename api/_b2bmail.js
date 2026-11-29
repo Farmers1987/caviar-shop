@@ -123,19 +123,19 @@ function internalOrder(o, lines, c, d, byAdmin) {
   const mto = lines.filter((l) => l.made_to_order);
   const now = lines.filter((l) => l.shipment_no === 1 && !l.made_to_order);
   let banner;
-  if (o.delivery === 'pickup') banner = box('#f6e7b0', `<strong>Afhentning i Dirva.</strong> Bring ordren til Dirva på køl, mærket med ${esc(o.ref)} og ${esc(c.company)}, og tryk "Klar til afhentning" i admin, så kunden får besked.`);
-  else if (d && d.error) banner = box('#f3c9bf', `<strong>DPD-forsendelsen kunne ikke oprettes automatisk.</strong> Tryk "Send" på ordren i admin, eller opret den i DPD-portalen. Fejl: ${esc(d.error)}`);
-  else if (d && d.parcel) banner = box('#dff0e4', `<strong>DPD-forsendelse oprettet: ${esc(d.parcel)}.</strong> Labelen er vedhæftet. ${d.pickup === 'booked' ? `Afhentning bestilt ${esc(d.plan.date)} kl. ${esc(d.plan.from)}–${esc(d.plan.to)}.` : d.pickup === 'existing' ? `Kører med dagens afhentning ${esc(d.plan.date)}.` : 'Afhentning ikke bestilt (testtilstand).'} Kunden har fået sporingslink.`);
-  else banner = box('#f6e7b0', `<strong>Send ordren.</strong> Tryk "Send" på ordren i admin, når den er pakket; så oprettes DPD-forsendelsen, og kunden får sporingslink.`);
-  const waiting = mto.length ? box('#f6e7b0', `<strong>Bestillingsvarer:</strong> ${mto.map((l) => `${esc(l.name.replace(/^Antonius Caviar /, ''))} × ${l.qty}`).join(', ')}. Bestil hos Antonius og bekræft datoen over for kunden. ${o.split ? 'Kunden har valgt dellevering: lagervarerne sendes nu.' : 'Kunden vil have alt samlet: intet sendes, før bestillingsvarerne er her.'}`) : '';
+  if (o.delivery === 'pickup') banner = box('#f6e7b0', `<strong>Pickup at Dirva.</strong> Bring the order to Dirva chilled, marked with ${esc(o.ref)} and ${esc(c.company)}, and press "Ready for pickup" in admin so the customer is notified.`);
+  else if (d && d.error) banner = box('#f3c9bf', `<strong>The DPD shipment could not be created automatically.</strong> Press "Send" on the order in admin, or create it in the DPD portal. Error: ${esc(d.error)}`);
+  else if (d && d.parcel) banner = box('#dff0e4', `<strong>DPD shipment created: ${esc(d.parcel)}.</strong> The label is attached. ${d.pickup === 'booked' ? `Pickup booked for ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}.` : d.pickup === 'existing' ? `Goes with today's pickup ${esc(d.plan.date)}.` : 'No pickup booked (test mode).'} The customer has received a tracking link.`);
+  else banner = box('#f6e7b0', `<strong>Ship the order.</strong> Press "Send" on the order in admin once it is packed; this creates the DPD shipment and sends the customer a tracking link.`);
+  const waiting = mto.length ? box('#f6e7b0', `<strong>Made to order:</strong> ${mto.map((l) => `${esc(l.name.replace(/^Antonius Caviar /, ''))} × ${l.qty}`).join(', ')}. Order from Antonius and confirm the date with the customer. ${o.split ? 'The customer chose partial delivery: items in stock ship now.' : 'The customer wants everything together: nothing ships until the made-to-order items arrive.'}`) : '';
   return {
-    subject: `${byAdmin ? 'Oprettet i admin: ' : 'Ny '}B2B-ordre ${o.ref}: ${c.company}${o.delivery === 'pickup' ? ' (afhentning i Dirva)' : ''}${mto.length ? ' – indeholder bestillingsvarer' : ''}`,
-    html: shell(`<h1 style="margin:0 0 14px;font-size:24px">Ny B2B-ordre ${esc(o.ref)}</h1>
-${byAdmin ? `<p style="margin:0 0 14px;color:#4c5a52">Ordren er oprettet af jer i admin på kundens vegne.</p>` : ''}${banner}${waiting}
+    subject: `${byAdmin ? 'Created in admin: ' : 'New '}B2B order ${o.ref}: ${c.company}${o.delivery === 'pickup' ? ' (pickup at Dirva)' : ''}${mto.length ? ' – includes made-to-order items' : ''}`,
+    html: shell(`<h1 style="margin:0 0 14px;font-size:24px">New B2B order ${esc(o.ref)}</h1>
+${byAdmin ? `<p style="margin:0 0 14px;color:#4c5a52">This order was created in admin on the customer's behalf.</p>` : ''}${banner}${waiting}
 ${lineTable(o, lines, T.en)}
-<h2 style="margin:24px 0 6px;font-size:17px">Kunde${o.lang === 'lt' ? ' (bestilte på litauisk)' : ''}</h2>
-<p style="margin:0">${esc(c.company)} · virksomhedskode ${esc(c.company_code)}${c.vat_code ? ` · moms ${esc(c.vat_code)}` : ''}<br>${esc(c.contact_name)} · ${esc(c.email)} · ${esc(c.phone || '')}<br>${o.delivery === 'pickup' ? 'Afhentning i Dirva' : [o.ship_street, [o.ship_postal_code, o.ship_city].join(' ')].map(esc).join(', ')}${o.po_ref ? `<br>Kundens reference: ${esc(o.po_ref)}` : ''}${o.note ? `<br><strong>Note: ${esc(o.note)}</strong>` : ''}</p>
-<p style="margin:16px 0 0">Faktura: ${now.length && mto.length && o.split ? 'to fakturaer, én pr. levering' : 'én faktura, når ordren sendes'}. <a href="${SITE}/admin.html#b2b">Åbn i admin</a></p>`),
+<h2 style="margin:24px 0 6px;font-size:17px">Customer${o.lang === 'lt' ? ' (ordered in Lithuanian)' : ''}</h2>
+<p style="margin:0">${esc(c.company)} · company code ${esc(c.company_code)}${c.vat_code ? ` · VAT ${esc(c.vat_code)}` : ''}<br>${esc(c.contact_name)} · ${esc(c.email)} · ${esc(c.phone || '')}<br>${o.delivery === 'pickup' ? 'Pickup at Dirva' : [o.ship_street, [o.ship_postal_code, o.ship_city].join(' ')].map(esc).join(', ')}${o.po_ref ? `<br>Customer reference: ${esc(o.po_ref)}` : ''}${o.note ? `<br><strong>Note: ${esc(o.note)}</strong>` : ''}</p>
+<p style="margin:16px 0 0">Invoice: ${now.length && mto.length && o.split ? 'two invoices, one per delivery' : 'one invoice when the order ships'}. <a href="${SITE}/admin.html#b2b">Open in admin</a></p>`),
     attachments: d && d.label ? [{ filename: `DPD-label-${o.ref}.pdf`, content: d.label }] : undefined,
   };
 }
@@ -180,9 +180,9 @@ function applicationMails(a) {
   const L = t(a.lang);
   return {
     ack: { subject: L.appSubject, html: shell(`<h1 style="margin:0 0 14px;font-size:24px">${L.appH}</h1><p style="margin:0 0 18px">${L.hello(esc(first(a.contact_name)))}<br>${L.appText(esc(a.company))}</p><p style="margin:0">${L.bye}<br>${L.team}</p>`) },
-    internal: { to: [NOTIFY_TO], reply_to: a.email, subject: `Ny B2B-ansøgning: ${a.company}`, html: shell(`<h1 style="margin:0 0 14px;font-size:24px">Ny ansøgning om B2B-konto</h1>
-<p style="margin:0 0 14px">${esc(a.company)} · virksomhedskode ${esc(a.company_code)}${a.vat_code ? ` · moms ${esc(a.vat_code)}` : ''}<br>${esc(a.contact_name)} · ${esc(a.email)} · ${esc(a.phone || '')}<br>${esc(a.address || '')}${a.message ? `<br><br>Besked: ${esc(a.message)}` : ''}</p>
-<p style="margin:0">Godkend eller afvis under "Ansøgninger" i admin: <a href="${SITE}/admin.html#applications">${SITE}/admin.html</a>. Ved godkendelse får kunden automatisk en mail til at vælge adgangskode.</p>`) },
+    internal: { to: [NOTIFY_TO], reply_to: a.email, subject: `New B2B application: ${a.company}`, html: shell(`<h1 style="margin:0 0 14px;font-size:24px">New B2B account application</h1>
+<p style="margin:0 0 14px">${esc(a.company)} · company code ${esc(a.company_code)}${a.vat_code ? ` · VAT ${esc(a.vat_code)}` : ''}<br>${esc(a.contact_name)} · ${esc(a.email)} · ${esc(a.phone || '')}<br>${esc(a.address || '')}${a.message ? `<br><br>Message: ${esc(a.message)}` : ''}</p>
+<p style="margin:0">Approve or reject under "Applications" in admin: <a href="${SITE}/admin.html#applications">${SITE}/admin.html</a>. When approved, the customer automatically gets an email to choose a password.</p>`) },
   };
 }
 

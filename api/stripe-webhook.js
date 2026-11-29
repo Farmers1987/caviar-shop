@@ -178,34 +178,34 @@ ${h2(t.hQuestions)}
 function dpdBanner(o) {
   const box = (bg, html) => `<p style="margin:0 0 18px;padding:12px 14px;background:${bg}">${html}</p>`;
   const d = o.dpd || {};
-  if (d.error) return box('#f3c9bf', `<strong>DPD-forsendelsen kunne ikke oprettes automatisk.</strong> Opret den og bestil afhentning i DPD-portalen i dag. Fejl: ${esc(d.error)}`);
-  if (!o.parcel) return box('#f6e7b0', '<strong>Bestil DPD-afhentning i dag.</strong> Kunden er lovet levering inden for 3 hverdage.');
+  if (d.error) return box('#f3c9bf', `<strong>The DPD shipment could not be created automatically.</strong> Create it and book a pickup in the DPD portal today. Error: ${esc(d.error)}`);
+  if (!o.parcel) return box('#f6e7b0', '<strong>Book a DPD pickup today.</strong> The customer has been promised delivery within 3 working days.');
   let pickup;
-  if (d.pickup === 'booked') pickup = `Afhentning er bestilt ${esc(d.plan.date)} kl. ${esc(d.plan.from)}–${esc(d.plan.to)}.`;
-  else if (d.pickup === 'existing') pickup = `Der er allerede bestilt afhentning ${esc(d.plan.date)}; pakken skal med den.`;
-  else if (d.pickup === 'failed') pickup = `<strong>Afhentningen kunne ikke bestilles automatisk; bestil den i DPD-portalen i dag.</strong> Fejl: ${esc(d.pickupError)}`;
-  else pickup = '<strong>Afhentning er ikke bestilt (testtilstand); bestil den i DPD-portalen.</strong>';
-  const late = d.plan && !d.plan.sameDay && d.pickup !== 'off' ? ' Ordren kom efter dagens frist, så den hentes næste hverdag.' : '';
-  return box('#dff0e4', `<strong>DPD-forsendelse oprettet: ${esc(o.parcel)}.</strong> Labelen er vedhæftet; print den og sæt den på kølekassen. ${pickup}${late}`);
+  if (d.pickup === 'booked') pickup = `Pickup booked for ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}.`;
+  else if (d.pickup === 'existing') pickup = `A pickup is already booked for ${esc(d.plan.date)}; this parcel goes with it.`;
+  else if (d.pickup === 'failed') pickup = `<strong>The pickup could not be booked automatically; book it in the DPD portal today.</strong> Error: ${esc(d.pickupError)}`;
+  else pickup = '<strong>No pickup booked (test mode); book it in the DPD portal.</strong>';
+  const late = d.plan && !d.plan.sameDay && d.pickup !== 'off' ? ' The order came in after today\'s cut-off, so it is collected the next working day.' : '';
+  return box('#dff0e4', `<strong>DPD shipment created: ${esc(o.parcel)}.</strong> The label is attached; print it and put it on the cool box. ${pickup}${late}`);
 }
 
 const PICKUP_MAP = 'https://www.google.com/maps/search/?api=1&query=Dominikon%C5%B3%20g.%2011%2C%2001131%20Vilnius';
 
 function internalMail(o) {
   if (o.pickup) {
-    return shell(`<h1 style="margin:0 0 14px;font-size:24px">Ny caviar-ordre ${esc(o.ref)}: afhentning i Dirva</h1>
-${o.oversold ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf"><strong>Lageret slog ikke til:</strong> ${esc(o.oversold)}. To kunder har købt de sidste dåser samtidig. Kontakt kunden om levering eller refusion.</p>` : ''}
-<p style="margin:0 0 18px;padding:12px 14px;background:#f6e7b0"><strong>Kunden henter ordren i Dirva, Dominikonų g. 11.</strong> Kunden er lovet, at den ligger klar fra næste hverdag. Bring den til Dirva og sørg for, at den står på køl, mærket med ordrenummer ${esc(o.ref)} og kundens navn.</p>
+    return shell(`<h1 style="margin:0 0 14px;font-size:24px">New caviar order ${esc(o.ref)}: pickup at Dirva</h1>
+${o.oversold ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf"><strong>Not enough stock:</strong> ${esc(o.oversold)}. Two customers bought the last tins at the same time. Contact the customer about delivery or a refund.</p>` : ''}
+<p style="margin:0 0 18px;padding:12px 14px;background:#f6e7b0"><strong>The customer collects the order at Dirva, Dominikonų g. 11.</strong> The customer has been promised it is ready from the next working day. Bring it to Dirva and keep it chilled, marked with order number ${esc(o.ref)} and the customer's name.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px">${itemRows(o, L.en)}</table>
-<h2 style="margin:24px 0 6px;font-size:17px">Kunde${o.lang === 'lt' ? ' (handlede på litauisk)' : ''}</h2>
-<p style="margin:0">${esc(o.name)}<br>Telefon: ${esc(o.phone) || 'ikke oplyst'}<br>Mail: ${esc(o.email)}</p>`);
+<h2 style="margin:24px 0 6px;font-size:17px">Customer${o.lang === 'lt' ? ' (ordered in Lithuanian)' : ''}</h2>
+<p style="margin:0">${esc(o.name)}<br>Phone: ${esc(o.phone) || 'not given'}<br>Email: ${esc(o.email)}</p>`);
   }
-  return shell(`<h1 style="margin:0 0 14px;font-size:24px">Ny caviar-ordre ${esc(o.ref)}</h1>
-${o.oversold ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf"><strong>Lageret slog ikke til:</strong> ${esc(o.oversold)}. To kunder har købt de sidste dåser samtidig. Kontakt kunden om levering eller refusion.</p>` : ''}
+  return shell(`<h1 style="margin:0 0 14px;font-size:24px">New caviar order ${esc(o.ref)}</h1>
+${o.oversold ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf"><strong>Not enough stock:</strong> ${esc(o.oversold)}. Two customers bought the last tins at the same time. Contact the customer about delivery or a refund.</p>` : ''}
 ${dpdBanner(o)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px">${itemRows(o, L.en)}</table>
-<h2 style="margin:24px 0 6px;font-size:17px">Modtager${o.lang === 'lt' ? ' (handlede på litauisk)' : ''}</h2>
-<p style="margin:0">${esc(o.name)}<br>${o.addressLines.map(esc).join('<br>')}<br>Telefon: ${esc(o.phone) || 'ikke oplyst'}<br>Mail: ${esc(o.email)}${o.note ? `<br><strong>Besked til kureren: ${esc(o.note)}</strong>` : ''}</p>`);
+<h2 style="margin:24px 0 6px;font-size:17px">Recipient${o.lang === 'lt' ? ' (ordered in Lithuanian)' : ''}</h2>
+<p style="margin:0">${esc(o.name)}<br>${o.addressLines.map(esc).join('<br>')}<br>Phone: ${esc(o.phone) || 'not given'}<br>Email: ${esc(o.email)}${o.note ? `<br><strong>Note for the courier: ${esc(o.note)}</strong>` : ''}</p>`);
 }
 
 // Creates the DPD shipment, label and pickup. Never throws: a DPD problem must not stop the order mails.
@@ -282,12 +282,12 @@ module.exports = async (req, res) => {
       const av = await stock.availability(key, { fresh: true });
       if (av && o.stockItems) {
         const mine = stock.decodeItems(o.stockItems);
-        const over = Object.keys(mine).filter((k) => av.available[k] < 0).map((k) => `${CATALOG[k].name} mangler ${-av.available[k]} stk.`);
+        const over = Object.keys(mine).filter((k) => av.available[k] < 0).map((k) => `${CATALOG[k].name}: ${-av.available[k]} short`);
         if (over.length) o.oversold = over.join(', ');
       }
     } catch (e) { console.error('stock check after payment failed', e.message); }
     await shipWithDpd(session, o, key);
-    await sendMail(mailKey, id + '-internal', { from: FROM, to: [NOTIFY_TO], reply_to: o.email || REPLY_TO, subject: o.pickup ? `Ny caviar-ordre ${o.ref}: afhentning i Dirva` : o.parcel && !(o.dpd && o.dpd.pickup === 'failed') ? `Ny caviar-ordre ${o.ref}: label vedhæftet` : `Ny caviar-ordre ${o.ref}: bestil DPD-afhentning i dag`, html: internalMail(o),
+    await sendMail(mailKey, id + '-internal', { from: FROM, to: [NOTIFY_TO], reply_to: o.email || REPLY_TO, subject: o.pickup ? `New caviar order ${o.ref}: pickup at Dirva` : o.parcel && !(o.dpd && o.dpd.pickup === 'failed') ? `New caviar order ${o.ref}: label attached` : `New caviar order ${o.ref}: book a DPD pickup today`, html: internalMail(o),
       attachments: o.label ? [{ filename: `DPD-label-${o.ref}.pdf`, content: o.label }] : undefined });
     if (o.email) {
       await sendMail(mailKey, id + '-customer', { from: FROM, to: [o.email], reply_to: REPLY_TO, subject: (L[o.lang] || L.en).subject(o.ref), html: customerMail(o) });

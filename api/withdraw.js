@@ -41,8 +41,8 @@ module.exports = async (req, res) => {
   const rows = row(W);
   const wrap = (inner) => `<div style="font-family:Arial,Helvetica,sans-serif;color:#0e2219;font-size:15px;line-height:1.55;max-width:560px">${inner}</div>`;
   try {
-    await send(key, { to: [TO], reply_to: f.email, subject: `Fortrydelse: ordre ${f.ref}`,
-      html: wrap(`<h2 style="margin:0 0 12px">Kunden har fortrudt et køb${lt ? ' (skrev på litauisk)' : ''}</h2><p>Send kunden returadressen, og refundér senest 14 dage efter i dag (du må vente, til varen er modtaget eller afsendt).</p>${rows}`) });
+    await send(key, { to: [TO], reply_to: f.email, subject: `Withdrawal: order ${f.ref}`,
+      html: wrap(`<h2 style="margin:0 0 12px">A customer has withdrawn from a purchase${lt ? ' (wrote in Lithuanian)' : ''}</h2><p>Send the customer the return address, and refund no later than 14 days from today (you may wait until the item has been received or shown to be sent).</p>${row({ name: 'Name', email: 'Email', ref: 'Order reference', items: 'Items', at: 'Submitted' })}`) });
     await send(key, { to: [f.email], reply_to: TO, subject: W.subject,
       html: wrap(`<h2 style="margin:0 0 12px">${W.h}</h2><p>${W.body}</p>${rows}<p>${W.q} <a href="mailto:${TO}" style="color:#0e2219">${TO}</a>.</p><p>Farmers &amp; Company</p>`) });
     return res.status(200).json({ ok: true });
