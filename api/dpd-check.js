@@ -31,6 +31,14 @@ module.exports = async (req, res) => {
     const r = await fetch(`${BASE}/shipments?limit=10`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
     return res.status(200).json({ ok: r.ok, status: r.status, body: (await r.text()).slice(0, 4000) });
   }
+  if (action === 'recent') {
+    if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
+    const sk = process.env.STRIPE_SECRET_KEY || '';
+    if (!sk.startsWith('sk_test_') && !sk.startsWith('rk_test_')) return res.status(400).json({ ok: false, error: 'only with the sandbox key' });
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions?limit=5', { headers: { Authorization: `Bearer ${sk}` } });
+    const d = await r.json();
+    return res.status(200).json({ ok: r.ok, sessions: (d.data || []).map((x) => ({ id: x.id, created: new Date(x.created * 1000).toISOString(), paid: x.payment_status, total: x.amount_total, delivery: (x.metadata && x.metadata.delivery) || 'dpd', mails_sent: (x.metadata && x.metadata.mails_sent) || null })) });
+  }
   if (action === 'order') {
     if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
     const id = String((req.query && req.query.session) || '');
