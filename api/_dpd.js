@@ -114,8 +114,9 @@ async function createShipment(order) {
     parcels: [{ weight: WEIGHT, mpsReferences: [order.ref], expiryDate: order.expiryDate || defaultExpiry() }],
     shipmentReferences: [order.ref],
   }];
-  const s = findShipment(await dpd('/shipments', 'POST', body));
-  if (!s.id || !s.parcel) throw new Error('DPD shipment created but no id or parcel number found in the response');
+  const raw = await dpd('/shipments', 'POST', body);
+  const s = findShipment(raw);
+  if (!s.id || !s.parcel) throw new Error('DPD shipment created but no id or parcel number found in the response: ' + JSON.stringify(raw).slice(0, 600));
   return s;
 }
 

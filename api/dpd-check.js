@@ -24,6 +24,11 @@ module.exports = async (req, res) => {
   if (!token) return res.status(503).json({ ok: false, error: 'DPD_API_TOKEN is not set in Vercel' });
   const action = String((req.query && req.query.action) || '');
 
+  if (action === 'list') {
+    if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
+    const r = await fetch(`${BASE}/shipments?limit=10`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
+    return res.status(200).json({ ok: r.ok, status: r.status, body: (await r.text()).slice(0, 4000) });
+  }
   if (action === 'test' || action === 'remove') {
     if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
     try {
