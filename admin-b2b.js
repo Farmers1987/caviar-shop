@@ -17,12 +17,12 @@
     (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
-  function money(c) { var s = (Math.round(c) / 100).toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1] + ' €'; }
-  function date(iso) { return iso ? new Date(iso).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' }) : ''; }
+  function money(c) { var s = (Math.round(c) / 100).toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1] + ' €'; }
+  function date(iso) { return iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''; }
   var C = { line: '#274536', band: '#12291E', soft: '#D5DACF', muted: '#B3BDB0', accent: '#8FD3A8', warn: '#f6e7b0', bad: '#F3B6A8' };
-  var STATUS = { new: ['Ny', C.accent], waiting: ['Venter på bestillingsvarer', C.warn], ready: ['Klar til afhentning', '#B8E6C8'], shipped: ['Sendt', C.soft], done: ['Afhentet', C.soft], cancelled: ['Annulleret', C.bad] };
-  var SSTATUS = { pending: 'Ikke sendt', shipped: 'Sendt', ready: 'Klar til afhentning', collected: 'Afhentet', cancelled: 'Annulleret' };
-  var ERR = { missing: 'Udfyld firmanavn, virksomhedskode, kontaktperson og mail.', stock: 'Der er ikke nok på lager af en eller flere varer.', invalid_order: 'Vælg mindst én vare.', no_address: 'Kunden har ingen leveringsadresse. Ret den under B2B-kunder, eller vælg afhentning.', not_found: 'Kunden findes ikke.', dpd_off: 'DPD er slået fra (DPD_MODE). Skriv pakkenummeret manuelt, eller slå DPD til.', address: 'Udfyld gade, postnummer og by.', email_exists: 'Der findes allerede en bruger med den mail.', already_shipped: 'Leveringen er allerede sendt.', no_database: 'Databasen er ikke forbundet endnu (SUPABASE_SECRET_KEY mangler i Vercel).', failed: 'Noget gik galt. Prøv igen.' };
+  var STATUS = { new: ['New', C.accent], waiting: ['Waiting for made-to-order', C.warn], ready: ['Ready for pickup', '#B8E6C8'], shipped: ['Shipped', C.soft], done: ['Collected', C.soft], cancelled: ['Cancelled', C.bad] };
+  var SSTATUS = { pending: 'Not shipped', shipped: 'Shipped', ready: 'Ready for pickup', collected: 'Collected', cancelled: 'Cancelled' };
+  var ERR = { missing: 'Fill in company name, company code, contact person and email.', stock: 'Not enough stock of one or more products.', invalid_order: 'Choose at least one product.', no_address: 'The customer has no delivery address. Add it under B2B customers, or choose pickup.', not_found: 'Customer not found.', dpd_off: 'DPD is turned off (DPD_MODE). Enter the parcel number manually, or turn DPD on.', address: 'Fill in street, postcode and city.', email_exists: 'A user with this email already exists.', already_shipped: 'This delivery has already been shipped.', no_database: 'The database is not connected yet (SUPABASE_SECRET_KEY is missing in Vercel).', failed: 'Something went wrong. Please try again.' };
 
   function call(action, body) {
     return fetch('/api/b2b-admin?action=' + action, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pw }, body: body ? JSON.stringify(body) : undefined })
@@ -56,7 +56,7 @@
 
   // ---- orders ----
   function missingInvoice(o) { return o.status !== 'cancelled' && o.shipments.some(function (s) { return (s.status === 'shipped' || s.status === 'collected') && !s.invoiced; }); }
-  var FILTERS = [['all', 'Alle'], ['new', 'Ny'], ['waiting', 'Venter'], ['ready', 'Klar til afhentning'], ['shipped', 'Sendt / afhentet'], ['invoice', 'Mangler faktura'], ['cancelled', 'Annulleret']];
+  var FILTERS = [['all', 'All'], ['new', 'New'], ['waiting', 'Waiting'], ['ready', 'Ready for pickup'], ['shipped', 'Shipped / collected'], ['invoice', 'Not invoiced'], ['cancelled', 'Cancelled']];
   function match(o) {
     if (filter === 'all') return o.status !== 'cancelled';
     if (filter === 'invoice') return missingInvoice(o);
@@ -65,24 +65,24 @@
   }
   function renderOrders() {
     var box = $('tab-b2b'); box.textContent = '';
-    box.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap' }, [el('h1', { text: 'B2B-ordrer' }), btn('+ Ny ordre for en kunde', newOrder)]));
-    box.appendChild(el('p', { class: 'hint', text: 'Nye ordrer kommer også som mail til sp@. Her sender du leveringer, markerer afhentning og holder styr på fakturaer.' }));
+    box.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap' }, [el('h1', { text: 'B2B orders' }), btn('+ New order for a customer', newOrder)]));
+    box.appendChild(el('p', { class: 'hint', text: 'New orders also arrive by email to sp@. Here you ship deliveries, mark pickups and keep track of invoices.' }));
     box.appendChild(el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px' }, FILTERS.map(function (f) {
       var n = data.orders.filter(function (o) { var keep = filter; filter = f[0]; var m = match(o); filter = keep; return m; }).length;
       var on = filter === f[0];
       return el('button', { type: 'button', 'aria-pressed': String(on), style: 'padding:8px 12px;font:inherit;cursor:pointer;border:1px solid ' + (f[0] === 'invoice' ? C.bad : on ? C.accent : '#4C6A59') + ';background:' + (on ? C.accent : 'none') + ';color:' + (on ? '#0E2219' : f[0] === 'invoice' ? C.bad : 'inherit') + ';font-weight:' + (on ? 600 : 400), text: f[1] + ' · ' + n, onclick: function () { filter = f[0]; renderOrders(); } });
     })));
     var list = data.orders.filter(match);
-    if (!list.length) { box.appendChild(el('p', { class: 'hint', text: 'Ingen ordrer her.' })); return; }
+    if (!list.length) { box.appendChild(el('p', { class: 'hint', text: 'No orders here.' })); return; }
     list.forEach(function (o) {
       var open = openId === o.id;
       var head = el('button', { type: 'button', 'aria-expanded': String(open), style: 'width:100%;display:grid;grid-template-columns:110px minmax(0,1fr) 80px 110px auto;gap:12px;align-items:center;padding:12px 14px;background:' + (open ? '#173325' : 'none') + ';border:0;color:inherit;font:inherit;text-align:left;cursor:pointer',
         onclick: function () { openId = open ? null : o.id; renderOrders(); } }, [
         el('strong', { text: o.ref }),
-        el('span', { text: (o.customer ? o.customer.company : '?') + ' · ' + (o.delivery === 'pickup' ? 'Dirva' : 'DPD') + (o.split ? ' · delt' : '') }),
+        el('span', { text: (o.customer ? o.customer.company : '?') + ' · ' + (o.delivery === 'pickup' ? 'Dirva' : 'DPD') + (o.split ? ' · split' : '') }),
         el('span', { style: 'color:' + C.soft, text: date(o.created_at) }),
         el('span', { style: 'text-align:right', text: money(o.subtotal_cents) }),
-        el('span', { style: 'display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap' }, [badge(o.status), missingInvoice(o) ? el('span', { style: 'font-size:12px;color:' + C.bad, text: 'faktura' }) : null])
+        el('span', { style: 'display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap' }, [badge(o.status), missingInvoice(o) ? el('span', { style: 'font-size:12px;color:' + C.bad, text: 'invoice' }) : null])
       ]);
       var wrap = el('div', { style: 'border:1px solid ' + C.line + ';margin-bottom:8px;overflow-x:auto' }, [head]);
       if (open) wrap.appendChild(detail(o));
@@ -95,8 +95,8 @@
     var c = o.customer || {};
     d.appendChild(el('p', { style: 'margin:8px 0 0;color:' + C.soft }, [
       c.company + ' · ' + c.contact_name + ' · ', el('a', { href: 'mailto:' + c.email, text: c.email }), c.phone ? ' · ' + c.phone : '', el('br'),
-      o.delivery === 'pickup' ? 'Afhentning i Dirva' : 'DPD til ' + [o.ship.street, o.ship.postal_code + ' ' + o.ship.city].join(', '),
-      o.po_ref ? ' · Kundens ref.: ' + o.po_ref : '', o.note ? el('br') : null, o.note ? el('strong', { text: 'Note: ' + o.note }) : null
+      o.delivery === 'pickup' ? 'Pickup at Dirva' : 'DPD to ' + [o.ship.street, o.ship.postal_code + ' ' + o.ship.city].join(', '),
+      o.po_ref ? ' · Customer ref.: ' + o.po_ref : '', o.note ? el('br') : null, o.note ? el('strong', { text: 'Note: ' + o.note }) : null
     ]));
     var msgs = el('div');
     o.shipments.forEach(function (s) {
@@ -105,35 +105,35 @@
       var waitingMto = lines.some(function (l) { return l.made_to_order; });
       var b = el('div', { style: 'border:1px solid ' + (s.status === 'pending' && waitingMto ? C.warn : C.line) + ';background:#0E2219;padding:12px 14px;display:flex;flex-direction:column;gap:6px' }, [
         el('div', { style: 'display:flex;justify-content:space-between;gap:10px;font-weight:600;flex-wrap:wrap' }, [
-          el('span', { text: o.shipments.length > 1 ? 'Levering ' + s.no + (s.no === 1 ? ' · lagervarer' : ' · bestillingsvarer') : 'Levering' }),
+          el('span', { text: o.shipments.length > 1 ? 'Delivery ' + s.no + (s.no === 1 ? ' · from stock' : ' · made to order') : 'Delivery' }),
           el('span', { style: 'color:' + (s.status === 'pending' ? C.warn : C.accent), text: SSTATUS[s.status] + (s.shipped_at ? ' ' + date(s.shipped_at) : '') })
         ])
       ].concat(lines.map(function (l) {
-        return el('div', { style: 'display:flex;justify-content:space-between;gap:10px;color:' + C.soft }, [el('span', { text: l.name.replace(/^Antonius Caviar /, '') + ' × ' + l.qty + (l.made_to_order ? ' · bestillingsvare' : '') }), el('span', { text: money(l.unit_cents * l.qty) })]);
+        return el('div', { style: 'display:flex;justify-content:space-between;gap:10px;color:' + C.soft }, [el('span', { text: l.name.replace(/^Antonius Caviar /, '') + ' × ' + l.qty + (l.made_to_order ? ' · made to order' : '') }), el('span', { text: money(l.unit_cents * l.qty) })]);
       })));
-      if (s.dpd_parcel) b.appendChild(el('div', { style: 'font-size:13px' }, ['DPD ' + s.dpd_parcel + ' · ', el('a', { href: s.track, target: '_blank', rel: 'noopener', text: 'Spor pakken' })]));
+      if (s.dpd_parcel) b.appendChild(el('div', { style: 'font-size:13px' }, ['DPD ' + s.dpd_parcel + ' · ', el('a', { href: s.track, target: '_blank', rel: 'noopener', text: 'Track parcel' })]));
       if (o.status !== 'cancelled') {
         var inv = el('input', { type: 'checkbox', checked: s.invoiced ? true : null, style: 'width:16px;height:16px;accent-color:' + C.accent });
         inv.addEventListener('change', function () { call('invoice', { order_id: o.id, no: s.no, value: inv.checked }).then(function () { s.invoiced = inv.checked; counts(); }, function (e) { inv.checked = !inv.checked; note(msgs, ERR[e.message] || ERR.failed, true); }); });
-        b.appendChild(el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px' }, [inv, 'Faktura lavet (' + money(sub) + ' ekskl. moms + ' + money(Math.round(sub * 0.21)) + ' moms)']));
+        b.appendChild(el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px' }, [inv, 'Invoiced (' + money(sub) + ' excl. VAT + ' + money(Math.round(sub * 0.21)) + ' VAT)']));
         var acts = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center' });
         if (o.delivery === 'dpd' && s.status === 'pending') {
-          acts.appendChild(btn(waitingMto ? 'Varerne er her: send med DPD' : 'Send med DPD', function () { act('ship', { order_id: o.id, no: s.no }, msgs, 'Sendt. Kunden har fået sporingslink.'); }));
-          var manual = el('input', { type: 'text', placeholder: 'eller pakkenummer', 'aria-label': 'Pakkenummer lavet i DPD-portalen', style: 'width:170px' });
+          acts.appendChild(btn(waitingMto ? 'Items are here: ship with DPD' : 'Ship with DPD', function () { act('ship', { order_id: o.id, no: s.no }, msgs, 'Shipped. The customer has received a tracking link.'); }));
+          var manual = el('input', { type: 'text', placeholder: 'or parcel number', 'aria-label': 'Parcel number created in the DPD portal', style: 'width:170px' });
           acts.appendChild(manual);
-          acts.appendChild(btn('Gem som sendt', function () { if (!manual.value.trim()) { note(msgs, 'Skriv pakkenummeret først.', true); return; } act('ship', { order_id: o.id, no: s.no, parcel: manual.value.trim() }, msgs, 'Gemt som sendt. Kunden har fået sporingslink.'); }, true));
+          acts.appendChild(btn('Save as shipped', function () { if (!manual.value.trim()) { note(msgs, 'Enter the parcel number first.', true); return; } act('ship', { order_id: o.id, no: s.no, parcel: manual.value.trim() }, msgs, 'Saved as shipped. The customer has received a tracking link.'); }, true));
         }
-        if (o.delivery === 'pickup' && s.status === 'pending') acts.appendChild(btn(waitingMto ? 'Varerne er her: klar til afhentning' : 'Klar til afhentning', function () { act('ready', { order_id: o.id, no: s.no }, msgs, 'Kunden har fået besked om, at ordren er klar.'); }));
-        if (o.delivery === 'pickup' && s.status === 'ready') acts.appendChild(btn('Afhentet', function () { act('collected', { order_id: o.id, no: s.no }, msgs, 'Markeret som afhentet.'); }));
+        if (o.delivery === 'pickup' && s.status === 'pending') acts.appendChild(btn(waitingMto ? 'Items are here: ready for pickup' : 'Ready for pickup', function () { act('ready', { order_id: o.id, no: s.no }, msgs, 'The customer has been told the order is ready.'); }));
+        if (o.delivery === 'pickup' && s.status === 'ready') acts.appendChild(btn('Collected', function () { act('collected', { order_id: o.id, no: s.no }, msgs, 'Marked as collected.'); }));
         if (acts.childNodes.length) b.appendChild(acts);
       }
       d.appendChild(b);
     });
     d.appendChild(el('div', { style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center' }, [
-      el('span', { style: 'color:' + C.soft, text: 'I alt ' + money(o.subtotal_cents) + ' ekskl. moms · ' + money(o.total_cents) + ' inkl. 21 % moms' }),
-      o.status !== 'cancelled' && o.shipments.every(function (s) { return s.status !== 'shipped' && s.status !== 'collected'; }) ? btn('Annullér ordre', function () {
-        if (!window.confirm('Annullér ' + o.ref + '? Dåserne frigives til lageret igen. Kunden får ingen automatisk besked.')) return;
-        act('cancel', { order_id: o.id }, msgs, 'Ordren er annulleret.');
+      el('span', { style: 'color:' + C.soft, text: 'Total ' + money(o.subtotal_cents) + ' excl. VAT · ' + money(o.total_cents) + ' incl. 21% VAT' }),
+      o.status !== 'cancelled' && o.shipments.every(function (s) { return s.status !== 'shipped' && s.status !== 'collected'; }) ? btn('Cancel order', function () {
+        if (!window.confirm('Cancel ' + o.ref + '? The tins go back into stock. The customer is not notified automatically.')) return;
+        act('cancel', { order_id: o.id }, msgs, 'The order has been cancelled.');
       }, true) : null
     ]));
     d.appendChild(msgs);
@@ -142,7 +142,7 @@
   function act(action, body, msgs, okText) {
     return call(action, body).then(function (r) {
       if (r.label) {
-        var a = el('a', { href: 'data:application/pdf;base64,' + r.label, download: 'DPD-label-' + (r.parcel || 'pakke') + '.pdf', text: 'Hent DPD-label (PDF)' });
+        var a = el('a', { href: 'data:application/pdf;base64,' + r.label, download: 'DPD-label-' + (r.parcel || 'parcel') + '.pdf', text: 'Download DPD label (PDF)' });
         reload().then(function () { var m = document.querySelector('#tab-b2b [aria-expanded="true"]'); var box = m && m.parentNode; if (box) { var p = el('p', { class: 'note' }, [okText + ' ', a]); box.appendChild(p); } });
         return;
       }
@@ -154,19 +154,19 @@
   var cat = null;
   function newOrder() {
     var box = $('tab-b2b'); box.textContent = '';
-    box.appendChild(el('p', { class: 'hint', text: 'Henter priser og lager…' }));
+    box.appendChild(el('p', { class: 'hint', text: 'Loading prices and stock…' }));
     (cat ? Promise.resolve(cat) : call('catalog')).then(function (c) { cat = c; orderForm(box); }, function (e) { box.textContent = ''; note(box, ERR[e.message] || ERR.failed, true); });
   }
   function orderForm(box) {
     box.textContent = '';
     var customers = data.customers.filter(function (c) { return c.active; });
-    box.appendChild(el('h1', { text: 'Ny ordre for en kunde' }));
-    if (!customers.length) { box.appendChild(el('p', { class: 'hint', text: 'Opret først kunden under "B2B-kunder".' })); box.appendChild(btn('Tilbage', renderOrders, true)); return; }
+    box.appendChild(el('h1', { text: 'New order for a customer' }));
+    if (!customers.length) { box.appendChild(el('p', { class: 'hint', text: 'First create the customer under "B2B customers".' })); box.appendChild(btn('Back', renderOrders, true)); return; }
     var qty = {};
     var sel = el('select', { style: 'padding:10px;font:inherit;background:#0E2219;color:inherit;border:1px solid #4C6A59;width:100%' }, customers.map(function (c) { return el('option', { value: c.id, text: c.company + ' · ' + c.email }); }));
     var byId = {}; cat.items.forEach(function (i) { byId[i.id] = i; });
     var sumBox = el('div', { style: 'display:flex;flex-direction:column;gap:4px' });
-    function tag(i) { return i.status === 'out' ? ['Udsolgt', C.bad] : i.status === 'mto' ? ['Bestillingsvare', C.warn] : [(i.inStock >= 500 ? 'På lager' : i.inStock + ' på lager') + (i.mtoPossible ? ', resten bestilles' : ''), i.status === 'low' ? C.warn : C.accent]; }
+    function tag(i) { return i.status === 'out' ? ['Sold out', C.bad] : i.status === 'mto' ? ['Made to order', C.warn] : [(i.inStock >= 500 ? 'In stock' : i.inStock + ' in stock') + (i.mtoPossible ? ', rest made to order' : ''), i.status === 'low' ? C.warn : C.accent]; }
     function qtyInput(i) {
       var max = i.mtoPossible ? 500 : Math.min(i.inStock, 500);
       var inp = el('input', { type: 'number', min: '0', max: String(max), value: '0', 'aria-label': i.name, style: 'width:70px', disabled: max === 0 ? true : null });
@@ -189,36 +189,36 @@
     dpdR.addEventListener('change', function () { delivery = 'dpd'; }); pickR.addEventListener('change', function () { delivery = 'pickup'; });
     var split = el('input', { type: 'checkbox', checked: true, style: 'width:16px;height:16px;accent-color:' + C.accent });
     var conf = el('input', { type: 'checkbox', checked: true, style: 'width:16px;height:16px;accent-color:' + C.accent });
-    var po = el('input', { type: 'text', maxlength: '60', placeholder: 'Valgfri' }), noteIn = el('input', { type: 'text', maxlength: '300', placeholder: 'Valgfri' });
+    var po = el('input', { type: 'text', maxlength: '60', placeholder: 'Optional' }), noteIn = el('input', { type: 'text', maxlength: '300', placeholder: 'Optional' });
     var msgs = el('div');
     function summary() {
       sumBox.textContent = '';
       var sub = 0, mto = false;
-      Object.keys(qty).forEach(function (id) { var i = byId[id]; sub += i.cents * qty[id]; if (i.mtoPossible && qty[id] > i.inStock) mto = true; sumBox.appendChild(el('div', { style: 'display:flex;justify-content:space-between;gap:10px' }, [el('span', { text: i.name.replace(/^Antonius Caviar /, '') + ' × ' + qty[id] + (i.mtoPossible && qty[id] > i.inStock ? ' · bestillingsvare' : '') }), el('span', { text: money(i.cents * qty[id]) })])); });
-      if (!sub) sumBox.appendChild(el('span', { class: 'hint', text: 'Ingen varer valgt endnu.' }));
-      else sumBox.appendChild(el('div', { style: 'border-top:1px solid ' + C.line + ';padding-top:6px;margin-top:4px;color:' + C.soft, text: money(sub) + ' ekskl. moms · ' + money(Math.round(sub * cat.vatRate)) + ' moms · ' + money(sub + Math.round(sub * cat.vatRate)) + ' i alt' + (sub < cat.minCents ? ' · under minimum (tilladt, når I selv opretter)' : '') }));
+      Object.keys(qty).forEach(function (id) { var i = byId[id]; sub += i.cents * qty[id]; if (i.mtoPossible && qty[id] > i.inStock) mto = true; sumBox.appendChild(el('div', { style: 'display:flex;justify-content:space-between;gap:10px' }, [el('span', { text: i.name.replace(/^Antonius Caviar /, '') + ' × ' + qty[id] + (i.mtoPossible && qty[id] > i.inStock ? ' · made to order' : '') }), el('span', { text: money(i.cents * qty[id]) })])); });
+      if (!sub) sumBox.appendChild(el('span', { class: 'hint', text: 'No products chosen yet.' }));
+      else sumBox.appendChild(el('div', { style: 'border-top:1px solid ' + C.line + ';padding-top:6px;margin-top:4px;color:' + C.soft, text: money(sub) + ' excl. VAT · ' + money(Math.round(sub * cat.vatRate)) + ' VAT · ' + money(sub + Math.round(sub * cat.vatRate)) + ' total' + (sub < cat.minCents ? ' · below minimum (allowed when created in admin)' : '') }));
     }
     function lbl(text, input) { return el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 220px' }, [text, input]); }
-    var send = btn('Opret ordre', function () {
+    var send = btn('Create order', function () {
       var items = Object.keys(qty).map(function (id) { return { id: id, qty: qty[id] }; });
       if (!items.length) { note(msgs, ERR.invalid_order, true); return; }
       send.disabled = true;
       call('create_order', { customer_id: sel.value, items: items, delivery: delivery, split: split.checked, po_ref: po.value, note: noteIn.value, sendConfirmation: conf.checked }).then(function (r) {
         cat = null;
-        reload().then(function () { var o = data.orders.find(function (x) { return x.ref === r.ref; }); openId = o ? o.id : null; filter = 'all'; renderOrders(); var m = document.querySelector('#tab-b2b [aria-expanded="true"]'); if (m) note(m.parentNode, r.ref + ' er oprettet.' + (conf.checked ? ' Kunden har fået en bekræftelse.' : '')); });
+        reload().then(function () { var o = data.orders.find(function (x) { return x.ref === r.ref; }); openId = o ? o.id : null; filter = 'all'; renderOrders(); var m = document.querySelector('#tab-b2b [aria-expanded="true"]'); if (m) note(m.parentNode, r.ref + ' has been created.' + (conf.checked ? ' The customer has received a confirmation.' : '')); });
       }, function (e) { send.disabled = false; note(msgs, ERR[e.message] || ERR.failed, true); });
     });
     box.appendChild(el('div', { style: 'display:flex;flex-direction:column;gap:16px' }, [
-      el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px' }, ['Kunde', sel]),
+      el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px' }, ['Customer', sel]),
       el('div', { style: 'overflow-x:auto;border:1px solid ' + C.line }, [table]),
       extras.length ? el('div', { style: 'display:flex;gap:16px;flex-wrap:wrap' }, extras.map(function (i) { return el('label', { style: 'display:flex;gap:8px;align-items:center' }, [i.name + ' (' + money(i.cents) + ')', qtyInput(i)]); })) : null,
-      el('fieldset', { style: 'border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap' }, [el('legend', { style: 'font-size:13px;margin-bottom:6px', text: 'Levering (altid gratis)' }),
-        el('label', { style: 'display:flex;gap:8px;align-items:center' }, [dpdR, 'DPD til kundens adresse']), el('label', { style: 'display:flex;gap:8px;align-items:center' }, [pickR, 'Afhentning i Dirva'])]),
-      el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14px' }, [split, 'Ved bestillingsvarer: send lagervarerne nu og resten senere (dellevering)']),
-      el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap' }, [lbl('Kundens reference / PO', po), lbl('Note', noteIn)]),
-      el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14px' }, [conf, 'Send ordrebekræftelse til kunden']),
-      el('div', { style: 'border:1px solid ' + C.line + ';background:' + C.band + ';padding:12px 14px' }, [el('strong', { text: 'Ordren' }), sumBox]),
-      el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, [send, btn('Annullér', renderOrders, true)]),
+      el('fieldset', { style: 'border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap' }, [el('legend', { style: 'font-size:13px;margin-bottom:6px', text: 'Delivery (always free)' }),
+        el('label', { style: 'display:flex;gap:8px;align-items:center' }, [dpdR, 'DPD to the customer\'s address']), el('label', { style: 'display:flex;gap:8px;align-items:center' }, [pickR, 'Pickup at Dirva'])]),
+      el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14px' }, [split, 'With made-to-order items: ship stock items now and the rest later (partial delivery)']),
+      el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap' }, [lbl('Customer reference / PO', po), lbl('Note', noteIn)]),
+      el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14px' }, [conf, 'Send order confirmation to the customer']),
+      el('div', { style: 'border:1px solid ' + C.line + ';background:' + C.band + ';padding:12px 14px' }, [el('strong', { text: 'Order' }), sumBox]),
+      el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, [send, btn('Cancel', renderOrders, true)]),
       msgs
     ]));
     summary();
@@ -227,30 +227,30 @@
   // ---- applications ----
   function renderApps() {
     var box = $('tab-apps'); box.textContent = '';
-    box.appendChild(el('h1', { text: 'Ansøgninger' }));
-    box.appendChild(el('p', { class: 'hint', text: 'Godkend en ansøgning, og kunden får en mail med et link til at vælge adgangskode. Ret gerne oplysningerne og skriv leveringsadressen i felterne, før du godkender.' }));
+    box.appendChild(el('h1', { text: 'Applications' }));
+    box.appendChild(el('p', { class: 'hint', text: 'Approve an application and the customer gets an email with a link to choose a password. Correct the details and fill in the delivery address before approving.' }));
     var pending = data.applications.filter(function (a) { return a.status === 'pending'; });
-    if (!pending.length) box.appendChild(el('p', { class: 'hint', text: 'Ingen nye ansøgninger.' }));
+    if (!pending.length) box.appendChild(el('p', { class: 'hint', text: 'No new applications.' }));
     pending.forEach(function (a) {
       var f = {};
       function inp(k, label, val, w) { f[k] = el('input', { type: 'text', value: val || '', style: 'width:100%' }); return el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 ' + (w || 200) + 'px' }, [label, f[k]]); }
-      var lang = el('select', { style: 'padding:8px;font:inherit;background:#0E2219;color:inherit;border:1px solid #4C6A59' }, [el('option', { value: 'lt', text: 'Litauisk', selected: a.lang === 'lt' ? true : null }), el('option', { value: 'en', text: 'Engelsk', selected: a.lang !== 'lt' ? true : null })]);
+      var lang = el('select', { style: 'padding:8px;font:inherit;background:#0E2219;color:inherit;border:1px solid #4C6A59' }, [el('option', { value: 'lt', text: 'Lithuanian', selected: a.lang === 'lt' ? true : null }), el('option', { value: 'en', text: 'English', selected: a.lang !== 'lt' ? true : null })]);
       var msgs = el('div');
       var card = el('section', { class: 'card' }, [
-        el('div', { style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap' }, [el('h2', { text: a.company }), el('span', { class: 'sold', text: 'Modtaget ' + date(a.created_at) })]),
-        el('p', { style: 'margin:6px 0 10px;color:' + C.soft }, [a.contact_name + ' · ', el('a', { href: 'mailto:' + a.email, text: a.email }), a.phone ? ' · ' + a.phone : '', a.address ? el('br') : null, a.address ? 'Adresse oplyst: ' + a.address : null, a.message ? el('br') : null, a.message ? 'Besked: ' + a.message : null]),
+        el('div', { style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap' }, [el('h2', { text: a.company }), el('span', { class: 'sold', text: 'Received ' + date(a.created_at) })]),
+        el('p', { style: 'margin:6px 0 10px;color:' + C.soft }, [a.contact_name + ' · ', el('a', { href: 'mailto:' + a.email, text: a.email }), a.phone ? ' · ' + a.phone : '', a.address ? el('br') : null, a.address ? 'Address given: ' + a.address : null, a.message ? el('br') : null, a.message ? 'Message: ' + a.message : null]),
         el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px' }, [
-          inp('company', 'Firmanavn', a.company, 260), inp('company_code', 'Virksomhedskode', a.company_code, 150), inp('vat_code', 'Momsnummer', a.vat_code, 150),
-          inp('contact_name', 'Kontaktperson', a.contact_name, 200), inp('phone', 'Telefon', a.phone, 150),
-          inp('street', 'Gade og nr. (til DPD)', '', 260), inp('postal_code', 'Postnummer', '', 110), inp('city', 'By', '', 150),
-          el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px' }, ['Sprog i mails', lang])
+          inp('company', 'Company name', a.company, 260), inp('company_code', 'Company code', a.company_code, 150), inp('vat_code', 'VAT number', a.vat_code, 150),
+          inp('contact_name', 'Contact person', a.contact_name, 200), inp('phone', 'Phone', a.phone, 150),
+          inp('street', 'Street and no. (for DPD)', '', 260), inp('postal_code', 'Postcode', '', 110), inp('city', 'City', '', 150),
+          el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px' }, ['Email language', lang])
         ]),
         el('div', { style: 'display:flex;gap:10px;margin-top:12px;flex-wrap:wrap' }, [
-          btn('Godkend og send login-mail', function () {
+          btn('Approve and send login email', function () {
             var body = { id: a.id, lang: lang.value }; Object.keys(f).forEach(function (k) { body[k] = f[k].value.trim(); });
-            call('approve', body).then(function () { reload().then(function () { note($('tab-apps'), a.company + ' er godkendt. Kunden har fået en mail til at vælge adgangskode.'); }); }, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); });
+            call('approve', body).then(function () { reload().then(function () { note($('tab-apps'), a.company + ' is approved. The customer has received an email to choose a password.'); }); }, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); });
           }),
-          btn('Afvis', function () { if (!window.confirm('Afvis ' + a.company + '? Kunden får ingen automatisk besked.')) return; call('reject', { id: a.id }).then(reload, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); }); }, true)
+          btn('Reject', function () { if (!window.confirm('Reject ' + a.company + '? The customer is not notified automatically.')) return; call('reject', { id: a.id }).then(reload, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); }); }, true)
         ]),
         msgs
       ]);
@@ -258,27 +258,27 @@
     });
     var done = data.applications.filter(function (a) { return a.status !== 'pending'; }).slice(0, 20);
     if (done.length) {
-      box.appendChild(el('h2', { style: 'margin-top:28px', text: 'Behandlet' }));
-      box.appendChild(el('ul', { style: 'color:' + C.soft }, done.map(function (a) { return el('li', { text: a.company + ' · ' + a.email + ' · ' + (a.status === 'approved' ? 'godkendt' : 'afvist') + ' ' + date(a.decided_at) }); })));
+      box.appendChild(el('h2', { style: 'margin-top:28px', text: 'Handled' }));
+      box.appendChild(el('ul', { style: 'color:' + C.soft }, done.map(function (a) { return el('li', { text: a.company + ' · ' + a.email + ' · ' + (a.status === 'approved' ? 'approved' : 'rejected') + ' ' + date(a.decided_at) }); })));
     }
   }
 
   // ---- customers ----
   function renderCustomers() {
     var box = $('tab-customers'); box.textContent = '';
-    box.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap' }, [el('h1', { text: 'B2B-kunder' }), btn('+ Opret kunde', newCustomer)]));
-    if (!data.customers.length) { box.appendChild(el('p', { class: 'hint', text: 'Ingen kunder endnu. Opret en nuværende kunde her, eller godkend en ansøgning under "Ansøgninger".' })); return; }
+    box.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap' }, [el('h1', { text: 'B2B customers' }), btn('+ Add customer', newCustomer)]));
+    if (!data.customers.length) { box.appendChild(el('p', { class: 'hint', text: 'No customers yet. Add an existing customer here, or approve an application under "Applications".' })); return; }
     data.customers.forEach(function (c) {
       var f = {};
       function inp(k, label, w) { f[k] = el('input', { type: 'text', value: c[k] || '', style: 'width:100%' }); return el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 ' + (w || 160) + 'px' }, [label, f[k]]); }
       var msgs = el('div');
       box.appendChild(el('section', { class: 'card', style: c.active ? null : 'opacity:.6' }, [
-        el('div', { style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap' }, [el('h2', { text: c.company + (c.active ? '' : ' (spærret)') }), el('span', { class: 'sold' }, [el('a', { href: 'mailto:' + c.email, text: c.email })])]),
-        el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;margin-top:10px' }, [inp('contact_name', 'Kontaktperson', 180), inp('phone', 'Telefon', 140), inp('street', 'Gade og nr.', 220), inp('postal_code', 'Postnr.', 90), inp('city', 'By', 130)]),
+        el('div', { style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap' }, [el('h2', { text: c.company + (c.active ? '' : ' (blocked)') }), el('span', { class: 'sold' }, [el('a', { href: 'mailto:' + c.email, text: c.email })])]),
+        el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;margin-top:10px' }, [inp('contact_name', 'Contact person', 180), inp('phone', 'Phone', 140), inp('street', 'Street and no.', 220), inp('postal_code', 'Postcode', 90), inp('city', 'City', 130)]),
         el('div', { style: 'display:flex;gap:10px;margin-top:12px;flex-wrap:wrap' }, [
-          btn('Gem', function () { var body = { id: c.id }; Object.keys(f).forEach(function (k) { body[k] = f[k].value.trim(); }); call('customer', body).then(function () { note(msgs, 'Gemt.'); reload(); }, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); }); }),
-          btn('Send login-mail igen', function () { call('resend', { id: c.id }).then(function () { note(msgs, 'Mail sendt til ' + c.email + '.'); }, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); }); }, true),
-          btn(c.active ? 'Spær adgang' : 'Åbn adgang igen', function () { call('customer', { id: c.id, active: !c.active }).then(reload, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); }); }, true)
+          btn('Save', function () { var body = { id: c.id }; Object.keys(f).forEach(function (k) { body[k] = f[k].value.trim(); }); call('customer', body).then(function () { note(msgs, 'Saved.'); reload(); }, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); }); }),
+          btn('Resend login email', function () { call('resend', { id: c.id }).then(function () { note(msgs, 'Email sent to ' + c.email + '.'); }, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); }); }, true),
+          btn(c.active ? 'Block access' : 'Restore access', function () { call('customer', { id: c.id, active: !c.active }).then(reload, function (e) { note(msgs, ERR[e.message] || ERR.failed, true); }); }, true)
         ]),
         msgs
       ]));
@@ -287,27 +287,27 @@
 
   function newCustomer() {
     var box = $('tab-customers'); box.textContent = '';
-    box.appendChild(el('h1', { text: 'Opret kunde' }));
-    box.appendChild(el('p', { class: 'hint', text: 'Til jeres nuværende kunder. Mailen bruges til ordrebekræftelser og til login, hvis kunden selv skal bestille.' }));
+    box.appendChild(el('h1', { text: 'Add customer' }));
+    box.appendChild(el('p', { class: 'hint', text: 'For your existing customers. The email is used for order confirmations, and for login if the customer is to order themselves.' }));
     var f = {};
     function inp(k, label, w, type) { f[k] = el('input', { type: type || 'text', style: 'width:100%' }); return el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 ' + (w || 200) + 'px' }, [label, f[k]]); }
-    var lang = el('select', { style: 'padding:8px;font:inherit;background:#0E2219;color:inherit;border:1px solid #4C6A59' }, [el('option', { value: 'lt', text: 'Litauisk' }), el('option', { value: 'en', text: 'Engelsk' })]);
+    var lang = el('select', { style: 'padding:8px;font:inherit;background:#0E2219;color:inherit;border:1px solid #4C6A59' }, [el('option', { value: 'lt', text: 'Lithuanian' }), el('option', { value: 'en', text: 'English' })]);
     var login = el('input', { type: 'checkbox', style: 'width:16px;height:16px;accent-color:' + C.accent });
     var msgs = el('div');
-    var save = btn('Opret kunde', function () {
+    var save = btn('Add customer', function () {
       var body = { lang: lang.value, sendLogin: login.checked }; Object.keys(f).forEach(function (k) { body[k] = f[k].value.trim(); });
       save.disabled = true;
-      call('create_customer', body).then(function () { reload().then(function () { note($('tab-customers'), body.company + ' er oprettet.' + (body.sendLogin ? ' Kunden har fået en mail til at vælge adgangskode.' : '')); }); }, function (e) { save.disabled = false; note(msgs, ERR[e.message] || ERR.failed, true); });
+      call('create_customer', body).then(function () { reload().then(function () { note($('tab-customers'), body.company + ' has been added.' + (body.sendLogin ? ' The customer has received an email to choose a password.' : '')); }); }, function (e) { save.disabled = false; note(msgs, ERR[e.message] || ERR.failed, true); });
     });
     box.appendChild(el('section', { class: 'card' }, [
       el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px' }, [
-        inp('company', 'Firmanavn *', 260), inp('company_code', 'Virksomhedskode *', 150), inp('vat_code', 'Momsnummer', 150),
-        inp('contact_name', 'Kontaktperson *', 200), inp('email', 'Mail *', 220, 'email'), inp('phone', 'Telefon', 150, 'tel'),
-        inp('street', 'Gade og nr. (til DPD)', 260), inp('postal_code', 'Postnummer', 110), inp('city', 'By', 150),
-        el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px' }, ['Sprog i mails', lang])
+        inp('company', 'Company name *', 260), inp('company_code', 'Company code *', 150), inp('vat_code', 'VAT number', 150),
+        inp('contact_name', 'Contact person *', 200), inp('email', 'Email *', 220, 'email'), inp('phone', 'Phone', 150, 'tel'),
+        inp('street', 'Street and no. (for DPD)', 260), inp('postal_code', 'Postcode', 110), inp('city', 'City', 150),
+        el('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px' }, ['Email language', lang])
       ]),
-      el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px' }, [login, 'Send login-mail nu, så kunden selv kan bestille (kan også sendes senere)']),
-      el('div', { style: 'display:flex;gap:10px;margin-top:12px;flex-wrap:wrap' }, [save, btn('Tilbage', renderCustomers, true)]),
+      el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px' }, [login, 'Send login email now so the customer can order themselves (can also be sent later)']),
+      el('div', { style: 'display:flex;gap:10px;margin-top:12px;flex-wrap:wrap' }, [save, btn('Back', renderCustomers, true)]),
       msgs
     ]));
   }

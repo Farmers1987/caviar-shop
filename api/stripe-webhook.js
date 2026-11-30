@@ -181,7 +181,7 @@ function dpdBanner(o) {
   if (d.error) return box('#f3c9bf', `<strong>The DPD shipment could not be created automatically.</strong> Create it and book a pickup in the DPD portal today. Error: ${esc(d.error)}`);
   if (!o.parcel) return box('#f6e7b0', '<strong>Book a DPD pickup today.</strong> The customer has been promised delivery within 3 working days.');
   let pickup;
-  if (d.pickup === 'booked') pickup = `Pickup booked for ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}.`;
+  if (d.pickup === 'booked') pickup = `Pickup booked for ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}${d.pickupRef ? ` (DPD ref. ${esc(d.pickupRef)})` : ''}.`;
   else if (d.pickup === 'existing') pickup = `A pickup is already booked for ${esc(d.plan.date)}; this parcel goes with it.`;
   else if (d.pickup === 'failed') pickup = `<strong>The pickup could not be booked automatically; book it in the DPD portal today.</strong> Error: ${esc(d.pickupError)}`;
   else pickup = '<strong>No pickup booked (test mode); book it in the DPD portal.</strong>';
@@ -245,8 +245,8 @@ async function shipWithDpd(session, o, key) {
       || await DPD.pickupMarked(plan.date).catch(() => false); // a B2B order may have booked it
     if (taken) { o.dpd.pickup = 'existing'; return; }
     try {
-      await DPD.orderPickup(plan, shipmentId);
-      o.dpd.pickup = 'booked';
+      const pr = await DPD.orderPickup(plan, shipmentId);
+      o.dpd.pickup = 'booked'; o.dpd.pickupRef = pr.ref;
       await DPD.markPickup(plan.date).catch(() => {});
       await stripe(`checkout/sessions/${session.id}`, key, new URLSearchParams({ 'metadata[dpd_pickup_date]': plan.date }).toString());
     } catch (e) { o.dpd.pickup = 'failed'; o.dpd.pickupError = e.message.slice(0, 200); console.error('DPD pickup failed', e.message); }

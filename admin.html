@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -44,25 +44,25 @@ header .in{max-width:1100px}
 <header><div class="in"><img src="/img/logo_light.png" alt="Farmers &amp; Company"></div></header>
 <main>
 <div id="login">
-<label for="pw">Adgangskode</label>
+<label for="pw">Password</label>
 <input id="pw" type="password" autocomplete="current-password">
-<button class="btn" id="go" type="button">Log ind</button>
+<button class="btn" id="go" type="button">Log in</button>
 </div>
 <div id="app" hidden>
 <nav class="atabs" aria-label="Admin">
-<button type="button" data-tab="stock" aria-pressed="true">Lager</button>
-<button type="button" data-tab="b2b" aria-pressed="false">B2B-ordrer <span class="n" id="nOrders" hidden></span></button>
-<button type="button" data-tab="apps" aria-pressed="false">Ansøgninger <span class="n" id="nApps" hidden></span></button>
-<button type="button" data-tab="customers" aria-pressed="false">B2B-kunder</button>
+<button type="button" data-tab="stock" aria-pressed="true">Stock</button>
+<button type="button" data-tab="b2b" aria-pressed="false">B2B orders <span class="n" id="nOrders" hidden></span></button>
+<button type="button" data-tab="apps" aria-pressed="false">Applications <span class="n" id="nApps" hidden></span></button>
+<button type="button" data-tab="customers" aria-pressed="false">B2B customers</button>
 </nav>
 <div id="tab-stock">
-<h1>Lager</h1>
-<p>Skriv, hvor mange af hver vare der kan <strong>sælges nu</strong>. Tilføj gerne holdbarhedsdatoer: så bliver antallet summen af datoerne, og siden trækker solgte dåser fra den ældste dato først.</p>
+<h1>Stock</h1>
+<p>Enter how many of each product can be <strong>sold now</strong>. You can add best-before dates: the number then becomes the sum of the dates, and the site takes sold tins from the oldest date first.</p>
 <p class="hint" id="setAt"></p>
 <div id="soon"></div>
 <div id="cards"></div>
-<p class="hint">Lageret er fælles for privatsalget og B2B. 125 g og 250 g på 0 vises for B2B som "Made to order". Bestillingsvarer, der kommer hjem til en bestemt B2B-ordre, skal ikke lægges på lager: send dem fra ordren under B2B-ordrer.</p>
-<button class="btn" id="save" type="button">Gem lager</button>
+<p class="hint">Stock is shared between the shop and B2B. 125 g and 250 g at 0 show as "Made to order" for B2B. Made-to-order tins that arrive for a specific B2B order should not be added to stock: send them from the order under B2B orders.</p>
+<button class="btn" id="save" type="button">Save stock</button>
 </div>
 <div id="tab-b2b" hidden></div>
 <div id="tab-apps" hidden></div>
@@ -77,7 +77,7 @@ header .in{max-width:1100px}
   var msg = document.getElementById('msg');
   var SOON_DAYS = 30;
   function say(t, bad) { msg.innerHTML = t ? '<p class="note"' + (bad ? ' style="border-color:#F3B6A8"' : '') + '>' + t + '</p>' : ''; }
-  var ERR = { wrong_password: 'Forkert adgangskode.', locked: 'For mange forkerte forsøg. Prøv igen om 15 minutter.', no_password: 'Log ind er ikke slået til endnu.', no_storage: 'Noget gik galt. Prøv igen.', failed: 'Noget gik galt. Prøv igen.' };
+  var ERR = { wrong_password: 'Wrong password.', locked: 'Too many failed attempts. Try again in 15 minutes.', no_password: 'Login is not set up yet.', no_storage: 'Something went wrong. Please try again.', failed: 'Something went wrong. Please try again.' };
   async function call(method, body) {
     var r = await fetch('/api/admin-stock', { method: method, headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pw }, body: body ? JSON.stringify(body) : undefined });
     var d = await r.json().catch(function () { return {}; });
@@ -89,14 +89,14 @@ header .in{max-width:1100px}
     var t = new Date(); var today = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
     return Math.round((Date.parse(date + 'T00:00:00Z') - today) / 86400000);
   }
-  function fmt(date) { return new Date(date + 'T00:00:00Z').toLocaleDateString('da-DK', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
-  function when(d) { return d < 0 ? 'udløbet for ' + (-d) + ' dag' + (d === -1 ? '' : 'e') + ' siden' : d === 0 ? 'udløber i dag' : 'udløber om ' + d + ' dag' + (d === 1 ? '' : 'e'); }
+  function fmt(date) { return new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function when(d) { return d < 0 ? 'expired ' + (-d) + ' day' + (d === -1 ? '' : 's') + ' ago' : d === 0 ? 'expires today' : 'expires in ' + d + ' day' + (d === 1 ? '' : 's'); }
 
   function batchRow(card, b) {
     var row = el('div', 'batch');
-    var date = el('input'); date.type = 'date'; date.value = b ? b.date : ''; date.setAttribute('aria-label', 'Holdbar til');
-    var qty = el('input'); qty.type = 'number'; qty.min = '1'; qty.step = '1'; qty.inputMode = 'numeric'; qty.value = b ? b.qty : ''; qty.setAttribute('aria-label', 'Antal med denne dato');
-    var x = el('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Fjern dato');
+    var date = el('input'); date.type = 'date'; date.value = b ? b.date : ''; date.setAttribute('aria-label', 'Best before');
+    var qty = el('input'); qty.type = 'number'; qty.min = '1'; qty.step = '1'; qty.inputMode = 'numeric'; qty.value = b ? b.qty : ''; qty.setAttribute('aria-label', 'Quantity with this date');
+    var x = el('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove date');
     var state = el('div', 'bstate');
     function upd() {
       if (!date.value) { state.textContent = ''; state.className = 'bstate'; return; }
@@ -126,9 +126,9 @@ header .in{max-width:1100px}
     if (!hits.length) return;
     hits.sort(function (a, b) { return a.d - b.d; });
     var w = el('div', 'soon' + (hits[0].d < 0 ? ' bad' : ''));
-    w.appendChild(el('strong', null, 'Holdbarhed inden for ' + SOON_DAYS + ' dage'));
+    w.appendChild(el('strong', null, 'Best before within ' + SOON_DAYS + ' days'));
     var ul = el('ul');
-    hits.forEach(function (h) { ul.appendChild(el('li', h.d < 0 ? 'out' : null, h.p + ': ' + h.b.qty + ' stk., ' + fmt(h.b.date) + ' (' + when(h.d) + ')')); });
+    hits.forEach(function (h) { ul.appendChild(el('li', h.d < 0 ? 'out' : null, h.p + ': ' + h.b.qty + ' pcs, ' + fmt(h.b.date) + ' (' + when(h.d) + ')')); });
     w.appendChild(ul); box.appendChild(w);
   }
   function show(d) {
@@ -136,22 +136,22 @@ header .in{max-width:1100px}
     document.getElementById('login').hidden = true;
     document.getElementById('app').hidden = false;
     document.getElementById('setAt').textContent = d.on
-      ? 'Sidst opdateret ' + new Date(d.setAt * 1000).toLocaleString('da-DK') + '. Tallene herunder er det, der kan sælges lige nu.'
-      : 'Lageret er ikke sat endnu, så siden viser alt som på lager. Skriv tallene og gem for at slå lagerstyring til.';
+      ? 'Last updated ' + new Date(d.setAt * 1000).toLocaleString('en-GB') + '. The numbers below are what can be sold right now.'
+      : 'Stock is not set yet, so the site shows everything as in stock. Enter the numbers and save to turn stock control on.';
     soonBox(d.products);
     var wrap = document.getElementById('cards'); wrap.textContent = '';
     d.products.forEach(function (p) {
       var card = el('section', 'card'); card.dataset.id = p.id;
       var top = el('div', 'top');
       var cls = p.available == null ? '' : p.available <= 0 ? 'out' : p.available <= 3 ? 'low' : '';
-      top.append(el('h2', cls, p.name), el('span', 'sold', d.on ? 'Solgt siden sidste opdatering: ' + p.soldSince : ''));
+      top.append(el('h2', cls, p.name), el('span', 'sold', d.on ? 'Sold since last update: ' + p.soldSince : ''));
       var count = el('div', 'count');
-      var lab = el('label', null, 'Til salg nu'); var inp = el('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1'; inp.inputMode = 'numeric';
+      var lab = el('label', null, 'For sale now'); var inp = el('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1'; inp.inputMode = 'numeric';
       inp.id = 'n-' + p.id; lab.htmlFor = inp.id; inp.value = p.available == null ? '' : Math.max(0, p.available);
       count.append(lab, inp, el('span', 'sum'));
-      var cols = el('div', 'cols'); cols.append(el('span', null, 'Holdbar til'), el('span', null, 'Antal'), el('span'));
+      var cols = el('div', 'cols'); cols.append(el('span', null, 'Best before'), el('span', null, 'Quantity'), el('span'));
       var list = el('div', 'list');
-      var add = el('button', 'add', '+ Tilføj holdbarhedsdato'); add.type = 'button';
+      var add = el('button', 'add', '+ Add best-before date'); add.type = 'button';
       add.addEventListener('click', function () { batchRow(card); refresh(card); card.querySelector('.list .batch:last-child input').focus(); });
       card.append(top, count, cols, list, add);
       wrap.appendChild(card);
@@ -178,20 +178,20 @@ header .in{max-width:1100px}
         rows.forEach(function (r) {
           var i = r.querySelectorAll('input'), date = i[0].value, n = Number(i[1].value);
           if (!date && !i[1].value) return; // empty row: ignore
-          if (!date) bad = 'Vælg en dato ud for hvert antal.';
-          else if (!Number.isInteger(n) || n < 1) bad = 'Skriv et helt antal (1 eller mere) ud for hver dato.';
+          if (!date) bad = 'Choose a date next to each quantity.';
+          else if (!Number.isInteger(n) || n < 1) bad = 'Enter a whole number (1 or more) next to each date.';
           else batches[id].push({ date: date, qty: n });
         });
         counts[id] = batches[id].reduce(function (a, b) { return a + b.qty; }, 0);
       } else {
         var v = card.querySelector('.count input').value.trim(), n = Number(v);
-        if (v === '' || !Number.isInteger(n) || n < 0) bad = 'Skriv et helt tal (0 eller mere) ud for hver vare.';
+        if (v === '' || !Number.isInteger(n) || n < 0) bad = 'Enter a whole number (0 or more) for each product.';
         counts[id] = n;
       }
     });
     if (bad) { say(bad, true); return; }
     this.disabled = true;
-    try { show(await call('POST', { counts: counts, batches: batches })); say('Lageret er gemt.'); }
+    try { show(await call('POST', { counts: counts, batches: batches })); say('Stock saved.'); }
     catch (e) { say(ERR[e.message] || ERR.failed, true); }
     this.disabled = false;
   });

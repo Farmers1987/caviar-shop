@@ -153,7 +153,14 @@ async function ensureLabel(shipmentId) {
   return { label, parcel };
 }
 
+// DPD's reply to a pickup order is logged and its id kept, so the order mail can show DPD's reference.
+function pickupRef(r) { const x = Array.isArray(r) ? r[0] : (r && (r.data || r.items) ? [].concat(r.data || r.items)[0] : r); return (x && (x.id || x.uuid || x.pickupId || x.number || x.orderNumber)) || null; }
 async function orderPickup(plan, shipmentId) {
+  const r = await orderPickupRaw(plan, shipmentId);
+  console.log('DPD pickup reply', JSON.stringify(r).slice(0, 800));
+  return { raw: r, ref: pickupRef(r) };
+}
+async function orderPickupRaw(plan, shipmentId) {
   const s = sender();
   return dpd('/pickups', 'POST', {
     pickupDate: plan.date, pickupTimeFrom: plan.from, pickupTimeTo: plan.to,
@@ -179,9 +186,9 @@ async function bookPickupOnce(shipmentId) {
   const plan = pickupPlan();
   if (mode() !== 'full') return { plan, pickup: 'off' };
   if (await pickupMarked(plan.date)) return { plan, pickup: 'existing' };
-  await orderPickup(plan, shipmentId);
+  const r = await orderPickup(plan, shipmentId);
   await markPickup(plan.date).catch(() => {});
-  return { plan, pickup: 'booked' };
+  return { plan, pickup: 'booked', pickupRef: r.ref };
 }
 
 // Removes a shipment from the DPD list (the API has no other cancel). Without a pickup request no courier comes.
