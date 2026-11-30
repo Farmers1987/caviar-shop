@@ -234,9 +234,9 @@ async function shipWithDpd(session, o, key) {
     o.parcel = parcel;
     o.label = label;
 
-    const plan = DPD.pickupPlan();
+    if (m !== 'full') { o.dpd.plan = DPD.pickupPlan(); o.dpd.pickup = 'off'; return; }
+    const plan = await DPD.planPickup();
     o.dpd.plan = plan;
-    if (m !== 'full') { o.dpd.pickup = 'off'; return; }
     if (meta.dpd_pickup_date) { o.dpd.pickup = 'booked'; return; }
     // One pickup per day: look for another order today that already booked it.
     const since = Math.floor(Date.now() / 1000) - 3 * 86400;
@@ -244,6 +244,8 @@ async function shipWithDpd(session, o, key) {
     const taken = (others.ok && (others.data.data || []).some((x) => x.id !== session.id && x.metadata && x.metadata.dpd_pickup_date === plan.date))
       || await DPD.pickupMarked(plan.date).catch(() => false); // a B2B order may have booked it
     if (taken) { o.dpd.pickup = 'existing'; return; }
+    const had = await DPD.pickupOn(plan.date).catch(() => null); // booked by hand in the DPD portal
+    if (had) { o.dpd.pickup = 'existing'; o.dpd.pickupRef = had.id; await DPD.markPickup(plan.date).catch(() => {}); return; }
     try {
       const pr = await DPD.orderPickup(plan, shipmentId);
       o.dpd.pickup = 'booked'; o.dpd.pickupRef = pr.ref;

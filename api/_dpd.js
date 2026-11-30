@@ -153,12 +153,45 @@ async function ensureLabel(shipmentId) {
   return { label, parcel };
 }
 
+// Pickup slot from DPD's own time frames for the sender's postcode (they leave out weekends and public
+// holidays, and give the allowed start/end times and the minimum window). Same day only before CUTOFF
+// and at least 45 min ahead; never before WINDOW_FROM. Falls back to pickupPlan() if DPD can't be reached.
+async function planPickup(now = vilniusNow()) {
+  try {
+    const d = await dpd(`/pickup-timeframes?country=LT&zip=${encodeURIComponent(sender().postalCode)}`, 'GET');
+    for (const tf of (d && d.timeFrames) || []) {
+      const t = tf.timeFramesDTO || {}; const min = Math.round((Number(t.minimalInterval) || 2.5) * 60);
+      const today = tf.date === now.date;
+      if (tf.date < now.date || (today && now.minutes >= toMin(CUTOFF))) continue;
+      const froms = (t.timeFrameFrom || []).filter((f) => toMin(f) >= toMin(WINDOW_FROM) && (!today || toMin(f) >= now.minutes + 45));
+      const tos = (t.timeFrameTo || []).slice().sort();
+      for (const f of froms.sort()) {
+        const ok = tos.filter((x) => toMin(x) - toMin(f) >= min);
+        if (!ok.length) continue;
+        const to = ok.includes(WINDOW_TO) ? WINDOW_TO : ok[0];
+        return { date: tf.date, from: f, to, sameDay: today, source: 'dpd' };
+      }
+    }
+  } catch (e) { console.error('DPD time frames failed', e.message); }
+  return pickupPlan(now);
+}
+
+// A pickup already booked at the sender address on that date (by this site or by hand in the DPD portal).
+async function pickupOn(date) {
+  const d = await dpd(`/pickups?pickupDate=${date}&limit=50`, 'GET');
+  const street = sender().street.split(' ')[0].toLowerCase();
+  return ((d && d.pickups) || []).find((p) => p.pickupDate === date && String(p.address || '').toLowerCase().includes(street)) || null;
+}
+
 // DPD's reply to a pickup order is logged and its id kept, so the order mail can show DPD's reference.
 function pickupRef(r) { const x = Array.isArray(r) ? r[0] : (r && (r.data || r.items) ? [].concat(r.data || r.items)[0] : r); return (x && (x.id || x.uuid || x.pickupId || x.number || x.orderNumber)) || null; }
 async function orderPickup(plan, shipmentId) {
   const r = await orderPickupRaw(plan, shipmentId);
   console.log('DPD pickup reply', JSON.stringify(r).slice(0, 800));
-  return { raw: r, ref: pickupRef(r) };
+  let ref = pickupRef(r);
+  // DPD's reply may not carry an id; the pickup list does, so look it up there as confirmation.
+  if (!ref) { try { const p = await pickupOn(plan.date); ref = p && p.id; } catch (e) {} }
+  return { raw: r, ref };
 }
 async function orderPickupRaw(plan, shipmentId) {
   const s = sender();
@@ -183,9 +216,11 @@ async function markPickup(date) {
 }
 // Books today's (or the next working day's) pickup unless it is already booked. Returns { plan, pickup }.
 async function bookPickupOnce(shipmentId) {
-  const plan = pickupPlan();
-  if (mode() !== 'full') return { plan, pickup: 'off' };
+  if (mode() !== 'full') return { plan: pickupPlan(), pickup: 'off' };
+  const plan = await planPickup();
   if (await pickupMarked(plan.date)) return { plan, pickup: 'existing' };
+  const had = await pickupOn(plan.date).catch(() => null);
+  if (had) { await markPickup(plan.date).catch(() => {}); return { plan, pickup: 'existing', pickupRef: had.id }; }
   const r = await orderPickup(plan, shipmentId);
   await markPickup(plan.date).catch(() => {});
   return { plan, pickup: 'booked', pickupRef: r.ref };
@@ -198,4 +233,4 @@ async function removeShipment(id) {
   catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
 }
 
-module.exports = { ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
+module.exports = { ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
