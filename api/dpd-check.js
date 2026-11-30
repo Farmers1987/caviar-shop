@@ -50,7 +50,7 @@ module.exports = async (req, res) => {
   }
   if (action === 'spec') {
     if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
-    const u = String(req.query.u || ''); if (!u.startsWith(BASE.replace(/\/v1$/, ''))) return res.status(400).json({ ok: false });
+    const u = String(req.query.u || ''); if (!u.startsWith(new URL(BASE).origin + '/')) return res.status(400).json({ ok: false });
     const r = await fetch(u, { headers: { Accept: 'application/json' } }); const txt = await r.text();
     let spec; try { spec = JSON.parse(txt); } catch (e) { return res.status(200).json({ status: r.status, text: txt.slice(0, 20000) }); }
     const want = String(req.query.grep || 'pickup|manifest|timeframe|label|tracking');
