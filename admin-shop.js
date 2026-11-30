@@ -50,7 +50,7 @@
   function render() {
     var box = $('tab-shop'); box.textContent = '';
     box.appendChild(el('h1', { text: 'Shop orders' }));
-    box.appendChild(el('p', { class: 'hint', text: (test ? 'Test mode: these are sandbox orders. ' : '') + 'Private customers\' orders from the last 90 days. Payments and refunds are handled in Stripe; mark pickups and hand-overs here.' }));
+    box.appendChild(el('p', { class: 'hint', text: (test ? 'Test mode: these are sandbox orders. ' : '') + 'Private customers\' orders (newest first, up to 90 days back). Payments and refunds are handled in Stripe; mark pickups and hand-overs here.' }));
     var todo = orders.filter(function (o) { return status(o)[2]; }).length;
     var week = orders.filter(function (o) { return Date.now() - o.created < 7 * 86400000 && !(o.refunded >= o.total); });
     box.appendChild(el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px' }, [
@@ -114,6 +114,7 @@
   }
   function say(box, text, bad) { box.textContent = ''; box.appendChild(el('p', { class: 'note', role: bad ? 'alert' : 'status', style: bad ? 'border-color:' + C.bad : null, text: text })); }
   function mark(o, what, undo, msgs) {
+    say(msgs, 'Saving…');
     call('order_mark', { id: o.id, mark: what, undo: undo }).then(function () { return load(pw); }, function () { say(msgs, 'Something went wrong. Please try again.', true); });
   }
   function label(o, msgs) {
@@ -122,7 +123,7 @@
       if (!r.label) { say(msgs, 'DPD returned no label. Try again in a minute.', true); return; }
       var a = el('a', { href: 'data:application/pdf;base64,' + r.label, download: 'DPD-label-' + o.ref + '.pdf' }); document.body.appendChild(a); a.click(); a.remove();
       say(msgs, 'Label downloaded.');
-    }, function () { say(msgs, 'Could not get the label from DPD. Try again in a minute.', true); });
+    }, function (e) { say(msgs, e.message === 'dpd_gone' ? 'This shipment no longer exists at DPD (it was deleted, e.g. after a test). Create a new one in the DPD portal if the order still has to go out.' : 'Could not get the label from DPD. Try again in a minute.', true); });
   }
 
   function badge() {

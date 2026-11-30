@@ -68,13 +68,15 @@ async function shopOrders(req, res, key) {
     if (action === 'order_label') {
       const sid = s.metadata && s.metadata.dpd_shipment;
       if (!sid) return res.status(400).json({ error: 'no_shipment' });
-      const r = await DPD.ensureLabel(sid);
-      return res.status(200).json({ ok: true, label: r.label, parcel: r.parcel });
+      try { const r = await DPD.ensureLabel(sid); return res.status(200).json({ ok: true, label: r.label, parcel: r.parcel }); }
+      catch (e) { return res.status(/ 404/.test(e.message) ? 410 : 502).json({ error: / 404/.test(e.message) ? 'dpd_gone' : 'dpd_failed' }); }
     }
     return res.status(400).json({ error: 'invalid' });
   }
   // List: paid checkouts of the last 90 days, newest first (up to 300).
-  const since = Math.floor(Date.now() / 1000) - 90 * 86400;
+  // The list starts on 30 Nov 2026 13:10 (Vilnius) so earlier tests don't clutter it; SHOP_ORDERS_SINCE (ISO date) overrides.
+  const start = Math.floor(Date.parse(process.env.SHOP_ORDERS_SINCE || '2026-11-30T11:10:00Z') / 1000) || 0;
+  const since = Math.max(start, Math.floor(Date.now() / 1000) - 90 * 86400);
   let list = [], after = null;
   for (let i = 0; i < 3; i++) {
     const q = new URLSearchParams({ limit: '100', 'created[gte]': String(since), status: 'complete' });
