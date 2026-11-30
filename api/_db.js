@@ -7,7 +7,7 @@
 //   SUPABASE_SECRET_KEY        secret key (sb_secret_… or the legacy service_role key). Never in the browser.
 
 const URL = () => (process.env.SUPABASE_URL || '').replace(/\/$/, '');
-const SECRET = () => process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SECRET = () => process.env.SUPABASE_SECRET_KEY || process.env.supabase_secret_key || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const PUBLIC = () => process.env.SUPABASE_PUBLISHABLE_KEY || '';
 
 function enabled() { return !!(URL() && SECRET()); }
