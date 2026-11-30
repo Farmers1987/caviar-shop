@@ -35,7 +35,7 @@ module.exports = async (req, res) => {
   if (action === 'get') {
     if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
     const path = String((req.query && req.query.path) || '');
-    if (!/^(pickup-timeframes|pickups|manifests|shipments\/manifests|status\/tracking|auth\/me|services)(\?[A-Za-z0-9_=&%|.\-\[\]]*)?$/.test(path)) return res.status(400).json({ ok: false, error: 'path not allowed' });
+    if (!/^(pickup-timeframes|pickups|shipments\/lead-time|manifests|shipments\/manifests|status\/tracking|auth\/me|services)(\?[A-Za-z0-9_=&%|.\-\[\]]*)?$/.test(path)) return res.status(400).json({ ok: false, error: 'path not allowed' });
     const r = await fetch(`${BASE}/${path}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
     return res.status(200).json({ ok: r.ok, status: r.status, body: (await r.text()).slice(0, 12000) });
   }
