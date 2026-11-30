@@ -3,6 +3,94 @@ const crypto = require('crypto');
 const { STOCK_ITEMS } = require('./_shared.js');
 const stock = require('./_stock.js');
 const guard = require('./_guard.js');
+const DPD = require('./_dpd.js');
+const { CATALOG } = require('./_shared.js');
+
+// ---- Shop orders (private customers): read from Stripe; our own marks live in the session's metadata. ----
+async function stripe(path, key, body) {
+  const r = await fetch('https://api.stripe.com/v1/' + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: `Bearer ${key}` }, body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), body });
+  const d = await r.json();
+  if (!r.ok) throw new Error('stripe ' + r.status + ' ' + ((d.error && d.error.message) || ''));
+  return d;
+}
+function orderView(s) {
+  const m = s.metadata || {};
+  const det = s.customer_details || {};
+  const ship = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
+  const a = ship.address || {};
+  const pi = s.payment_intent && typeof s.payment_intent === 'object' ? s.payment_intent : null;
+  const ch = pi && pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
+  const items = stock.decodeItems(m.items);
+  return {
+    id: s.id, ref: s.id.slice(-8).toUpperCase(), created: s.created * 1000, live: s.livemode,
+    name: ship.name || det.name || '', email: det.email || '', phone: det.phone || '',
+    delivery: m.delivery === 'pickup' ? 'pickup' : 'dpd', lang: m.lang === 'lt' ? 'lt' : 'en',
+    address: [a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+    note: (((s.custom_fields || []).find((f) => f.key === 'delivery_note') || {}).text || {}).value || '',
+    items: Object.keys(items).map((k) => ({ id: k, name: CATALOG[k] ? CATALOG[k].name : k, qty: items[k] })),
+    total: s.amount_total || 0, shipping: (s.total_details && s.total_details.amount_shipping) || 0,
+    refunded: ch ? ch.amount_refunded || 0 : 0,
+    mails: m.mails_sent === '1', shipment: m.dpd_shipment || null, parcel: m.dpd_parcel || null, pickupDate: m.dpd_pickup_date || null,
+    inDirva: m.in_dirva_at || null, collected: m.collected_at || null, shipped: m.handed_over_at || null,
+    track: m.dpd_parcel ? DPD.trackingUrl(m.dpd_parcel) : null, pi: pi ? pi.id : (typeof s.payment_intent === 'string' ? s.payment_intent : null),
+  };
+}
+// Latest DPD status per parcel (one call for up to 30 parcels). Never fails the page.
+async function dpdStatuses(parcels) {
+  const out = {};
+  if (!parcels.length || !process.env.DPD_API_TOKEN) return out;
+  try {
+    const base = process.env.DPD_API_BASE || 'https://esiunta.dpd.lt/api/v1';
+    const r = await fetch(`${base}/status/tracking?pknr=${parcels.slice(0, 30).join('|')}&detail=0&show_all=0&lang=en`, { headers: { Authorization: `Bearer ${process.env.DPD_API_TOKEN}`, Accept: 'application/json' } });
+    const d = await r.json();
+    for (const p of Array.isArray(d) ? d : []) {
+      const last = (p.details || [])[(p.details || []).length - 1];
+      out[p.parcelNumber] = last ? { text: last.status || last.statusName || last.description || last.message || JSON.stringify(last).slice(0, 80), at: last.dateTime || last.date || last.time || null } : { text: 'No scan yet', at: null };
+    }
+  } catch (e) { console.error('DPD tracking failed', e.message); }
+  return out;
+}
+async function shopOrders(req, res, key) {
+  const action = String((req.query && req.query.action) || '');
+  if (req.method === 'POST') {
+    let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+    b = b || {};
+    const id = String(b.id || '');
+    if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return res.status(400).json({ error: 'invalid' });
+    const s = await stripe(`checkout/sessions/${id}`, key);
+    if (s.payment_status !== 'paid') return res.status(400).json({ error: 'invalid' });
+    const now = new Date().toISOString();
+    const field = { in_dirva: 'in_dirva_at', collected: 'collected_at', handed_over: 'handed_over_at' }[b.mark];
+    if (action === 'order_mark' && field) {
+      await stripe(`checkout/sessions/${id}`, key, new URLSearchParams({ [`metadata[${field}]`]: b.undo ? '' : now }).toString());
+      return res.status(200).json({ ok: true });
+    }
+    if (action === 'order_label') {
+      const sid = s.metadata && s.metadata.dpd_shipment;
+      if (!sid) return res.status(400).json({ error: 'no_shipment' });
+      const r = await DPD.ensureLabel(sid);
+      return res.status(200).json({ ok: true, label: r.label, parcel: r.parcel });
+    }
+    return res.status(400).json({ error: 'invalid' });
+  }
+  // List: paid checkouts of the last 90 days, newest first (up to 300).
+  const since = Math.floor(Date.now() / 1000) - 90 * 86400;
+  let list = [], after = null;
+  for (let i = 0; i < 3; i++) {
+    const q = new URLSearchParams({ limit: '100', 'created[gte]': String(since), status: 'complete' });
+    q.append('expand[]', 'data.payment_intent.latest_charge');
+    if (after) q.set('starting_after', after);
+    const d = await stripe('checkout/sessions?' + q.toString(), key);
+    list = list.concat(d.data || []);
+    if (!d.has_more || !d.data.length) break;
+    after = d.data[d.data.length - 1].id;
+  }
+  const orders = list.filter((s) => s.payment_status === 'paid').map(orderView);
+  const recent = orders.filter((o) => o.parcel && !o.refunded && Date.now() - o.created < 21 * 86400000).map((o) => o.parcel);
+  const st = await dpdStatuses(recent);
+  orders.forEach((o) => { if (o.parcel) o.dpdStatus = st[o.parcel] || null; });
+  return res.status(200).json({ orders, test: !!(key && key.startsWith('sk_test')) || /^rk_test/.test(key || '') });
+}
 
 function allowed(req) {
   const want = process.env.ADMIN_PASSWORD || '';
@@ -28,6 +116,10 @@ module.exports = async (req, res) => {
   }
   const key = process.env.STRIPE_SECRET_KEY;
   try {
+    if (/^order/.test(String((req.query && req.query.action) || ''))) {
+      if (!key) return res.status(503).json({ error: 'failed' });
+      return await shopOrders(req, res, key);
+    }
     if (req.method === 'POST') {
       let body = req.body;
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }

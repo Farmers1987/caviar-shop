@@ -38,9 +38,10 @@
   });
   function tab(name) {
     document.querySelectorAll('.atabs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === name)); });
-    ['stock', 'b2b', 'apps', 'customers'].forEach(function (n) { $('tab-' + n).hidden = n !== name; });
+    ['stock', 'shop', 'b2b', 'apps', 'customers'].forEach(function (n) { $('tab-' + n).hidden = n !== name; });
+    if (name === 'shop' && window.FCShop) window.FCShop.load(pw);
     history.replaceState(null, '', name === 'stock' ? location.pathname : '#' + (name === 'apps' ? 'applications' : name));
-    if (name !== 'stock' && !data) reload();
+    if (name !== 'stock' && name !== 'shop' && !data) reload();
   }
 
   function reload() {
@@ -316,7 +317,8 @@
     ready: function (p) {
       pw = p;
       var h = location.hash;
-      if (h === '#b2b' || h === '#applications' || h === '#customers') tab(h === '#applications' ? 'apps' : h.slice(1));
+      if (h === '#shop' || h === '#b2b' || h === '#applications' || h === '#customers') tab(h === '#applications' ? 'apps' : h.slice(1));
+      if (window.FCShop) window.FCShop.count(pw);
       else if (!data) reload();
     }
   };

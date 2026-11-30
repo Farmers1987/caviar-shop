@@ -51,6 +51,7 @@ header .in{max-width:1100px}
 <div id="app" hidden>
 <nav class="atabs" aria-label="Admin">
 <button type="button" data-tab="stock" aria-pressed="true">Stock</button>
+<button type="button" data-tab="shop" aria-pressed="false">Shop orders <span class="n" id="nShop" hidden></span></button>
 <button type="button" data-tab="b2b" aria-pressed="false">B2B orders <span class="n" id="nOrders" hidden></span></button>
 <button type="button" data-tab="apps" aria-pressed="false">Applications <span class="n" id="nApps" hidden></span></button>
 <button type="button" data-tab="customers" aria-pressed="false">B2B customers</button>
@@ -64,6 +65,7 @@ header .in{max-width:1100px}
 <p class="hint">Stock is shared between the shop and B2B. 125 g and 250 g at 0 show as "Made to order" for B2B. Made-to-order tins that arrive for a specific B2B order should not be added to stock: send them from the order under B2B orders.</p>
 <button class="btn" id="save" type="button">Save stock</button>
 </div>
+<div id="tab-shop" hidden></div>
 <div id="tab-b2b" hidden></div>
 <div id="tab-apps" hidden></div>
 <div id="tab-customers" hidden></div>
@@ -198,6 +200,7 @@ header .in{max-width:1100px}
   if (pw) load();
 })();
 </script>
+<script src="/admin-shop.js"></script>
 <script src="/admin-b2b.js"></script>
 </body>
 </html>

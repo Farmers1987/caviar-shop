@@ -126,7 +126,7 @@ async function createShipment(order) {
 
 async function labelPdf(shipmentId) {
   const data = await dpd('/shipments/labels', 'POST', {
-    shipmentIds: [shipmentId], parcelNumbers: [], offsetPosition: 0, downloadLabel: true, emailLabel: false, labelFormat: 'application/pdf', paperSize: 'A4',
+    shipmentIds: [shipmentId], parcelNumbers: [], offsetPosition: 0, downloadLabel: true, emailLabel: false, labelFormat: 'application/pdf', paperSize: process.env.DPD_LABEL_SIZE === 'A6' ? 'A6' : 'A4',
   });
   const pages = (data && data.pages) || [];
   // DPD returns a data URL (data:application/pdf;base64,…); keep only the base64 part.
