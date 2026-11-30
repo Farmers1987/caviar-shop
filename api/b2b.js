@@ -109,7 +109,7 @@ async function orders(req, res, c) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const action = String((req.query && req.query.action) || '');
-  if (action === 'config') return res.status(200).json({ url: db.URL(), key: db.PUBLIC(), on: db.enabled() });
+  if (action === 'config') return res.status(200).json({ url: db.URL(), key: db.PUBLIC(), on: db.enabled(), keyType: db.keyType() });
   if (!db.enabled()) return res.status(503).json({ error: 'not_configured' });
   try {
     if (req.method === 'POST' && action === 'apply') return await apply(req, res);

@@ -66,4 +66,6 @@ async function userFromToken(token) {
 
 const q = (v) => encodeURIComponent(String(v));
 
-module.exports = { enabled, rest, rpc, createUser, updateUser, passwordToken, userFromToken, q, URL, PUBLIC };
+// Only the kind of key (never the key): helps spot a publishable key pasted where the secret one belongs.
+function keyType() { const k = SECRET(); return k.startsWith('sb_secret_') ? 'secret' : k.startsWith('sb_publishable_') ? 'publishable (wrong key)' : k.startsWith('eyJ') ? 'legacy jwt' : k ? 'unknown' : 'missing'; }
+module.exports = { keyType, enabled, rest, rpc, createUser, updateUser, passwordToken, userFromToken, q, URL, PUBLIC };

@@ -120,7 +120,10 @@ async function takenSince(since, stripeKey, excludeId) {
 async function b2bTakenSince(since) {
   if (!db.enabled()) return {};
   const iso = new Date(since * 1000).toISOString();
-  const rows = await db.rest(`b2b_order_lines?select=product_id,qty,b2b_orders!inner(created_at,status)&made_to_order=eq.false&b2b_orders.created_at=gte.${db.q(iso)}&b2b_orders.status=neq.cancelled`);
+  // A database problem must never stop the shop: log it and count no B2B tins.
+  let rows;
+  try { rows = await db.rest(`b2b_order_lines?select=product_id,qty,b2b_orders!inner(created_at,status)&made_to_order=eq.false&b2b_orders.created_at=gte.${db.q(iso)}&b2b_orders.status=neq.cancelled`); }
+  catch (e) { console.error('B2B stock lookup failed (shop continues without it)', e.message.slice(0, 200)); return {}; }
   const out = {};
   for (const r of rows || []) if (STOCK_ITEMS[r.product_id]) out[r.product_id] = (out[r.product_id] || 0) + r.qty;
   return out;
