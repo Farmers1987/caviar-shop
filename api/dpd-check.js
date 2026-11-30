@@ -31,6 +31,32 @@ module.exports = async (req, res) => {
     const r = await fetch(`${BASE}/shipments?limit=10`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
     return res.status(200).json({ ok: r.ok, status: r.status, body: (await r.text()).slice(0, 4000) });
   }
+  // Read-only look at DPD (GET only, fixed list of paths), to learn how pickups, manifests and time frames work.
+  if (action === 'get') {
+    if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
+    const path = String((req.query && req.query.path) || '');
+    if (!/^(pickup-timeframes|pickups|manifests|shipments\/manifests|status\/tracking|auth\/me|services)(\?[A-Za-z0-9_=&%|.\-\[\]]*)?$/.test(path)) return res.status(400).json({ ok: false, error: 'path not allowed' });
+    const r = await fetch(`${BASE}/${path}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
+    return res.status(200).json({ ok: r.ok, status: r.status, body: (await r.text()).slice(0, 12000) });
+  }
+  if (action === 'swagger') {
+    if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
+    const root = BASE.replace(/\/v1$/, '');
+    const out = {};
+    for (const u of [root, root + '/docs.json', root + '/doc.json', root + '/swagger.json', root + '/openapi.json', root + '/v1/doc.json', root + '/docs?format=json']) {
+      try { const r = await fetch(u, { headers: { Accept: 'application/json' } }); const t = await r.text(); out[u] = { status: r.status, type: r.headers.get('content-type'), len: t.length, head: t.slice(0, 300) }; if (r.ok && /json/.test(r.headers.get('content-type') || '') && t.length > 5000) { out.spec = u; break; } } catch (e) { out[u] = e.message; }
+    }
+    return res.status(200).json(out);
+  }
+  if (action === 'spec') {
+    if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
+    const u = String(req.query.u || ''); if (!u.startsWith(BASE.replace(/\/v1$/, ''))) return res.status(400).json({ ok: false });
+    const r = await fetch(u, { headers: { Accept: 'application/json' } }); const spec = await r.json();
+    const want = String(req.query.grep || 'pickup|manifest|timeframe|label|tracking');
+    const paths = Object.keys(spec.paths || {}).filter((k) => new RegExp(want, 'i').test(k));
+    const pick = {}; paths.forEach((k) => { pick[k] = spec.paths[k]; });
+    return res.status(200).json({ all: Object.keys(spec.paths || {}), detail: JSON.stringify(pick).slice(0, 60000) });
+  }
   if (action === 'recent') {
     if (!keyOk(req)) return res.status(403).json({ ok: false, error: 'test tool is off' });
     const sk = process.env.STRIPE_SECRET_KEY || '';
