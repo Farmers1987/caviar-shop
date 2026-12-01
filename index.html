@@ -396,6 +396,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'bar.go': 'Go to your order',
       'added': function (l) { return l + ' added.'; }, 'addedBtn': 'Added ✓', 'add': 'Add to order', 'soldOut': 'Sold out',
       'items': function (n) { return n + (n === 1 ? ' item' : ' items') + ' in your order'; },
+      'producer': 'Producer: Antonius Caviar (Gospodarstwo Rybackie Gosławice), Rybacka 2, 62-510 Konin, Poland. Sold by Farmers and Company, UAB, Vilnius.',
       'fish': 'fish', 'ingredients': function (roe, fish) { return [roe + ' (', fish, '), salt, preservative E 285.']; },
       'per100': 'Average values per 100 g', 'facts': 'Nutrition and ingredients',
       'nut': ['Energy', 'Fat', 'of which saturates', 'Carbohydrate', 'of which sugars', 'Protein', 'Salt'],
@@ -449,6 +450,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'bar.go': 'Į užsakymą',
       'added': function (l) { return l + ' – įdėta į užsakymą.'; }, 'addedBtn': 'Įdėta ✓', 'add': 'Į užsakymą', 'soldOut': 'Išparduota',
       'items': function (n) { var w = (n % 10 === 1 && n % 100 !== 11) ? 'prekė' : (n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19)) ? 'prekės' : 'prekių'; return 'Užsakyme ' + n + ' ' + w; },
+      'producer': 'Gamintojas: Antonius Caviar (Gospodarstwo Rybackie Gosławice), Rybacka 2, 62-510 Koninas, Lenkija. Pardavėjas: Farmers and Company, UAB, Vilnius.',
       'fish': 'žuvis', 'ingredients': function (roe, fish) { return [roe + ' (', fish, '), druska, konservantas E 285.']; },
       'per100': 'Vidutinė maistinė vertė 100 g', 'facts': 'Maistinė vertė ir sudedamosios dalys',
       'nut': ['Energinė vertė', 'Riebalai', 'iš kurių sočiosios riebalų rūgštys', 'Angliavandeniai', 'iš kurių cukrūs', 'Baltymai', 'Druska'],
@@ -606,7 +608,7 @@ header nav a{padding:8px 0;white-space:nowrap}
     var ingredients = el('p', {}, [document.createTextNode(parts[0]), el('strong', { text: parts[1] }), document.createTextNode(parts[2])]);
     var rows = p.nutrition.map(function (r, i) { return el('tr', {}, [el('th', { scope: 'row', text: t('nut')[i] }), el('td', { text: num(r[1]) })]); });
     var table = el('table', {}, [el('caption', { text: t('per100') }), el('tbody', {}, rows)]);
-    var d = el('details', {}, [el('summary', { text: t('facts') }), ingredients, table]);
+    var d = el('details', {}, [el('summary', { text: t('facts') }), ingredients, table, el('p', { text: t('producer') })]);
     if (openFacts[p.id]) d.setAttribute('open', '');
     d.addEventListener('toggle', function () { openFacts[p.id] = d.open; if (d.open) viewItem(p.id + '-' + (sizes[p.id] || 30)); });
     return d;
