@@ -9,8 +9,9 @@
  */
 (function () {
   var GTM_ID = 'GTM-PSQXGJ7X'; // Tag Manager container "Farmersandcompany.lt (caviar, b2c)"
+  var META_PIXEL = '1693836615781357'; // Meta dataset "Farmers & Company" (business farmers_and_company); marketing consent only
   var KEY = 'fc-consent';
-  var VERSION = 1;            // raise to ask everyone again (e.g. after adding new tools)
+  var VERSION = 2;            // raise to ask everyone again (e.g. after adding new tools). 2 = Meta Pixel added
 
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
@@ -50,6 +51,39 @@
     try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
     return c;
   }
+  // Meta Pixel: loaded only with marketing consent. The shop's own events (the same ones sent to
+  // Google) are mirrored to Meta: page view, product view, add to cart, checkout, purchase, sign-up.
+  var metaOn = false, metaSent = typeof WeakSet === 'function' ? new WeakSet() : null;
+  var META_MAP = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', purchase: 'Purchase', generate_lead: 'Lead' };
+  function toMeta(o) {
+    if (!metaOn || !o || typeof o !== 'object' || !META_MAP[o.event] || !window.fbq) return;
+    if (metaSent) { if (metaSent.has(o)) return; metaSent.add(o); }
+    var e = o.ecommerce || {}, items = e.items || [];
+    var data = {};
+    if (items.length) {
+      data.content_type = 'product';
+      data.content_ids = items.map(function (i) { return i.item_id; });
+      data.contents = items.map(function (i) { return { id: i.item_id, quantity: i.quantity || 1, item_price: i.price }; });
+      data.num_items = items.reduce(function (a, i) { return a + (i.quantity || 1); }, 0);
+    }
+    if (typeof e.value === 'number') { data.value = e.value; data.currency = e.currency || 'EUR'; }
+    var opts = o.event === 'purchase' && e.transaction_id ? { eventID: 'purchase-' + e.transaction_id } : undefined;
+    window.fbq('track', META_MAP[o.event], data, opts);
+  }
+  function loadMeta() {
+    if (metaOn || !META_PIXEL) return;
+    metaOn = true;
+    /* Meta's standard loader */
+    !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v;
+      s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', META_PIXEL);
+    window.fbq('track', 'PageView');
+    (window.dataLayer || []).slice().forEach(toMeta);      // events that happened before consent
+    var dl = window.dataLayer, orig = dl.push;
+    dl.push = function () { var r = orig.apply(dl, arguments); for (var i = 0; i < arguments.length; i++) toMeta(arguments[i]); return r; };
+  }
+
   var loaded = false;
   function apply(c) {
     gtag('consent', 'update', {
@@ -59,6 +93,7 @@
       ad_personalization: c.marketing ? 'granted' : 'denied'
     });
     window.dataLayer.push({ event: 'consent_update', consent_analytics: c.analytics, consent_marketing: c.marketing });
+    if (c.marketing) loadMeta();
     if ((c.analytics || c.marketing) && GTM_ID && !loaded) {
       loaded = true;
       window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
