@@ -29,9 +29,11 @@ module.exports = async (req, res) => {
     const pixel = process.env.META_PIXEL_ID || '1693836615781357';
     const v = process.env.META_API_VERSION || 'v23.0';
     try {
-      const r = await fetch(`https://graph.facebook.com/${v}/${pixel}?fields=id,name`, { headers: { Authorization: `Bearer ${t}` } });
+      // Sends one test event only (test_event_code), which Meta keeps out of real reporting.
+      const body = { data: [{ event_name: 'PageView', event_time: Math.floor(Date.now() / 1000), action_source: 'website', event_source_url: 'https://caviar.farmersandcompany.lt/', user_data: { client_user_agent: 'token-check', client_ip_address: '127.0.0.1' } }], test_event_code: process.env.META_TEST_EVENT_CODE || 'TEST00000' };
+      const r = await fetch(`https://graph.facebook.com/${v}/${pixel}/events?access_token=${encodeURIComponent(t)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
-      return res.status(200).json({ ok: r.ok && j.id === pixel, status: r.status, dataset: j.name || null, error: j.error ? (j.error.type + ' ' + j.error.code) : null });
+      return res.status(200).json({ ok: r.ok && j.events_received === 1, status: r.status, events_received: j.events_received || 0, error: j.error ? (j.error.type + ' ' + j.error.code + ': ' + String(j.error.message || '').slice(0, 200)) : null });
     } catch (e) { return res.status(200).json({ ok: false, error: 'network' }); }
   }
   const token = process.env.DPD_API_TOKEN;
