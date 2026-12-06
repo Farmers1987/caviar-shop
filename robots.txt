@@ -4,3 +4,4 @@ Disallow: /b2b/
 Disallow: /api/
 Disallow: /success.html
 Disallow: /dirva.html
+Sitemap: https://caviar.farmersandcompany.lt/sitemap.xml
