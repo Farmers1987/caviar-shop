@@ -1,5 +1,5 @@
 // Newsletter sign-up from the shop popup. Passes the email to the MailerLite form
-// "Caviar shop popup (caviar.farmersandcompany.lt)", which adds it to the group "Caviar B2C".
+// "Caviar shop popup (caviar.farmersandcompany.lt)", which adds it to the group "Caviar B2C - private customers (shop newsletter)".
 // MailerLite sends a confirmation mail first (double opt-in), so nobody is added without confirming.
 const guard = require('./_guard.js');
 const ACCOUNT = process.env.MAILERLITE_ACCOUNT || '1613919';
