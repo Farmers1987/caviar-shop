@@ -258,6 +258,35 @@ async function shipWithDpd(session, o, key) {
   }
 }
 
+// Meta Conversions API: the purchase is also sent from the server (only with marketing consent), with the
+// same event id as the browser pixel ("purchase-<ref>") so Meta counts it once. Never stops the order flow.
+async function sendToMeta(session, o) {
+  const token = process.env.META_CAPI_TOKEN, pixel = process.env.META_PIXEL_ID || '1693836615781357';
+  const m = session.metadata || {};
+  if (!token || m.mk !== '1') return;
+  const items = stock.decodeItems(m.items);
+  const ids = Object.keys(items);
+  const user = {};
+  if (m.fbp) user.fbp = m.fbp;
+  if (m.fbc) user.fbc = m.fbc;
+  if (m.ip) user.client_ip_address = m.ip;
+  if (m.ua) user.client_user_agent = m.ua;
+  const event = {
+    event_name: 'Purchase', event_time: session.created || Math.floor(Date.now() / 1000), event_id: 'purchase-' + o.ref,
+    action_source: 'website', event_source_url: SITE + '/success.html', user_data: user,
+    custom_data: { currency: 'EUR', value: (session.amount_total || 0) / 100, content_type: 'product', content_ids: ids,
+      contents: ids.map((k) => ({ id: k, quantity: items[k], item_price: CATALOG[k].cents / 100 })), num_items: ids.reduce((a, k) => a + items[k], 0), order_id: o.ref },
+  };
+  const body = { data: [event] };
+  if (process.env.META_TEST_EVENT_CODE) body.test_event_code = process.env.META_TEST_EVENT_CODE;
+  try {
+    const r = await fetch(`https://graph.facebook.com/${process.env.META_API_VERSION || 'v23.0'}/${pixel}/events?access_token=${encodeURIComponent(token)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!r.ok) console.error('Meta CAPI', r.status, (await r.text()).slice(0, 300));
+  } catch (e) { console.error('Meta CAPI failed', e.message); }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'method_not_allowed' }); }
   const key = process.env.STRIPE_SECRET_KEY;
@@ -295,6 +324,7 @@ module.exports = async (req, res) => {
       await sendMail(mailKey, id + '-customer', { from: FROM, to: [o.email], reply_to: REPLY_TO, subject: (L[o.lang] || L.en).subject(o.ref), html: customerMail(o) });
     }
     await stripe(`checkout/sessions/${id}`, key, new URLSearchParams({ 'metadata[mails_sent]': '1' }).toString());
+    await sendToMeta(session, o);
     return res.status(200).json({ done: true });
   } catch (e) {
     console.error('Order mail failed', e && e.message);

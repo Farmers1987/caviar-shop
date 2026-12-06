@@ -560,6 +560,13 @@ header nav a{padding:8px 0;white-space:nowrap}
   } catch (e) {}
   // Analytics events (GA4 e-commerce format). They only leave the browser if the visitor accepted cookies.
   function gaItem(k, q) { return { item_id: k, item_name: k.indexOf('-') > 0 ? 'Antonius Caviar ' + CATALOG[k].label : CATALOG[k].label, price: CATALOG[k].price, quantity: q }; }
+  // Marketing consent and Meta browser ids, so the server may report the purchase to Meta (Conversions API).
+  function metaIds() {
+    var c = null; try { c = JSON.parse(localStorage.getItem('fc-consent') || 'null'); } catch (e) {}
+    if (!c || !c.marketing) return {};
+    function ck(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : undefined; }
+    return { mk: true, fbp: ck('_fbp'), fbc: ck('_fbc') };
+  }
   function track(name, value, items) {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ ecommerce: null });
@@ -758,7 +765,7 @@ header nav a{padding:8px 0;white-space:nowrap}
     busy = true; errorText = ''; renderCart();
     var items = Object.keys(cart).map(function (k) { return { id: k, qty: cart[k] }; });
     track('begin_checkout', items.reduce(function (s, i) { return s + CATALOG[i.id].price * i.qty; }, 0), items.map(function (i) { return gaItem(i.id, i.qty); }));
-    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: items, lang: LANG, delivery: delivery }) })
+    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ items: items, lang: LANG, delivery: delivery }, metaIds())) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
       .then(function (res) {
         if (res.ok && res.data.url) { window.location.href = res.data.url; return; }

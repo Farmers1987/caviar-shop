@@ -77,6 +77,17 @@ module.exports = async (req, res) => {
   params.append('metadata[items]', stock.encodeItems(items.map((it) => ({ id: String(it.id), qty: Number(it.qty) }))));
   params.append('metadata[lang]', lang);
   params.append('metadata[delivery]', pickup ? 'pickup' : 'dpd');
+  // Marketing consent from the cookie banner: only then may the purchase be sent to Meta from the server.
+  if (body && body.mk === true) {
+    const ok = (v, max) => typeof v === 'string' && v.length <= max && /^[A-Za-z0-9._\-]+$/.test(v);
+    params.append('metadata[mk]', '1');
+    if (ok(body.fbp, 120)) params.append('metadata[fbp]', body.fbp);
+    if (ok(body.fbc, 400)) params.append('metadata[fbc]', body.fbc);
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (ip && ip.length <= 45) params.append('metadata[ip]', ip);
+    const ua = String(req.headers['user-agent'] || '').slice(0, 400);
+    if (ua) params.append('metadata[ua]', ua);
+  }
   params.append('locale', lang);
   params.append('expires_at', String(Math.floor(Date.now() / 1000) + 31 * 60));
 
