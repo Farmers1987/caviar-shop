@@ -1,15 +1,44 @@
 // Stock status for the shop page: per product "in" / "low" / "out" and how many can be ordered.
+// ?format=meta returns a product feed (CSV) for the Meta catalog, with live availability.
 const stock = require('./_stock.js');
+const { CATALOG } = require('./_shared.js');
+
+const SITE = (process.env.SITE_URL || 'https://caviar.farmersandcompany.lt').replace(/\/$/, '');
+const INFO = {
+  sib5: { img: 'caviar_siberian_5', group: 'antonius-siberian-5', d: 'Siberian sturgeon (Acipenser baerii) caviar, 5*. Intense and complex, with spicy, woody notes, mild salt and a clean, lasting finish. Malossol, unpasteurised. Delivered chilled across Lithuania.' },
+  sib6: { img: 'caviar_siberian_6', group: 'antonius-siberian-6', d: 'Siberian sturgeon (Acipenser baerii) caviar, 6*. The largest Siberian grain, from the most mature sturgeon. Intense, with spicy, woody notes. Malossol, unpasteurised. Delivered chilled across Lithuania.' },
+  osc5: { img: 'caviar_oscietra_5', group: 'antonius-oscietra-5', d: 'Russian sturgeon (Acipenser gueldenstaedtii) Oscietra caviar, 5*. Creamy and buttery, with nutty notes and delicate salt. Malossol, unpasteurised. Delivered chilled across Lithuania.' },
+  osc6: { img: 'caviar_oscietra_6', group: 'antonius-oscietra-6', d: 'Russian sturgeon (Acipenser gueldenstaedtii) Oscietra caviar, 6*. The largest Oscietra grain, from sturgeon raised for up to 15 years. Buttery and nutty. Malossol, unpasteurised. Delivered chilled across Lithuania.' },
+  spoon: { img: 'spoon_cut', d: 'Engraved Antonius Caviar mother-of-pearl spoon for serving caviar.' },
+  opener: { img: 'opener_cut', d: 'Steel key for opening Antonius Caviar tins.' },
+};
+function csv(v) { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  const meta = String((req.query && req.query.format) || '') === 'meta';
+  let av = null, degraded = false;
   try {
     const key = process.env.STRIPE_SECRET_KEY;
-    const av = key ? await stock.availability(key) : null;
-    return res.status(200).json({ items: stock.publicView(av) });
+    av = key ? await stock.availability(key) : null;
   } catch (e) {
     console.error('stock failed', e.message);
-    // If stock cannot be read, the page still works; checkout checks again before payment.
-    return res.status(200).json({ items: stock.publicView(null), degraded: true });
+    degraded = true; // the page still works; checkout checks again before payment
   }
+  const view = stock.publicView(av);
+  if (!meta) return res.status(200).json(degraded ? { items: view, degraded: true } : { items: view });
+  const cols = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'brand', 'item_group_id', 'google_product_category', 'shipping'];
+  const rows = [cols.join(',')];
+  for (const id of Object.keys(CATALOG)) {
+    const base = id.split('-')[0], info = INFO[base] || {};
+    rows.push([
+      id, CATALOG[id].name, info.d || CATALOG[id].name,
+      view[id] && view[id].status === 'out' ? 'out of stock' : 'in stock', 'new',
+      (CATALOG[id].cents / 100).toFixed(2) + ' EUR', SITE + '/#caviar', SITE + '/img/feed/' + info.img + '.jpg',
+      id === 'spoon' || id === 'opener' ? 'Farmers & Company' : 'Antonius Caviar', info.group || '',
+      id === 'spoon' || id === 'opener' ? 'Home & Garden > Kitchen & Dining > Tableware' : 'Food, Beverages & Tobacco > Food Items > Seafood', 'LT:::10.00 EUR',
+    ].map(csv).join(','));
+  }
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  return res.status(200).send(rows.join('\n') + '\n');
 };
