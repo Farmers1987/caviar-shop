@@ -22,6 +22,18 @@ function keyOk(req) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
+  // Temporary: says only whether the Meta Conversions API token works (never shows it). Removed with this file.
+  if (String((req.query && req.query.action) || '') === 'meta') {
+    const t = process.env.META_CAPI_TOKEN;
+    if (!t) return res.status(200).json({ ok: false, reason: 'META_CAPI_TOKEN not set' });
+    const pixel = process.env.META_PIXEL_ID || '1693836615781357';
+    const v = process.env.META_API_VERSION || 'v23.0';
+    try {
+      const r = await fetch(`https://graph.facebook.com/${v}/${pixel}?fields=id,name`, { headers: { Authorization: `Bearer ${t}` } });
+      const j = await r.json().catch(() => ({}));
+      return res.status(200).json({ ok: r.ok && j.id === pixel, status: r.status, dataset: j.name || null, error: j.error ? (j.error.type + ' ' + j.error.code) : null });
+    } catch (e) { return res.status(200).json({ ok: false, error: 'network' }); }
+  }
   const token = process.env.DPD_API_TOKEN;
   if (!token) return res.status(503).json({ ok: false, error: 'DPD_API_TOKEN is not set in Vercel' });
   const action = String((req.query && req.query.action) || '');
