@@ -3,3 +3,4 @@ Disallow: /admin.html
 Disallow: /b2b/
 Disallow: /api/
 Disallow: /success.html
+Disallow: /dirva.html

@@ -50,7 +50,7 @@ async function dpdStatuses(parcels) {
   } catch (e) { console.error('DPD tracking failed', e.message); }
   return out;
 }
-async function shopOrders(req, res, key) {
+async function shopOrders(req, res, key, who) {
   const action = String((req.query && req.query.action) || '');
   if (req.method === 'POST') {
     let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
@@ -91,17 +91,24 @@ async function shopOrders(req, res, key) {
   const recent = orders.filter((o) => o.parcel && !o.refunded && Date.now() - o.created < 21 * 86400000).map((o) => o.parcel);
   const st = await dpdStatuses(recent);
   orders.forEach((o) => { if (o.parcel) o.dpdStatus = st[o.parcel] || null; });
-  return res.status(200).json({ orders, test: !!(key && key.startsWith('sk_test')) || /^rk_test/.test(key || '') });
+  if (who !== 'admin') orders.forEach((o) => { delete o.pi; });
+  return res.status(200).json({ role: who, orders, test: !!(key && key.startsWith('sk_test')) || /^rk_test/.test(key || '') });
 }
 
-function allowed(req) {
-  const want = process.env.ADMIN_PASSWORD || '';
-  const got = String(req.headers['x-admin-password'] || '');
-  if (want.length < 12 || !got) return false;
+function same(want, got) {
+  if ((want || '').length < 12 || !got) return false;
   const a = crypto.createHash('sha256').update(want).digest();
   const b = crypto.createHash('sha256').update(got).digest();
   return crypto.timingSafeEqual(a, b);
 }
+// 'admin' (everything) or 'dirva' (shop orders only: pickups, labels, hand-overs), or null.
+function role(req) {
+  const got = String(req.headers['x-admin-password'] || '');
+  if (same(process.env.ADMIN_PASSWORD, got)) return 'admin';
+  if (same(process.env.DIRVA_PASSWORD, got)) return 'dirva';
+  return null;
+}
+function allowed(req) { return !!role(req); }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -118,10 +125,12 @@ module.exports = async (req, res) => {
   }
   const key = process.env.STRIPE_SECRET_KEY;
   try {
+    const who = role(req);
     if (/^order/.test(String((req.query && req.query.action) || ''))) {
       if (!key) return res.status(503).json({ error: 'failed' });
-      return await shopOrders(req, res, key);
+      return await shopOrders(req, res, key, who);
     }
+    if (who !== 'admin') return res.status(403).json({ error: 'forbidden' });
     if (req.method === 'POST') {
       let body = req.body;
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }

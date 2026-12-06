@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dirva orders · Farmers &amp; Company</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/legal.css">
+<style>
+main{max-width:1100px}
+header .in{max-width:1100px;display:flex;justify-content:space-between;align-items:center}
+#out{background:none;border:1px solid var(--line);color:var(--soft);padding:8px 12px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<header><div class="in"><img src="/img/logo_light.png" alt="Farmers &amp; Company"><button id="out" type="button" hidden>Log out</button></div></header>
+<main>
+<div id="login">
+<label for="pw">Password</label>
+<input id="pw" type="password" autocomplete="current-password">
+<button class="btn" id="go" type="button">Log in</button>
+<p class="note" id="err" role="alert" hidden></p>
+</div>
+<div id="app" hidden><span id="nShop" style="display:none"></span><div id="tab-shop"></div></div>
+</main>
+<script src="/admin-shop.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'fc-dirva';
+  function show(pw) {
+    $('login').hidden = true; $('app').hidden = false; $('out').hidden = false;
+    window.FCShop.load(pw).then(function () { try { sessionStorage.setItem(KEY, pw); } catch (e) {} }, function () { logout('Wrong password, or too many attempts. Try again in 15 minutes.'); });
+  }
+  function logout(msg) {
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    $('app').hidden = true; $('out').hidden = true; $('login').hidden = false; $('pw').value = '';
+    $('err').hidden = !msg; $('err').textContent = msg || '';
+  }
+  $('go').addEventListener('click', function () { var pw = $('pw').value; if (pw) show(pw); });
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
+  $('out').addEventListener('click', function () { logout(''); });
+  var saved = null; try { saved = sessionStorage.getItem(KEY); } catch (e) {}
+  if (saved) show(saved);
+  // Refresh the list every 2 minutes while the page is open.
+  setInterval(function () { var p = null; try { p = sessionStorage.getItem(KEY); } catch (e) {} if (p && !$('app').hidden) window.FCShop.load(p).catch(function () {}); }, 120000);
+})();
+</script>
+</body>
+</html>

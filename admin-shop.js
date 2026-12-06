@@ -1,6 +1,6 @@
 // Admin: shop orders from private customers (Stripe), with DPD and Dirva pickup status. Loaded by admin.html.
 (function () {
-  var pw = '', orders = null, filter = 'todo', openId = null, test = false;
+  var pw = '', orders = null, filter = 'todo', openId = null, test = false, role = 'admin';
   var $ = function (id) { return document.getElementById(id); };
   var C = { line: '#274536', soft: '#D5DACF', muted: '#B3BDB0', accent: '#8FD3A8', warn: '#f6e7b0', bad: '#F3B6A8', done: '#B8E6C8' };
   function el(tag, attrs, kids) {
@@ -49,13 +49,13 @@
 
   function render() {
     var box = $('tab-shop'); box.textContent = '';
-    box.appendChild(el('h1', { text: 'Shop orders' }));
-    box.appendChild(el('p', { class: 'hint', text: (test ? 'Test mode: these are sandbox orders. ' : '') + 'Private customers\' orders (newest first, up to 90 days back). Payments and refunds are handled in Stripe; mark pickups and hand-overs here.' }));
+    box.appendChild(el('h1', { text: role === 'admin' ? 'Shop orders' : 'Dirva orders' }));
+    box.appendChild(el('p', { class: 'hint', text: (test ? 'Test mode: these are sandbox orders. ' : '') + (role === 'admin' ? 'Private customers\' orders (newest first, up to 90 days back). Payments and refunds are handled in Stripe; mark pickups and hand-overs here.' : 'Orders to pack for DPD and orders customers collect here. Mark each step when it is done. The customer shows the order number when collecting.') }));
     var todo = orders.filter(function (o) { return status(o)[2]; }).length;
     var week = orders.filter(function (o) { return Date.now() - o.created < 7 * 86400000 && !(o.refunded >= o.total); });
-    box.appendChild(el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px' }, [
+    box.appendChild(el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px' }, role === 'admin' ? [
       tile('To do', String(todo)), tile('Orders, last 7 days', String(week.length)), tile('Revenue, last 7 days', money(week.reduce(function (a, o) { return a + o.total - (o.refunded || 0); }, 0)))
-    ]));
+    ] : [tile('To do', String(todo))]));
     box.appendChild(el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px' }, FILTERS.map(function (f) {
       var keep = filter; filter = f[0]; var n = orders.filter(match).length; filter = keep;
       var on = filter === f[0];
@@ -134,8 +134,8 @@
     pw = p || pw;
     var box = $('tab-shop');
     if (!orders) { box.textContent = ''; box.appendChild(el('p', { class: 'hint', text: 'Loading orders…' })); }
-    return call('orders').then(function (d) { orders = d.orders || []; test = !!d.test; badge(); render(); }, function () { box.textContent = ''; say(box, 'Could not load the orders. Please try again.', true); });
+    return call('orders').then(function (d) { orders = d.orders || []; test = !!d.test; role = d.role || 'admin'; badge(); render(); }, function (e) { box.textContent = ''; say(box, 'Could not load the orders. Please try again.', true); throw e; });
   }
-  function count(p) { pw = p || pw; call('orders').then(function (d) { orders = d.orders || []; test = !!d.test; badge(); }, function () {}); }
+  function count(p) { pw = p || pw; call('orders').then(function (d) { orders = d.orders || []; test = !!d.test; role = d.role || 'admin'; badge(); }, function () {}); }
   window.FCShop = { load: load, count: count };
 })();

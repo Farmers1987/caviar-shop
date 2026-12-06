@@ -39,7 +39,7 @@
   function tab(name) {
     document.querySelectorAll('.atabs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === name)); });
     ['stock', 'shop', 'b2b', 'apps', 'customers'].forEach(function (n) { $('tab-' + n).hidden = n !== name; });
-    if (name === 'shop' && window.FCShop) window.FCShop.load(pw);
+    if (name === 'shop' && window.FCShop) window.FCShop.load(pw).catch(function () {});
     history.replaceState(null, '', name === 'stock' ? location.pathname : '#' + (name === 'apps' ? 'applications' : name));
     if (name !== 'stock' && name !== 'shop' && !data) reload();
   }
