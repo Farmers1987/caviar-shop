@@ -13,10 +13,10 @@ const TEXT = {
   },
   lt: {
     note: 'Žinutė kurjeriui (durų kodas, aukštas)',
-    submit: 'Ikrai yra greitai gendantis maisto produktas, todėl pristatyti negali būti grąžinami, nebent yra su trūkumais. Jei parašysite žinutę kurjeriui, perduosime ją DPD tiksliai taip, kaip parašėte. Atidžiai patikrinkite durų kodus ir nurodymus – už pateiktą informaciją atsakote jūs.',
+    submit: 'Ikrai yra greitai gendantis maisto produktas, todėl pristatyti negrąžinami, nebent turi trūkumų. Jei parašysite žinutę kurjeriui, perduosime ją DPD tiksliai taip, kaip parašėte. Atidžiai patikrinkite durų kodus ir nurodymus – už pateiktą informaciją atsakote jūs.',
     shipping: 'Atvėsintas pristatymas Lietuvoje per 3 darbo dienas',
     pickup: 'Atsiėmimas „Dirvoje“, Dominikonų g. 11, Vilnius (nuo kitos darbo dienos)',
-    submitPickup: 'Ikrai yra greitai gendantis maisto produktas, todėl atsiimti negali būti grąžinami, nebent yra su trūkumais. Užsakymą galėsite atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje, nuo kitos darbo dienos „Dirvos“ darbo valandomis. Atvykdami turėkite užsakymo numerį (pvz., užsakymo patvirtinimo laišką), kad parduotuvėje galėtume patikrinti jūsų užsakymą.',
+    submitPickup: 'Ikrai yra greitai gendantis maisto produktas, todėl atsiimti negrąžinami, nebent turi trūkumų. Užsakymą galėsite atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje, nuo kitos darbo dienos „Dirvos“ darbo valandomis. Atvykdami turėkite užsakymo numerį (pvz., užsakymo patvirtinimo laišką), kad „Dirvos“ darbuotojai galėtų patikrinti jūsų užsakymą.',
   },
 };
 

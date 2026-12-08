@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
   const when = new Intl.DateTimeFormat(lt ? 'lt-LT' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Vilnius' }).format(new Date()) + (lt ? ' (Vilniaus laiku)' : ' (Vilnius time)');
   const W = lt
     ? { name: 'Vardas, pavardė', email: 'El. paštas', ref: 'Užsakymo numeris', items: 'Prekės', at: 'Pateikta',
-        subject: `Gavome jūsų sutarties atsisakymą – užsakymas ${f.ref}`, h: 'Gavome jūsų sutarties atsisakymą',
+        subject: `Gavome Jūsų sutarties atsisakymą – užsakymas ${f.ref}`, h: 'Gavome Jūsų sutarties atsisakymą',
         body: `Sveiki, ${esc(f.name)}, patvirtiname, kad atsisakėte toliau nurodyto pirkimo. Grąžinimo adresą atsiųsime el. paštu. Prekę grąžinkite nenaudotą, originalioje pakuotėje, per 14 dienų. Pinigus grąžinsime per 14 dienų nuo šios dienos; galime palaukti, kol prekę atgausime arba kol pateiksite įrodymą, kad ją išsiuntėte.`,
         q: 'Turite klausimų? Atsakykite į šį laišką arba rašykite' }
     : { name: 'Name', email: 'Email', ref: 'Order reference', items: 'Items', at: 'Submitted',

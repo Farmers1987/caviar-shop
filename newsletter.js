@@ -18,7 +18,7 @@
       text: 'Kartais turime ikrų su trumpesniu tinkamumo terminu už gerą kainą, be to, pranešame, kai atkeliauja šviežių skardinių. Tik keli laiškai, jokio šlamšto.',
       placeholder: 'Jūsų el. paštas', button: 'Užsiprenumeruoti', close: 'Uždaryti',
       legal: 'Gausite laišką prenumeratai patvirtinti. Atsisakyti galite bet kada. Susipažinkite su mūsų <a href="/privacy-lt.html">privatumo politika</a>.',
-      ok: 'Beveik baigta: patikrinkite el. paštą ir patvirtinkite prenumeratą.', bad: 'Įveskite teisingą el. pašto adresą.', fail: 'Kažkas nepavyko. Bandykite vėliau.'
+      ok: 'Beveik baigta: patikrinkite el. paštą ir patvirtinkite prenumeratą.', bad: 'Įveskite teisingą el. pašto adresą.', fail: 'Įvyko klaida. Bandykite vėliau.'
     }
   };
   function lang() { return (document.documentElement.lang || 'en').slice(0, 2) === 'lt' ? 'lt' : 'en'; }

@@ -36,9 +36,9 @@
       text: 'Parduotuvei veikti naudojame būtinuosius slapukus. Jums sutikus, taip pat naudojame slapukus, kad matytume, kaip naudojamasi svetaine, ir gerintume rinkodarą. Savo pasirinkimą bet kada galite pakeisti puslapio apačioje esančiuose „Slapukų nustatymuose“.',
       accept: 'Priimti visus', reject: 'Atmesti visus', settings: 'Nustatymai', save: 'Išsaugoti pasirinkimą',
       necessary: 'Būtinieji', necessaryText: 'Išsaugo krepšelį ir užtikrina mokėjimą. Visada įjungti.',
-      analytics: 'Statistikos', analyticsText: 'Google Analytics parodo, kaip lankytojai naudojasi svetaine, kad galėtume ją gerinti.',
-      marketing: 'Rinkodaros', marketingText: 'Padeda įvertinti mūsų reklamą ir rodyti aktualius pasiūlymus.',
-      policy: 'Privatumo politika', policyHref: '/privacy-lt.html', on: 'Įjungti'
+      analytics: 'Statistiniai slapukai', analyticsText: 'Google Analytics parodo, kaip lankytojai naudojasi svetaine, kad galėtume ją gerinti.',
+      marketing: 'Rinkodaros slapukai', marketingText: 'Padeda įvertinti mūsų reklamą ir rodyti aktualius pasiūlymus.',
+      policy: 'Privatumo politika', policyHref: '/privacy-lt.html', on: 'Visada įjungti'
     }
   };
   function lang() { return (document.documentElement.lang || 'en').slice(0, 2) === 'lt' ? 'lt' : 'en'; }
