@@ -4,6 +4,8 @@
 const guard = require('./_guard.js');
 const ACCOUNT = process.env.MAILERLITE_ACCOUNT || '1613919';
 const FORM = process.env.MAILERLITE_FORM || '204643796586071132';
+// Lithuanian visitors go through a copy of the form whose confirmation email and thank-you page are in Lithuanian.
+const FORM_LT = process.env.MAILERLITE_FORM_LT || '206303000706155758';
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -17,7 +19,7 @@ module.exports = async (req, res) => {
   if (await guard.over(req, 'subscribe', { limit: 5, windowSec: 3600 })) return res.status(429).json({ error: 'too_many' });
   try {
     const body = new URLSearchParams({ 'fields[email]': email, 'ml-submit': '1', anticsrf: 'true' });
-    const r = await fetch(`https://assets.mailerlite.com/jsonp/${ACCOUNT}/forms/${FORM}/subscribe`, {
+    const r = await fetch(`https://assets.mailerlite.com/jsonp/${ACCOUNT}/forms/${b.lang === 'lt' ? FORM_LT : FORM}/subscribe`, {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: body.toString(),
     });
     const text = await r.text();
