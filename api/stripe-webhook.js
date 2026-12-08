@@ -106,7 +106,7 @@ const L = {
   lt: {
     subject: (r) => `Jūsų ikrų užsakymas ${r} – Farmers & Company`,
     thanks: 'Dėkojame už užsakymą',
-    hello: (n) => `Sveiki, ${n},`,
+    hello: () => 'Laba diena,', // no name: Lithuanian names would need the vocative case
     received: (r) => `gavome Jūsų užsakymą ir apmokėjimą. Jūsų užsakymo numeris – <strong>${r}</strong>.`,
     item: 'Prekė', qty: 'Kiekis', amount: 'Suma',
     // "Antonius Caviar Siberian 6*, 30 g" → „Antonius Caviar Siberian 6*“ ikrai, 30 g

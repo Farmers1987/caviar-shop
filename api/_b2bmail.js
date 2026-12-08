@@ -45,7 +45,7 @@ const T = {
     appText: (c) => `we have received your application for a business account for <strong>${c}</strong>. We check the details and get back to you, usually within one working day.`,
   },
   lt: {
-    hello: (n) => `Sveiki, ${n},`,
+    hello: () => 'Laba diena,', // no name: Lithuanian names would need the vocative case
     item: 'Prekė', qty: 'Kiekis', amount: 'Be PVM', subtotal: 'Suma be PVM', vat: 'PVM 21 %', total: 'Iš viso su PVM', delivery: 'Pristatymas', free: 'Nemokamas',
     mto: 'gaminama pagal užsakymą',
     orderSubject: (r) => `Jūsų ikrų užsakymas ${r} – Farmers & Company`,
