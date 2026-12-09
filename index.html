@@ -68,7 +68,14 @@ nav a{text-decoration:none;padding:12px 0}
 .cartlink .short{display:none}
 .cartlink .count{display:inline-block;min-width:22px;margin-left:10px;padding:0 6px;border-radius:11px;background:var(--accent);color:var(--ground);font-size:12px;line-height:22px;text-align:center;letter-spacing:0;font-weight:600}
 .cartlink{transition:background .3s ease,color .3s ease;display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--accent);color:var(--accent);padding:11px 22px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
-.hero{padding-top:72px;padding-bottom:88px;display:flex;flex-wrap:wrap;align-items:center;gap:48px}
+.trust{list-style:none;margin:0;padding:22px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.trust li{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.35;color:var(--soft)}
+.trust li b{display:block;color:var(--text);font-weight:600}
+.trust svg{flex:none;width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.refs{font-size:13px;letter-spacing:.04em;color:var(--muted);margin-top:-8px}
+.refs b{color:var(--text);font-weight:600}
+@media (max-width:420px){.trust{gap:14px 16px}.trust li{font-size:13px;gap:10px}}
+.hero{padding-top:48px;padding-bottom:88px;display:flex;flex-wrap:wrap;align-items:center;gap:48px}
 .hero>div{flex:1 1 440px;min-width:0}
 .hero .copy{display:flex;flex-direction:column;gap:28px}
 .hero h1{font-size:clamp(44px,6vw,76px);line-height:1.04}
@@ -240,11 +247,18 @@ header nav a{padding:8px 0;white-space:nowrap}
 <div class="copy">
 <p data-t="hero.eyebrow" class="eyebrow">Antonius Caviar · Sturgeon caviar malossol</p>
 <h1 data-t="hero.h1" class="display">Caviar for the Christmas table, delivered to your door.</h1>
-<p data-t="hero.p" style="font-size:18px;color:var(--soft);max-width:520px">Siberian and Oscietra in 30 g and 50 g tins. Delivered chilled, anywhere in Lithuania, within 3 working days.</p>
+<p data-t="hero.p" style="font-size:18px;color:var(--soft);max-width:520px">Siberian and Oscietra in 30 g and 50 g tins, <b style="color:var(--text)">from 45 €</b>. Delivered chilled, anywhere in Lithuania, within 3 working days.</p>
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px">
 <a data-t="hero.btn" class="btn shine" href="#caviar">Choose your caviar</a>
 <p data-t="hero.small" class="small">We deliver in Lithuania only. Free delivery from 150 €.</p>
 </div>
+<ul class="trust" aria-label="Why order from us">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M6 10.5h5M8.5 8v5"/></svg><span><b data-t="tr.1h">Delivered chilled</b><span data-t="tr.1p">With DPD, anywhere in Lithuania</span></span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16M9 20v-5h6v5"/></svg><span><b data-t="tr.2h">Free pickup in Vilnius</b><span data-t="tr.2p">At Dirva, Dominikonų g. 11</span></span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b data-t="tr.3h">Secure payment</b><span data-t="tr.3p">By card, through Stripe</span></span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b data-t="tr.4h">Questions?</b><a data-t="tr.4p" href="mailto:sp@farmersandcompany.lt" style="color:var(--soft)">Write to us – we reply the same day</a></span></li>
+</ul>
+<p class="refs" data-t="tr.refs">The same caviar we serve in Vilnius at <b>Nineteen18</b>, <b>Deep Roots</b> and <b>Red Brick</b></p>
 <div class="xmas">
 <span data-t="xmas.label" class="display" style="font-size:22px;color:var(--accent);white-space:nowrap">Christmas</span>
 <p data-t="xmas.p" style="font-size:15px;color:var(--soft)">Order by Thursday 17 December for delivery before Christmas.</p>
@@ -257,6 +271,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 </div>
 </div>
 </section>
+
 
 <section id="caviar" class="band">
 <div class="wrap section">
@@ -388,8 +403,13 @@ header nav a{padding:8px 0;white-space:nowrap}
       'nav.caviar': 'Caviar', 'nav.acc': 'Accessories', 'nav.about': 'About', 'nav.delivery': 'Delivery',
       'hero.eyebrow': 'Antonius Caviar · Sturgeon caviar malossol',
       'hero.h1': 'Caviar for the Christmas table, delivered to your door.',
-      'hero.p': 'Siberian and Oscietra in 30 g and 50 g tins. Delivered chilled, anywhere in Lithuania, within 3 working days.',
+      'hero.p': 'Siberian and Oscietra in 30 g and 50 g tins, <b style="color:var(--text)">from 45 €</b>. Delivered chilled, anywhere in Lithuania, within 3 working days.',
       'hero.btn': 'Choose your caviar',
+      'tr.1h': 'Delivered chilled', 'tr.1p': 'With DPD, anywhere in Lithuania',
+      'tr.2h': 'Free pickup in Vilnius', 'tr.2p': 'At Dirva, Dominikonų g. 11',
+      'tr.3h': 'Secure payment', 'tr.3p': 'By card, through Stripe',
+      'tr.4h': 'Questions?', 'tr.4p': 'Write to us – we reply the same day',
+      'tr.refs': 'The same caviar we serve in Vilnius at <b>Nineteen18</b>, <b>Deep Roots</b> and <b>Red Brick</b>',
       'hero.small': 'We deliver in Lithuania only. Free delivery from 150 €.',
       'hero.aria': 'A tin of Antonius Oscietra caviar with the lid sliding off',
       'xmas.label': 'Christmas',
@@ -442,8 +462,13 @@ header nav a{padding:8px 0;white-space:nowrap}
       'nav.caviar': 'Ikrai', 'nav.acc': 'Priedai', 'nav.about': 'Apie', 'nav.delivery': 'Pristatymas',
       'hero.eyebrow': 'Antonius Caviar · Eršketų ikrai malossol',
       'hero.h1': 'Ikrai Kalėdų stalui – pristatome iki jūsų durų.',
-      'hero.p': 'Siberian ir Oscietra ikrai 30 g ir 50 g skardinėse. Atvėsintus pristatome visoje Lietuvoje per 3 darbo dienas.',
+      'hero.p': 'Siberian ir Oscietra ikrai 30 g ir 50 g skardinėse, <b style="color:var(--text)">nuo 45 €</b>. Atvėsintus pristatome visoje Lietuvoje per 3 darbo dienas.',
       'hero.btn': 'Išsirinkite ikrus',
+      'tr.1h': 'Pristatome atvėsintus', 'tr.1p': 'Su DPD visoje Lietuvoje',
+      'tr.2h': 'Nemokamai atsiimkite Vilniuje', 'tr.2p': '„Dirvoje“, Dominikonų g. 11',
+      'tr.3h': 'Saugus mokėjimas', 'tr.3p': 'Kortele per „Stripe“',
+      'tr.4h': 'Turite klausimų?', 'tr.4p': 'Parašykite – atsakome tą pačią dieną',
+      'tr.refs': 'Tuos pačius ikrus patiekiame Vilniuje – <b>Nineteen18</b>, <b>Deep Roots</b> ir <b>Red Brick</b>',
       'hero.small': 'Pristatome tik Lietuvoje. Nemokamas pristatymas nuo 150 €.',
       'hero.aria': 'Antonius Oscietra ikrų skardinė, nuo kurios nuslysta dangtelis',
       'xmas.label': 'Kalėdos',
