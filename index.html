@@ -68,10 +68,36 @@ nav a{text-decoration:none;padding:12px 0}
 .cartlink .short{display:none}
 .cartlink .count{display:inline-block;min-width:22px;margin-left:10px;padding:0 6px;border-radius:11px;background:var(--accent);color:var(--ground);font-size:12px;line-height:22px;text-align:center;letter-spacing:0;font-weight:600}
 .cartlink{transition:background .3s ease,color .3s ease;display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--accent);color:var(--accent);padding:11px 22px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
-.hero{padding-top:72px;padding-bottom:88px;display:flex;flex-wrap:wrap;align-items:center;gap:48px}
+.award{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.04em;color:#E4C877;margin-bottom:-14px}
+.award b{font-weight:600}
+.award svg{flex:none;width:22px;height:22px;stroke:#E4C877;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:#E4C877}
+.shot{position:relative}
+.card.has-medal{position:relative}
+.ribbon{position:absolute;top:-1px;left:-1px;width:170px;height:170px;overflow:hidden;z-index:2;pointer-events:none}
+.ribbon span{position:absolute;top:44px;left:-56px;width:250px;transform:rotate(-45deg);display:flex;flex-direction:column;align-items:center;padding:5px 0 4px;color:#0E2219;box-shadow:0 3px 10px rgba(0,0,0,.35);text-transform:uppercase;line-height:1.15}
+.ribbon b{font-size:11px;font-weight:700;letter-spacing:.16em}
+.ribbon small{font-size:7.5px;letter-spacing:.12em;font-weight:600;opacity:.8}
+.ribbon.gold span{background:linear-gradient(90deg,#C9A646,#F1D98A 50%,#C9A646)}
+.ribbon.silver span{background:linear-gradient(90deg,#AEB6BB,#F2F4F5 50%,#AEB6BB)}
+.trust{list-style:none;margin:0;padding:22px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.trust li{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.4;color:var(--soft)}
+.trust li b{display:block;color:var(--text);font-weight:600}
+.trust svg{flex:none;width:24px;height:24px;margin-top:1px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.refs{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:-6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.refs .logos{display:flex;align-items:center;gap:26px}
+.refs img{width:auto;opacity:.85}
+@media (max-width:600px){
+.hero{padding-bottom:36px;gap:24px}
+.trust{grid-template-columns:1fr;gap:14px;padding-top:20px}
+.refs{flex-direction:column;align-items:center;text-align:center;gap:14px;margin-top:0;padding-top:18px;border-top:1px solid var(--line)}
+.refs .logos{justify-content:center;gap:28px}
+.xmas{flex-direction:column;gap:6px;align-items:flex-start}
+}
+.hero{padding-top:48px;padding-bottom:88px;display:flex;flex-wrap:wrap;align-items:center;gap:48px}
 .hero>div{flex:1 1 440px;min-width:0}
 .hero .copy{display:flex;flex-direction:column;gap:28px}
 .hero h1{font-size:clamp(44px,6vw,76px);line-height:1.04}
+html[lang=lt] .hero h1{font-size:clamp(40px,5.2vw,66px)}
 .hero .tins{display:flex;align-items:center;justify-content:center}
 .stage{position:relative;width:100%;max-width:600px;aspect-ratio:1/.86}
 .stage img{position:absolute;left:5%;top:3%;width:60%;height:auto}
@@ -238,13 +264,21 @@ header nav a{padding:8px 0;white-space:nowrap}
 <main>
 <section id="top" class="wrap hero">
 <div class="copy">
+<p class="award"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2l2.5 6M16 2l-2.5 6" /><circle cx="12" cy="14.5" r="6.5"/><path d="M12 11l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="currentColor" stroke="none"/></svg><span data-t="hero.award"><b>Best Caviar</b> · World Caviar Awards, Paris 2026</span></p>
 <p data-t="hero.eyebrow" class="eyebrow">Antonius Caviar · Sturgeon caviar malossol</p>
 <h1 data-t="hero.h1" class="display">Caviar for the Christmas table, delivered to your door.</h1>
-<p data-t="hero.p" style="font-size:18px;color:var(--soft);max-width:520px">Siberian and Oscietra in 30 g and 50 g tins. Delivered chilled, anywhere in Lithuania, within 3 working days.</p>
+<p data-t="hero.p" style="font-size:18px;color:var(--soft);max-width:520px">Siberian and Oscietra in 30 g and 50 g tins, <b style="color:var(--text)">from 45 €</b>. Delivered chilled, anywhere in Lithuania, within 3 working days.</p>
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px">
 <a data-t="hero.btn" class="btn shine" href="#caviar">Choose your caviar</a>
 <p data-t="hero.small" class="small">We deliver in Lithuania only. Free delivery from 150 €.</p>
 </div>
+<ul class="trust" aria-label="Why order from us">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M6 10.5h5M8.5 8v5"/></svg><span><b data-t="tr.1h">Delivered chilled</b><span data-t="tr.1p">With DPD, anywhere in Lithuania</span></span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16M9 20v-5h6v5"/></svg><span><b data-t="tr.2h">Free pickup in Vilnius</b><span data-t="tr.2p">At Dirva in <a href="https://senatoriupasazas.lt/" target="_blank" rel="noopener" style="color:var(--soft)">Senatorių Pasažas</a>, Dominikonų g. 11</span></span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b data-t="tr.3h">Secure payment</b><span data-t="tr.3p">By card, through Stripe</span></span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b data-t="tr.4h">Questions?</b><a data-t="tr.4p" href="mailto:sp@farmersandcompany.lt" style="color:var(--soft)">Write to us – we reply the same day</a></span></li>
+</ul>
+<div class="refs"><span data-t="tr.refs">Also served at</span><span class="logos"><img src="/img/ref-nineteen18.png" alt="Nineteen18" height="40" style="height:40px"><img src="/img/ref-deeproots.png" alt="Deep Roots" height="24" style="height:24px"><img src="/img/ref-redbrick.png" alt="Red Brick" height="19" style="height:19px"></span></div>
 <div class="xmas">
 <span data-t="xmas.label" class="display" style="font-size:22px;color:var(--accent);white-space:nowrap">Christmas</span>
 <p data-t="xmas.p" style="font-size:15px;color:var(--soft)">Order by Thursday 17 December for delivery before Christmas.</p>
@@ -257,6 +291,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 </div>
 </div>
 </section>
+
 
 <section id="caviar" class="band">
 <div class="wrap section">
@@ -353,16 +388,16 @@ header nav a{padding:8px 0;white-space:nowrap}
   var delivery = 'dpd';
   try { if (localStorage.getItem('fc-delivery') === 'pickup') delivery = 'pickup'; } catch (e) {}
   var PRODUCTS = [
-    { id: 'sib5', roe: 'Siberian sturgeon roe', nutrition: [['Energy','1024 kJ / 246 kcal'],['Fat','16 g'],['of which saturates','2.7 g'],['Carbohydrate','1.5 g'],['of which sugars','< 0.5 g'],['Protein','24 g'],['Salt','2.9 g']], name: 'Siberian 5*', stars: 5, species: 'Siberian sturgeon', latin: 'Acipenser baerii', p30: 45, p50: 75,
+    { id: 'sib5', roe: 'Siberian sturgeon roe', nutrition: [['Energy','1024 kJ / 246 kcal'],['Fat','16 g'],['of which saturates','2.7 g'],['Carbohydrate','1.5 g'],['of which sugars','< 0.5 g'],['Protein','24 g'],['Salt','2.9 g']], name: 'Siberian 5*', award: 'silver', stars: 5, species: 'Siberian sturgeon', latin: 'Acipenser baerii', p30: 45, p50: 75,
       desc: 'Intense and complex, with spicy, woody notes, mild salt and a clean, lasting finish.', grain: '2.6–2.7 mm, medium', aroma: 'Oyster, nori, umami',
       shots: ['caviar_siberian_5', 'siberian_caviar_5', 'siberian_label_5'] },
-    { id: 'sib6', roe: 'Siberian sturgeon roe', nutrition: [['Energy','1024 kJ / 246 kcal'],['Fat','16 g'],['of which saturates','2.7 g'],['Carbohydrate','1.5 g'],['of which sugars','< 0.5 g'],['Protein','24 g'],['Salt','2.9 g']], name: 'Siberian 6*', stars: 6, species: 'Siberian sturgeon', latin: 'Acipenser baerii', p30: 60, p50: 100,
+    { id: 'sib6', roe: 'Siberian sturgeon roe', nutrition: [['Energy','1024 kJ / 246 kcal'],['Fat','16 g'],['of which saturates','2.7 g'],['Carbohydrate','1.5 g'],['of which sugars','< 0.5 g'],['Protein','24 g'],['Salt','2.9 g']], name: 'Siberian 6*', award: 'gold', stars: 6, species: 'Siberian sturgeon', latin: 'Acipenser baerii', p30: 60, p50: 100,
       desc: 'The largest Siberian grain, from the most mature sturgeon. Intense, with spicy, woody notes and a clean finish.', grain: '2.7–3.2 mm, large', aroma: 'Oyster, nori, umami',
       shots: ['caviar_siberian_6', 'siberian_caviar_6', 'siberian_label_6'] },
     { id: 'osc5', roe: 'Russian sturgeon roe', nutrition: [['Energy','1104 kJ / 265 kcal'],['Fat','17 g'],['of which saturates','3.7 g'],['Carbohydrate','2.1 g'],['of which sugars','< 0.9 g'],['Protein','27 g'],['Salt','3.3 g']], name: 'Oscietra 5*', stars: 5, species: 'Russian sturgeon', latin: 'Acipenser gueldenstaedtii', p30: 60, p50: 100,
       desc: 'Creamy and buttery, with nutty notes and delicate salt. Firm pearls that melt in the mouth.', grain: '2.9–3.0 mm, medium', aroma: 'Walnut, butter, algae',
       shots: ['caviar_oscietra_5', 'oscietra_caviar_5', 'oscietra_label_5'] },
-    { id: 'osc6', roe: 'Russian sturgeon roe', nutrition: [['Energy','1104 kJ / 265 kcal'],['Fat','17 g'],['of which saturates','3.7 g'],['Carbohydrate','2.1 g'],['of which sugars','< 0.9 g'],['Protein','27 g'],['Salt','3.3 g']], name: 'Oscietra 6*', stars: 6, species: 'Russian sturgeon', latin: 'Acipenser gueldenstaedtii', p30: 79.5, p50: 132.5,
+    { id: 'osc6', roe: 'Russian sturgeon roe', nutrition: [['Energy','1104 kJ / 265 kcal'],['Fat','17 g'],['of which saturates','3.7 g'],['Carbohydrate','2.1 g'],['of which sugars','< 0.9 g'],['Protein','27 g'],['Salt','3.3 g']], name: 'Oscietra 6*', award: 'silver', stars: 6, species: 'Russian sturgeon', latin: 'Acipenser gueldenstaedtii', p30: 79.5, p50: 132.5,
       desc: 'The largest Oscietra grain, from sturgeon raised for up to 15 years. Buttery and nutty, delicate yet rich.', grain: 'Over 3.0 mm, large', aroma: 'Walnut, butter, algae',
       shots: ['caviar_oscietra_6', 'oscietra_caviar_6', 'oscietra_label_6'] }
   ];
@@ -388,8 +423,15 @@ header nav a{padding:8px 0;white-space:nowrap}
       'nav.caviar': 'Caviar', 'nav.acc': 'Accessories', 'nav.about': 'About', 'nav.delivery': 'Delivery',
       'hero.eyebrow': 'Antonius Caviar · Sturgeon caviar malossol',
       'hero.h1': 'Caviar for the Christmas table, delivered to your door.',
-      'hero.p': 'Siberian and Oscietra in 30 g and 50 g tins. Delivered chilled, anywhere in Lithuania, within 3 working days.',
+      'hero.p': 'Siberian and Oscietra in 30 g and 50 g tins, <b style="color:var(--text)">from 45 €</b>. Delivered chilled, anywhere in Lithuania, within 3 working days.',
       'hero.btn': 'Choose your caviar',
+      'hero.award': '<b>Best Caviar</b> · World Caviar Awards, Paris 2026',
+      'award.gold': 'Gold medal', 'award.silver': 'Silver medal', 'award.sub': 'World Caviar Awards 2026',
+      'tr.1h': 'Delivered chilled', 'tr.1p': 'With DPD, anywhere in Lithuania',
+      'tr.2h': 'Free pickup in Vilnius', 'tr.2p': 'At Dirva in <a href="https://senatoriupasazas.lt/" target="_blank" rel="noopener" style="color:var(--soft)">Senatorių Pasažas</a>, Dominikonų g. 11',
+      'tr.3h': 'Secure payment', 'tr.3p': 'By card, through Stripe',
+      'tr.4h': 'Questions?', 'tr.4p': 'Write to us – we reply the same day',
+      'tr.refs': 'Also served at',
       'hero.small': 'We deliver in Lithuania only. Free delivery from 150 €.',
       'hero.aria': 'A tin of Antonius Oscietra caviar with the lid sliding off',
       'xmas.label': 'Christmas',
@@ -436,14 +478,21 @@ header nav a{padding:8px 0;white-space:nowrap}
       'errFail': 'We could not open the payment page. Please try again, or write to sp@farmersandcompany.lt.'
     },
     lt: {
-      'title': 'Antonius ikrai Kalėdoms – atvėsinti pristatome visoje Lietuvoje | Farmers & Company',
+      'title': 'Antonius ikrai Kalėdoms – atvėsintus pristatome visoje Lietuvoje | Farmers & Company',
       'cartlink': 'Jūsų užsakymas',
       'cartshort': 'Užsakymas',
       'nav.caviar': 'Ikrai', 'nav.acc': 'Priedai', 'nav.about': 'Apie', 'nav.delivery': 'Pristatymas',
       'hero.eyebrow': 'Antonius Caviar · Eršketų ikrai malossol',
       'hero.h1': 'Ikrai Kalėdų stalui – pristatome iki jūsų durų.',
-      'hero.p': 'Siberian ir Oscietra ikrai 30 g ir 50 g skardinėse. Atvėsintus pristatome visoje Lietuvoje per 3 darbo dienas.',
+      'hero.p': 'Siberian ir Oscietra ikrai 30 g ir 50 g skardinėse, <b style="color:var(--text)">nuo 45 €</b>. Atvėsintus pristatome visoje Lietuvoje per 3 darbo dienas.',
       'hero.btn': 'Išsirinkite ikrus',
+      'hero.award': '<b>Geriausi ikrai</b> · World Caviar Awards, Paryžius 2026',
+      'award.gold': 'Aukso medalis', 'award.silver': 'Sidabro medalis', 'award.sub': 'World Caviar Awards 2026',
+      'tr.1h': 'Atvėsintų ikrų pristatymas', 'tr.1p': 'Su DPD – visoje Lietuvoje',
+      'tr.2h': 'Nemokamas atsiėmimas Vilniuje', 'tr.2p': '„Dirvoje“, <a href="https://senatoriupasazas.lt/" target="_blank" rel="noopener" style="color:var(--soft)">Senatorių pasaže</a>, Dominikonų g. 11',
+      'tr.3h': 'Saugus mokėjimas', 'tr.3p': 'Kortele per „Stripe“',
+      'tr.4h': 'Turite klausimų?', 'tr.4p': 'Parašykite – atsakome tą pačią dieną',
+      'tr.refs': 'Šiuos ikrus rasite ir restoranuose',
       'hero.small': 'Pristatome tik Lietuvoje. Nemokamas pristatymas nuo 150 €.',
       'hero.aria': 'Antonius Oscietra ikrų skardinė, nuo kurios nuslysta dangtelis',
       'xmas.label': 'Kalėdos',
@@ -678,6 +727,13 @@ header nav a{padding:8px 0;white-space:nowrap}
         addButton(p.id + '-' + size),
         nutritionBlock(p)
       ]));
+      if (p.award) { // corner tag, positioned absolutely so it takes no row in the card grid
+        var card = root.lastChild; card.classList.add('has-medal');
+        var label = p.award === 'gold' ? t('award.gold') : t('award.silver');
+        card.insertBefore(el('div', { class: 'ribbon ' + p.award, role: 'img', 'aria-label': label + ', ' + t('award.sub'), title: label + ' – ' + t('award.sub') }, [
+          el('span', {}, [el('b', { text: label }), el('small', { text: t('award.sub') })])
+        ]), card.firstChild);
+      }
     });
   }
   function stockLine(k) {
