@@ -72,8 +72,9 @@ nav a{text-decoration:none;padding:12px 0}
 .award b{font-weight:600}
 .award svg{flex:none;width:22px;height:22px;stroke:#E4C877;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:#E4C877}
 .shot{position:relative}
-.medal{position:absolute;left:0;top:0;margin:0;display:flex;flex-direction:column;align-items:flex-start;padding:7px 11px 7px 10px;font-size:10px;line-height:1.25;letter-spacing:.12em;text-transform:uppercase;color:#0E2219}
-.medal b{font-size:12px;font-weight:700;letter-spacing:.14em}
+.card.has-medal{position:relative}
+.medal{position:absolute;left:-1px;top:-1px;z-index:2;margin:0;padding:6px 12px 6px 11px;font-size:10px;line-height:1.3;letter-spacing:.12em;text-transform:uppercase;color:#0E2219;white-space:nowrap}
+.medal b{font-size:11px;font-weight:700;letter-spacing:.14em}
 .medal.gold{background:linear-gradient(135deg,#F1D98A,#C9A646)}
 .medal.silver{background:linear-gradient(135deg,#F2F4F5,#AEB6BB)}
 .trust{list-style:none;margin:0;padding:22px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
@@ -484,7 +485,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'hero.p': 'Siberian ir Oscietra ikrai 30 g ir 50 g skardinėse, <b style="color:var(--text)">nuo 45 €</b>. Atvėsintus pristatome visoje Lietuvoje per 3 darbo dienas.',
       'hero.btn': 'Išsirinkite ikrus',
       'hero.award': '<b>Geriausi ikrai</b> · World Caviar Awards, Paryžius 2026',
-      'award.gold': 'Aukso medalis', 'award.silver': 'Sidabro medalis', 'award.sub': 'World Caviar Awards 2026',
+      'award.gold': 'Auksas', 'award.silver': 'Sidabras', 'award.sub': 'World Caviar Awards 2026',
       'tr.1h': 'Atvėsintų ikrų pristatymas', 'tr.1p': 'Su DPD – visoje Lietuvoje',
       'tr.2h': 'Nemokamas atsiėmimas Vilniuje', 'tr.2p': '„Dirvoje“, <a href="https://senatoriupasazas.lt/" target="_blank" rel="noopener" style="color:var(--soft)">Senatorių pasaže</a>, Dominikonų g. 11',
       'tr.3h': 'Saugus mokėjimas', 'tr.3p': 'Kortele per „Stripe“',
@@ -702,8 +703,7 @@ header nav a{padding:8px 0;white-space:nowrap}
           onclick: function () { sizes[p.id] = g; changedPrice = p.id; renderProducts(); viewItem(p.id + '-' + g); } });
       }));
       root.appendChild(el('article', { class: 'card' }, [
-        el('div', { class: 'shot' }, [el('img', { class: changed === p.id ? 'swap' : '', src: '/img/' + p.shots[shot] + '.webp', alt: 'Antonius Caviar ' + p.name })]
-          .concat(p.award ? [el('p', { class: 'medal ' + p.award }, [el('b', { text: p.award === 'gold' ? t('award.gold') : t('award.silver') }), el('span', { text: t('award.sub') })])] : [])),
+        el('div', { class: 'shot' }, [el('img', { class: changed === p.id ? 'swap' : '', src: '/img/' + p.shots[shot] + '.webp', alt: 'Antonius Caviar ' + p.name })]),
         thumbs,
         el('div', { style: 'display:flex;flex-direction:column;gap:6px' }, [
           el('p', { class: 'stars', role: 'img', 'aria-label': t('stars')(p.stars), text: new Array(p.stars + 1).join('★') }),
@@ -725,6 +725,13 @@ header nav a{padding:8px 0;white-space:nowrap}
         addButton(p.id + '-' + size),
         nutritionBlock(p)
       ]));
+      if (p.award) { // corner tag, positioned absolutely so it takes no row in the card grid
+        var card = root.lastChild; card.classList.add('has-medal');
+        card.insertBefore(el('p', { class: 'medal ' + p.award }, [
+          el('b', { text: p.award === 'gold' ? t('award.gold') : t('award.silver') }),
+          el('span', { text: ' · ' + t('award.sub') })
+        ]), card.firstChild);
+      }
     });
   }
   function stockLine(k) {
