@@ -68,6 +68,14 @@ nav a{text-decoration:none;padding:12px 0}
 .cartlink .short{display:none}
 .cartlink .count{display:inline-block;min-width:22px;margin-left:10px;padding:0 6px;border-radius:11px;background:var(--accent);color:var(--ground);font-size:12px;line-height:22px;text-align:center;letter-spacing:0;font-weight:600}
 .cartlink{transition:background .3s ease,color .3s ease;display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--accent);color:var(--accent);padding:11px 22px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.award{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.04em;color:#E4C877;margin-bottom:-14px}
+.award b{font-weight:600}
+.award svg{flex:none;width:22px;height:22px;stroke:#E4C877;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:#E4C877}
+.shot{position:relative}
+.medal{position:absolute;left:0;top:0;margin:0;display:flex;flex-direction:column;align-items:flex-start;padding:7px 11px 7px 10px;font-size:10px;line-height:1.25;letter-spacing:.12em;text-transform:uppercase;color:#0E2219}
+.medal b{font-size:12px;font-weight:700;letter-spacing:.14em}
+.medal.gold{background:linear-gradient(135deg,#F1D98A,#C9A646)}
+.medal.silver{background:linear-gradient(135deg,#F2F4F5,#AEB6BB)}
 .trust{list-style:none;margin:0;padding:22px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
 .trust li{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.4;color:var(--soft)}
 .trust li b{display:block;color:var(--text);font-weight:600}
@@ -253,6 +261,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 <main>
 <section id="top" class="wrap hero">
 <div class="copy">
+<p class="award"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2l2.5 6M16 2l-2.5 6" /><circle cx="12" cy="14.5" r="6.5"/><path d="M12 11l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="currentColor" stroke="none"/></svg><span data-t="hero.award"><b>Best Caviar</b> · World Caviar Awards, Paris 2026</span></p>
 <p data-t="hero.eyebrow" class="eyebrow">Antonius Caviar · Sturgeon caviar malossol</p>
 <h1 data-t="hero.h1" class="display">Caviar for the Christmas table, delivered to your door.</h1>
 <p data-t="hero.p" style="font-size:18px;color:var(--soft);max-width:520px">Siberian and Oscietra in 30 g and 50 g tins, <b style="color:var(--text)">from 45 €</b>. Delivered chilled, anywhere in Lithuania, within 3 working days.</p>
@@ -376,16 +385,16 @@ header nav a{padding:8px 0;white-space:nowrap}
   var delivery = 'dpd';
   try { if (localStorage.getItem('fc-delivery') === 'pickup') delivery = 'pickup'; } catch (e) {}
   var PRODUCTS = [
-    { id: 'sib5', roe: 'Siberian sturgeon roe', nutrition: [['Energy','1024 kJ / 246 kcal'],['Fat','16 g'],['of which saturates','2.7 g'],['Carbohydrate','1.5 g'],['of which sugars','< 0.5 g'],['Protein','24 g'],['Salt','2.9 g']], name: 'Siberian 5*', stars: 5, species: 'Siberian sturgeon', latin: 'Acipenser baerii', p30: 45, p50: 75,
+    { id: 'sib5', roe: 'Siberian sturgeon roe', nutrition: [['Energy','1024 kJ / 246 kcal'],['Fat','16 g'],['of which saturates','2.7 g'],['Carbohydrate','1.5 g'],['of which sugars','< 0.5 g'],['Protein','24 g'],['Salt','2.9 g']], name: 'Siberian 5*', award: 'silver', stars: 5, species: 'Siberian sturgeon', latin: 'Acipenser baerii', p30: 45, p50: 75,
       desc: 'Intense and complex, with spicy, woody notes, mild salt and a clean, lasting finish.', grain: '2.6–2.7 mm, medium', aroma: 'Oyster, nori, umami',
       shots: ['caviar_siberian_5', 'siberian_caviar_5', 'siberian_label_5'] },
-    { id: 'sib6', roe: 'Siberian sturgeon roe', nutrition: [['Energy','1024 kJ / 246 kcal'],['Fat','16 g'],['of which saturates','2.7 g'],['Carbohydrate','1.5 g'],['of which sugars','< 0.5 g'],['Protein','24 g'],['Salt','2.9 g']], name: 'Siberian 6*', stars: 6, species: 'Siberian sturgeon', latin: 'Acipenser baerii', p30: 60, p50: 100,
+    { id: 'sib6', roe: 'Siberian sturgeon roe', nutrition: [['Energy','1024 kJ / 246 kcal'],['Fat','16 g'],['of which saturates','2.7 g'],['Carbohydrate','1.5 g'],['of which sugars','< 0.5 g'],['Protein','24 g'],['Salt','2.9 g']], name: 'Siberian 6*', award: 'gold', stars: 6, species: 'Siberian sturgeon', latin: 'Acipenser baerii', p30: 60, p50: 100,
       desc: 'The largest Siberian grain, from the most mature sturgeon. Intense, with spicy, woody notes and a clean finish.', grain: '2.7–3.2 mm, large', aroma: 'Oyster, nori, umami',
       shots: ['caviar_siberian_6', 'siberian_caviar_6', 'siberian_label_6'] },
     { id: 'osc5', roe: 'Russian sturgeon roe', nutrition: [['Energy','1104 kJ / 265 kcal'],['Fat','17 g'],['of which saturates','3.7 g'],['Carbohydrate','2.1 g'],['of which sugars','< 0.9 g'],['Protein','27 g'],['Salt','3.3 g']], name: 'Oscietra 5*', stars: 5, species: 'Russian sturgeon', latin: 'Acipenser gueldenstaedtii', p30: 60, p50: 100,
       desc: 'Creamy and buttery, with nutty notes and delicate salt. Firm pearls that melt in the mouth.', grain: '2.9–3.0 mm, medium', aroma: 'Walnut, butter, algae',
       shots: ['caviar_oscietra_5', 'oscietra_caviar_5', 'oscietra_label_5'] },
-    { id: 'osc6', roe: 'Russian sturgeon roe', nutrition: [['Energy','1104 kJ / 265 kcal'],['Fat','17 g'],['of which saturates','3.7 g'],['Carbohydrate','2.1 g'],['of which sugars','< 0.9 g'],['Protein','27 g'],['Salt','3.3 g']], name: 'Oscietra 6*', stars: 6, species: 'Russian sturgeon', latin: 'Acipenser gueldenstaedtii', p30: 79.5, p50: 132.5,
+    { id: 'osc6', roe: 'Russian sturgeon roe', nutrition: [['Energy','1104 kJ / 265 kcal'],['Fat','17 g'],['of which saturates','3.7 g'],['Carbohydrate','2.1 g'],['of which sugars','< 0.9 g'],['Protein','27 g'],['Salt','3.3 g']], name: 'Oscietra 6*', award: 'silver', stars: 6, species: 'Russian sturgeon', latin: 'Acipenser gueldenstaedtii', p30: 79.5, p50: 132.5,
       desc: 'The largest Oscietra grain, from sturgeon raised for up to 15 years. Buttery and nutty, delicate yet rich.', grain: 'Over 3.0 mm, large', aroma: 'Walnut, butter, algae',
       shots: ['caviar_oscietra_6', 'oscietra_caviar_6', 'oscietra_label_6'] }
   ];
@@ -413,6 +422,8 @@ header nav a{padding:8px 0;white-space:nowrap}
       'hero.h1': 'Caviar for the Christmas table, delivered to your door.',
       'hero.p': 'Siberian and Oscietra in 30 g and 50 g tins, <b style="color:var(--text)">from 45 €</b>. Delivered chilled, anywhere in Lithuania, within 3 working days.',
       'hero.btn': 'Choose your caviar',
+      'hero.award': '<b>Best Caviar</b> · World Caviar Awards, Paris 2026',
+      'award.gold': 'Gold', 'award.silver': 'Silver', 'award.sub': 'World Caviar Awards 2026',
       'tr.1h': 'Delivered chilled', 'tr.1p': 'With DPD, anywhere in Lithuania',
       'tr.2h': 'Free pickup in Vilnius', 'tr.2p': 'At Dirva in <a href="https://senatoriupasazas.lt/" target="_blank" rel="noopener" style="color:var(--soft)">Senatorių Pasažas</a>, Dominikonų g. 11',
       'tr.3h': 'Secure payment', 'tr.3p': 'By card, through Stripe',
@@ -472,6 +483,8 @@ header nav a{padding:8px 0;white-space:nowrap}
       'hero.h1': 'Ikrai Kalėdų stalui – pristatome iki jūsų durų.',
       'hero.p': 'Siberian ir Oscietra ikrai 30 g ir 50 g skardinėse, <b style="color:var(--text)">nuo 45 €</b>. Atvėsintus pristatome visoje Lietuvoje per 3 darbo dienas.',
       'hero.btn': 'Išsirinkite ikrus',
+      'hero.award': '<b>Geriausi ikrai</b> · World Caviar Awards, Paryžius 2026',
+      'award.gold': 'Aukso medalis', 'award.silver': 'Sidabro medalis', 'award.sub': 'World Caviar Awards 2026',
       'tr.1h': 'Atvėsintų ikrų pristatymas', 'tr.1p': 'Su DPD – visoje Lietuvoje',
       'tr.2h': 'Nemokamas atsiėmimas Vilniuje', 'tr.2p': '„Dirvoje“, <a href="https://senatoriupasazas.lt/" target="_blank" rel="noopener" style="color:var(--soft)">Senatorių pasaže</a>, Dominikonų g. 11',
       'tr.3h': 'Saugus mokėjimas', 'tr.3p': 'Kortele per „Stripe“',
@@ -689,7 +702,8 @@ header nav a{padding:8px 0;white-space:nowrap}
           onclick: function () { sizes[p.id] = g; changedPrice = p.id; renderProducts(); viewItem(p.id + '-' + g); } });
       }));
       root.appendChild(el('article', { class: 'card' }, [
-        el('div', { class: 'shot' }, [el('img', { class: changed === p.id ? 'swap' : '', src: '/img/' + p.shots[shot] + '.webp', alt: 'Antonius Caviar ' + p.name })]),
+        el('div', { class: 'shot' }, [el('img', { class: changed === p.id ? 'swap' : '', src: '/img/' + p.shots[shot] + '.webp', alt: 'Antonius Caviar ' + p.name })]
+          .concat(p.award ? [el('p', { class: 'medal ' + p.award }, [el('b', { text: p.award === 'gold' ? t('award.gold') : t('award.silver') }), el('span', { text: t('award.sub') })])] : [])),
         thumbs,
         el('div', { style: 'display:flex;flex-direction:column;gap:6px' }, [
           el('p', { class: 'stars', role: 'img', 'aria-label': t('stars')(p.stars), text: new Array(p.stars + 1).join('★') }),
