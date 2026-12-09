@@ -1,6 +1,7 @@
 /* Newsletter popup for the caviar shop (EN/LT).
- * Shows once, after the cookie choice has been made: after 25 seconds, when the visitor has
- * scrolled past half the page, or (on desktop) when the mouse leaves the window towards the top.
+ * Shows once, after the cookie choice has been made and never in the first 8 seconds or while the
+ * cart is open. Computer: when the mouse leaves the window towards the top. Phone/tablet: on a
+ * quick scroll back up after looking around, or after 60 seconds.
  * Closing it or signing up hides it for 30 days. Not shown on the thank-you or legal pages.
  */
 (function () {
@@ -96,12 +97,29 @@
 
   function arm() {
     if (!consentDone()) { setTimeout(arm, 1500); return; } // wait for the cookie choice first
-    setTimeout(function () { show('time_25s'); }, 25000);
-    window.addEventListener('scroll', function onS() {
-      if (window.scrollY > (document.documentElement.scrollHeight - innerHeight) * 0.5) { window.removeEventListener('scroll', onS); show('scroll_50'); }
-    }, { passive: true });
+    var start = Date.now();
+    var busy = function () { // never interrupt someone who is ordering
+      var o = document.getElementById('order'); if (!o) return false;
+      var r = o.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; // order section on screen
+    };
+    var maybe = function (why) { if (Date.now() - start > 8000 && !busy()) show(why); };
     if (window.matchMedia && window.matchMedia('(pointer:fine)').matches) {
-      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0) show('exit_intent'); });
+      // Computer: only when the mouse leaves the window towards the top (tabs, address bar, close button).
+      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0) maybe('exit_intent'); });
+    } else {
+      // Phone/tablet: no mouse, so use the closest signals of leaving: a quick scroll back up after
+      // having looked around (heading for the address bar / back), or a long stay without signing up.
+      // A flick arrives as many small scroll events, so measure from where the upward movement began.
+      var deepest = 0, prevY = window.scrollY, upY = prevY, upT = Date.now();
+      window.addEventListener('scroll', function onS() {
+        var y = window.scrollY, now = Date.now(), max = document.documentElement.scrollHeight - innerHeight;
+        deepest = Math.max(deepest, y);
+        if (y >= prevY || now - upT > 600) { upY = y; upT = now; } // moving down, or a slow climb: restart
+        prevY = y;
+        var fastUp = upY - y > 350 && now - upT <= 600;               // 350 px up within 0.6 s
+        if (fastUp && deepest > Math.min(max * 0.4, 1800) && y < deepest - 600) { window.removeEventListener('scroll', onS); maybe('exit_scroll_up'); }
+      }, { passive: true });
+      setTimeout(function () { maybe('time_60s'); }, 60000);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
