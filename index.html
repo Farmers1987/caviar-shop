@@ -69,13 +69,19 @@ nav a{text-decoration:none;padding:12px 0}
 .cartlink .count{display:inline-block;min-width:22px;margin-left:10px;padding:0 6px;border-radius:11px;background:var(--accent);color:var(--ground);font-size:12px;line-height:22px;text-align:center;letter-spacing:0;font-weight:600}
 .cartlink{transition:background .3s ease,color .3s ease;display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--accent);color:var(--accent);padding:11px 22px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 .trust{list-style:none;margin:0;padding:22px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
-.trust li{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.35;color:var(--soft)}
+.trust li{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.4;color:var(--soft)}
 .trust li b{display:block;color:var(--text);font-weight:600}
-.trust svg{flex:none;width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.trust svg{flex:none;width:24px;height:24px;margin-top:1px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .refs{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:-6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .refs .logos{display:flex;align-items:center;gap:26px}
 .refs img{width:auto;opacity:.85}
-@media (max-width:420px){.trust{gap:14px 16px}.trust li{font-size:13px;gap:10px}}
+@media (max-width:600px){
+.hero{padding-bottom:36px;gap:24px}
+.trust{grid-template-columns:1fr;gap:14px;padding-top:20px}
+.refs{flex-direction:column;align-items:center;text-align:center;gap:14px;margin-top:0;padding-top:18px;border-top:1px solid var(--line)}
+.refs .logos{justify-content:center;gap:28px}
+.xmas{flex-direction:column;gap:6px;align-items:flex-start}
+}
 .hero{padding-top:48px;padding-bottom:88px;display:flex;flex-wrap:wrap;align-items:center;gap:48px}
 .hero>div{flex:1 1 440px;min-width:0}
 .hero .copy{display:flex;flex-direction:column;gap:28px}
