@@ -24,18 +24,18 @@
   var T = {
     en: {
       title: 'Cookies',
-      text: 'We use necessary cookies to run the shop. With your consent we also use cookies to see how the site is used and to improve our marketing. You can change your choice at any time under "Cookie settings" at the bottom of the page.',
+      text: 'We use necessary cookies to run the shop and, with your consent, cookies that show us how the site is used and help our marketing. <span class="later">You can change this any time under "Cookie settings" at the bottom of the page.</span>',
       accept: 'Accept all', reject: 'Reject all', settings: 'Settings', save: 'Save choices',
-      necessary: 'Necessary', necessaryText: 'Keep your basket and make payment work. Always on.',
+      necessary: 'Necessary', necessaryText: 'Keep your basket and make payment work.',
       analytics: 'Statistics', analyticsText: 'Google Analytics shows us how visitors use the site, so we can improve it.',
       marketing: 'Marketing', marketingText: 'Help us measure our ads and show relevant offers.',
-      policy: 'Privacy policy', policyHref: '/privacy.html', on: 'On'
+      policy: 'Privacy policy', policyHref: '/privacy.html', on: 'Always on'
     },
     lt: {
       title: 'Slapukai',
-      text: 'Parduotuvei veikti naudojame būtinuosius slapukus. Jums sutikus, taip pat naudojame slapukus, kad matytume, kaip naudojamasi svetaine, ir gerintume rinkodarą. Savo pasirinkimą bet kada galite pakeisti puslapio apačioje esančiuose „Slapukų nustatymuose“.',
+      text: 'Parduotuvei veikti naudojame būtinuosius slapukus, o jums sutikus – ir slapukus, padedančius suprasti, kaip naudojamasi svetaine, bei gerinti rinkodarą. <span class="later">Pasirinkimą bet kada galite pakeisti puslapio apačioje, skiltyje „Slapukų nustatymai“.</span>',
       accept: 'Priimti visus', reject: 'Atmesti visus', settings: 'Nustatymai', save: 'Išsaugoti pasirinkimą',
-      necessary: 'Būtinieji', necessaryText: 'Išsaugo krepšelį ir užtikrina mokėjimą. Visada įjungti.',
+      necessary: 'Būtinieji', necessaryText: 'Išsaugo krepšelį ir užtikrina mokėjimą.',
       analytics: 'Statistiniai slapukai', analyticsText: 'Google Analytics parodo, kaip lankytojai naudojasi svetaine, kad galėtume ją gerinti.',
       marketing: 'Rinkodaros slapukai', marketingText: 'Padeda įvertinti mūsų reklamą ir rodyti aktualius pasiūlymus.',
       policy: 'Privatumo politika', policyHref: '/privacy-lt.html', on: 'Visada įjungti'
@@ -103,18 +103,22 @@
     }
   }
 
-  var css = '#fc-consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:560px;margin-left:auto;background:#12291E;color:#F1EEE4;border:1px solid #4C6A59;box-shadow:0 20px 50px rgba(0,0,0,.45);padding:22px;font:15px/1.55 Inter,system-ui,sans-serif}'
-    + '#fc-consent h2{margin:0 0 8px;font:500 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em}'
-    + '#fc-consent p{margin:0 0 14px;color:#D5DACF}#fc-consent a{color:#F1EEE4}'
-    + '#fc-consent .row{display:flex;flex-wrap:wrap;gap:10px}'
-    + '#fc-consent button{flex:1 1 140px;min-height:46px;cursor:pointer;font:600 13px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid #8FD3A8;background:transparent;color:#F1EEE4;padding:10px 14px}'
+  // A slim bar along the bottom of the screen (full width), so it never covers the page.
+  var css = '#fc-consent{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#12291E;color:#F1EEE4;border-top:1px solid #4C6A59;box-shadow:0 -12px 30px rgba(0,0,0,.35);font:14px/1.5 Inter,system-ui,sans-serif;max-height:85vh;overflow:auto}'
+    + '#fc-consent .in{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:14px 28px;flex-wrap:wrap}'
+    + '#fc-consent .txt{flex:1 1 420px;min-width:0}'
+    + '#fc-consent h2{display:inline;margin:0 8px 0 0;font:500 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8FD3A8}'
+    + '#fc-consent p{display:inline;margin:0;color:#D5DACF}#fc-consent a{color:#F1EEE4}'
+    + '#fc-consent .row{display:flex;gap:8px;flex:0 0 auto}'
+    + '#fc-consent button{min-height:40px;cursor:pointer;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid #8FD3A8;background:transparent;color:#F1EEE4;padding:8px 16px;white-space:nowrap}'
     + '#fc-consent button.primary{background:#8FD3A8;color:#0E2219}'
     + '#fc-consent button:focus-visible,#fc-consent input:focus-visible{outline:2px solid #8FD3A8;outline-offset:3px}'
-    + '#fc-consent .cat{border-top:1px solid #274536;padding:12px 0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}'
-    + '#fc-consent .cat p{margin:2px 0 0;font-size:13px}#fc-consent .cat strong{font-weight:600}'
+    + '#fc-consent .cats{flex:1 1 100%}'
+    + '#fc-consent .cat{border-top:1px solid #274536;padding:10px 0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}'
+    + '#fc-consent .cat p{display:block;margin:2px 0 0;font-size:13px}#fc-consent .cat strong{font-weight:600}'
     + '#fc-consent .cat input{width:22px;height:22px;accent-color:#8FD3A8;flex:none;margin-top:2px}'
     + '#fc-consent .always{font-size:12px;color:#8FD3A8;white-space:nowrap}'
-    + '@media (max-width:480px){#fc-consent{left:8px;right:8px;bottom:8px;padding:18px}}';
+    + '@media (max-width:760px){#fc-consent .in{padding:12px 16px;gap:10px}#fc-consent .txt{flex-basis:100%;font-size:13px;line-height:1.45}#fc-consent .later{display:none}#fc-consent .row{flex:1 1 100%}#fc-consent button{flex:1 1 0;padding:8px 6px;font-size:11px;letter-spacing:.05em;min-height:40px;white-space:normal}}';
 
   var box = null, detailed = false;
   function close() { if (box) { box.remove(); box = null; } }
@@ -128,14 +132,14 @@
     box = document.createElement('div');
     box.id = 'fc-consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'false'); box.setAttribute('aria-labelledby', 'fc-consent-h');
     var cats = !detailed ? '' :
-      '<div class="cat"><div><strong>' + t.necessary + '</strong><p>' + t.necessaryText + '</p></div><span class="always">' + t.on + '</span></div>'
+      '<div class="cats"><div class="cat"><div><strong>' + t.necessary + '</strong><p>' + t.necessaryText + '</p></div><span class="always">' + t.on + '</span></div>'
       + '<div class="cat"><label for="fc-c-a"><strong>' + t.analytics + '</strong><p>' + t.analyticsText + '</p></label><input type="checkbox" id="fc-c-a"' + (cur.analytics ? ' checked' : '') + '></div>'
-      + '<div class="cat" style="margin-bottom:12px"><label for="fc-c-m"><strong>' + t.marketing + '</strong><p>' + t.marketingText + '</p></label><input type="checkbox" id="fc-c-m"' + (cur.marketing ? ' checked' : '') + '></div>';
-    box.innerHTML = '<h2 id="fc-consent-h">' + t.title + '</h2><p>' + t.text + ' <a href="' + t.policyHref + '">' + t.policy + '</a></p>' + cats
+      + '<div class="cat" style="margin-bottom:12px"><label for="fc-c-m"><strong>' + t.marketing + '</strong><p>' + t.marketingText + '</p></label><input type="checkbox" id="fc-c-m"' + (cur.marketing ? ' checked' : '') + '></div></div>';
+    box.innerHTML = '<div class="in"><div class="txt"><h2 id="fc-consent-h">' + t.title + '</h2><p>' + t.text + ' <a href="' + t.policyHref + '">' + t.policy + '</a></p></div>' + cats
       + '<div class="row">'
       + '<button type="button" data-a="reject">' + t.reject + '</button>'
       + (detailed ? '<button type="button" data-a="save">' + t.save + '</button>' : '<button type="button" data-a="settings">' + t.settings + '</button>')
-      + '<button type="button" class="primary" data-a="accept">' + t.accept + '</button></div>';
+      + '<button type="button" class="primary" data-a="accept">' + t.accept + '</button></div></div>';
     box.addEventListener('click', function (e) {
       var a = e.target.closest('button') && e.target.closest('button').getAttribute('data-a');
       if (!a) return;

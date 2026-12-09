@@ -9,14 +9,14 @@
   var T = {
     en: {
       eyebrow: 'Offers by email', title: 'Be the first to know',
-      text: 'Now and then we have caviar with a shorter best-before date at a good discount, and we tell you when fresh tins arrive. Only a few emails, no spam.',
+      text: 'Now and then we have caviar with a shorter use-by date at a good discount, and we tell you when fresh tins arrive. Only a few emails, no spam.',
       placeholder: 'Your email', button: 'Sign me up', close: 'Close',
       legal: 'You will get an email to confirm. You can unsubscribe at any time. Read our <a href="/privacy.html">privacy policy</a>.',
       ok: 'Almost done: check your inbox and confirm your email.', bad: 'Please enter a valid email address.', fail: 'Something went wrong. Please try again later.'
     },
     lt: {
       eyebrow: 'Pasiūlymai el. paštu', title: 'Sužinokite pirmieji',
-      text: 'Kartais turime ikrų su trumpesniu tinkamumo terminu už gerą kainą, be to, pranešame, kai atkeliauja šviežių skardinių. Tik keli laiškai, jokio šlamšto.',
+      text: 'Kartais turime ikrų su trumpesniu tinkamumo vartoti terminu už gerą kainą, be to, pranešame, kai atkeliauja šviežių skardinių. Tik keli laiškai, jokio šlamšto.',
       placeholder: 'Jūsų el. paštas', button: 'Užsiprenumeruoti', close: 'Uždaryti',
       legal: 'Gausite laišką prenumeratai patvirtinti. Atsisakyti galite bet kada. Susipažinkite su mūsų <a href="/privacy-lt.html">privatumo politika</a>.',
       ok: 'Beveik baigta: patikrinkite el. paštą ir patvirtinkite prenumeratą.', bad: 'Įveskite teisingą el. pašto adresą.', fail: 'Įvyko klaida. Bandykite vėliau.'
