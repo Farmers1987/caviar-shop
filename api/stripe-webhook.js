@@ -191,6 +191,36 @@ function dpdBanner(o) {
 
 const PICKUP_MAP = 'https://www.google.com/maps/search/?api=1&query=Dominikon%C5%B3%20g.%2011%2C%2001131%20Vilnius';
 
+// Mail to the Dirva shop, which packs DPD parcels and hands out pickup orders. Only what the shop
+// needs: the tins, the customer's name and phone for pickups, the DPD label and courier time. No prices.
+// Sent only when DIRVA_NOTIFY_TO is set (a comma-separated list of addresses).
+const DIRVA_TO = (process.env.DIRVA_NOTIFY_TO || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+function dirvaMail(o) {
+  const tins = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:16px">${o.items.map((i) =>
+    `<tr><td style="padding:8px 0;border-bottom:1px solid #e3e0d6"><strong>${esc(i.qty)} ×</strong> ${esc(i.name)}</td></tr>`).join('')}</table>`;
+  const link = `<p style="margin:22px 0 0"><a href="${SITE}/dirva.html" style="display:inline-block;background:#0e2219;color:#f1eee4;text-decoration:none;padding:11px 20px;font-size:14px;font-weight:bold">Open the Dirva order list</a></p>
+<p style="margin:10px 0 0;font-size:13px;color:#5b6b60">Mark the order there when it is in the fridge, handed to DPD or collected. Questions: ${esc(REPLY_TO)}</p>`;
+  const warn = o.oversold ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf"><strong>Stock problem:</strong> ${esc(o.oversold)}. Steffen will contact the customer – please check what is in the fridge.</p>` : '';
+  if (o.pickup) {
+    return shell(`<h1 style="margin:0 0 14px;font-size:24px">Caviar order ${esc(o.ref)}: customer pickup</h1>${warn}
+<p style="margin:0 0 18px;padding:12px 14px;background:#f6e7b0"><strong>Put these tins aside in the fridge</strong>, marked with order number <strong>${esc(o.ref)}</strong> and the customer's name. The customer has been told the order is ready from the next working day during opening hours, and will show the order number.</p>
+${tins}
+<h2 style="margin:24px 0 6px;font-size:17px">Customer</h2>
+<p style="margin:0">${esc(o.name)}<br>Phone: ${esc(o.phone) || 'not given'}</p>${link}`);
+  }
+  const d = o.dpd || {};
+  let courier;
+  if (d.error || !o.parcel) courier = '<strong>The DPD shipment is not ready yet.</strong> Steffen will create it and send you the label – keep the tins aside in the fridge until then.';
+  else if (d.pickup === 'booked' || d.pickup === 'existing') courier = `<strong>DPD collects on ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}.</strong> Pack the tins in a cool box with ice packs and put the attached label on it.`;
+  else courier = '<strong>Pack the tins in a cool box with ice packs and put the attached label on it.</strong> Steffen will confirm when DPD comes.';
+  return shell(`<h1 style="margin:0 0 14px;font-size:24px">Caviar order ${esc(o.ref)}: pack for DPD</h1>${warn}
+<p style="margin:0 0 18px;padding:12px 14px;background:#dff0e4">${courier}${o.parcel ? ` Parcel number: <strong>${esc(o.parcel)}</strong>.` : ''}</p>
+${tins}
+<h2 style="margin:24px 0 6px;font-size:17px">Goes to</h2>
+<p style="margin:0">${esc(o.name)}, ${esc([o.address.postal_code, o.address.city].filter(Boolean).join(' '))}</p>${link}`);
+}
+
 function internalMail(o) {
   if (o.pickup) {
     return shell(`<h1 style="margin:0 0 14px;font-size:24px">New caviar order ${esc(o.ref)}: pickup at Dirva</h1>
@@ -320,6 +350,13 @@ module.exports = async (req, res) => {
     await shipWithDpd(session, o, key);
     await sendMail(mailKey, id + '-internal', { from: FROM, to: [NOTIFY_TO], reply_to: o.email || REPLY_TO, subject: o.pickup ? `New caviar order ${o.ref}: pickup at Dirva` : o.parcel && !(o.dpd && o.dpd.pickup === 'failed') ? `New caviar order ${o.ref}: label attached` : `New caviar order ${o.ref}: book a DPD pickup today`, html: internalMail(o),
       attachments: o.label ? [{ filename: `DPD-label-${o.ref}.pdf`, content: o.label }] : undefined });
+    if (DIRVA_TO.length) {
+      try { // a problem here must not stop the customer's confirmation
+        await sendMail(mailKey, id + '-dirva', { from: FROM, to: DIRVA_TO, reply_to: REPLY_TO,
+          subject: o.pickup ? `Caviar order ${o.ref}: customer pickup – put aside in the fridge` : `Caviar order ${o.ref}: pack for DPD`,
+          html: dirvaMail(o), attachments: o.label ? [{ filename: `DPD-label-${o.ref}.pdf`, content: o.label }] : undefined });
+      } catch (e) { console.error('Dirva mail failed', e.message); }
+    }
     if (o.email) {
       await sendMail(mailKey, id + '-customer', { from: FROM, to: [o.email], reply_to: REPLY_TO, subject: (L[o.lang] || L.en).subject(o.ref), html: customerMail(o) });
     }
