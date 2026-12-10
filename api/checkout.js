@@ -8,15 +8,15 @@ const TEXT = {
     note: 'Note for the courier (door code, floor)',
     submit: 'Caviar is a perishable food and cannot be returned once delivered, unless it is faulty. If you add a note for the courier, we pass it on to DPD exactly as you write it. Please check door codes and instructions carefully, as the information you give is your responsibility.',
     shipping: 'Chilled delivery in Lithuania, within 3 working days',
-    pickup: 'Pick-up at Dirva, Dominikonų g. 11, Vilnius (from the next working day)',
-    submitPickup: 'Caviar is a perishable food and cannot be returned once collected, unless it is faulty. Your order will be ready to collect at Dirva, Dominikonų g. 11, Vilnius, from the next working day, during Dirva\'s opening hours. Please bring your order number (for example the order confirmation email) so the shop can check your order when you collect it.',
+    pickup: 'Pick-up at Dirva, Dominikonų g. 11, Vilnius (from the next day Dirva is open)',
+    submitPickup: 'Caviar is a perishable food and cannot be returned once collected, unless it is faulty. Your order will be ready to collect at Dirva, Dominikonų g. 11, Vilnius, from the next day Dirva is open (Tuesday–Saturday 11:00–19:00, Sunday 11:00–17:00, closed on Mondays). Please bring your order number (for example the order confirmation email) so the shop can check your order when you collect it.',
   },
   lt: {
     note: 'Žinutė kurjeriui (durų kodas, aukštas)',
     submit: 'Ikrai yra greitai gendantis maisto produktas, todėl pristatyti negrąžinami, nebent turi trūkumų. Jei parašysite žinutę kurjeriui, perduosime ją DPD tiksliai taip, kaip parašėte. Atidžiai patikrinkite durų kodus ir nurodymus – už pateiktą informaciją atsakote jūs.',
     shipping: 'Atvėsintas pristatymas Lietuvoje per 3 darbo dienas',
-    pickup: 'Atsiėmimas „Dirvoje“, Dominikonų g. 11, Vilnius (nuo kitos darbo dienos)',
-    submitPickup: 'Ikrai yra greitai gendantis maisto produktas, todėl atsiimti negrąžinami, nebent turi trūkumų. Užsakymą galėsite atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje, nuo kitos darbo dienos „Dirvos“ darbo valandomis. Atvykdami turėkite užsakymo numerį (pvz., užsakymo patvirtinimo laišką), kad „Dirvos“ darbuotojai galėtų patikrinti jūsų užsakymą.',
+    pickup: 'Atsiėmimas „Dirvoje“, Dominikonų g. 11, Vilnius (nuo kitos „Dirvos“ darbo dienos)',
+    submitPickup: 'Ikrai yra greitai gendantis maisto produktas, todėl atsiimti negrąžinami, nebent turi trūkumų. Užsakymą galėsite atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje, nuo kitos „Dirvos“ darbo dienos („Dirva“ dirba antradieniais–šeštadieniais 11:00–19:00, sekmadieniais 11:00–17:00, pirmadieniais nedirba). Atvykdami turėkite užsakymo numerį (pvz., užsakymo patvirtinimo laišką), kad „Dirvos“ darbuotojai galėtų patikrinti jūsų užsakymą.',
   },
 };
 

@@ -7,6 +7,7 @@
 // When DPD_MODE is set, it also books the DPD shipment first (see _dpd.js).
 
 const DPD = require('./_dpd.js');
+const Dirva = require('./_dirva.js');
 const DPD_PHONE = process.env.DPD_PHONE || '8 700 55 700'; // DPD Lietuva: courier pickups and help for contract customers
 const LOGO_URL =process.env.MAIL_LOGO_URL || 'https://caviar.farmersandcompany.lt/img/mail-logo.png';
 const stock = require('./_stock.js');
@@ -89,7 +90,7 @@ const L = {
     parcel: 'DPD parcel number', track: 'Track your parcel',
     hAddress: 'Delivery address', country: { LT: 'Lithuania' }, note: 'Note for the courier',
     pickupRow: 'Pick-up at Dirva', hPickup: 'Pick-up',
-    pickupText: 'You can collect your order at Dirva, Dominikonų g. 11, Vilnius, from the next working day, during Dirva\'s opening hours. Please bring your order number (for example this order confirmation) so the shop can check your order when you collect it.',
+    pickupText: (day) => `You can collect your order at Dirva, Dominikonų g. 11, Vilnius, from <strong>${day}</strong>. After that, during Dirva's opening hours: ${Dirva.REGULAR_TEXT.en}. Please bring your order number (for example this order confirmation) so the shop can check your order when you collect it.`,
     map: 'Show on map',
     storagePickup: 'Put the caviar in the fridge as soon as you get home and keep it at −3 °C to +2 °C. Do not freeze the caviar. Once a tin is opened, enjoy it within 48 hours. The best-before date is printed on each tin.',
     returnsPickup: 'The 14-day right of withdrawal does not apply to caviar. If a product is faulty, please contact us. The caviar spoon and the tin opener can be returned within 14 days of collecting them.',
@@ -116,7 +117,7 @@ const L = {
     parcel: 'DPD siuntos numeris', track: 'Sekti siuntą',
     hAddress: 'Pristatymo adresas', country: { LT: 'Lietuva' }, note: 'Pastaba kurjeriui',
     pickupRow: 'Atsiėmimas „Dirvoje“', hPickup: 'Atsiėmimas',
-    pickupText: 'Užsakymą galėsite atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje, nuo kitos darbo dienos „Dirvos“ darbo valandomis. Atvykdami turėkite užsakymo numerį (pvz., šį užsakymo patvirtinimą), kad „Dirvos“ darbuotojai galėtų patikrinti Jūsų užsakymą.',
+    pickupText: (day) => `Užsakymą galėsite atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje, nuo <strong>${day}</strong>. Vėliau – „Dirvos“ darbo valandomis: ${Dirva.REGULAR_TEXT.lt}. Atvykdami turėkite užsakymo numerį (pvz., šį užsakymo patvirtinimą), kad „Dirvos“ darbuotojai galėtų patikrinti Jūsų užsakymą.`,
     map: 'Rodyti žemėlapyje',
     storagePickup: 'Grįžę namo, ikrus iš karto įdėkite į šaldytuvą ir laikykite nuo −3 °C iki +2 °C temperatūroje. Ikrų neužšaldykite. Atidarę skardinę, ikrus suvalgykite per 48 valandas. Tinkamumo vartoti terminas nurodytas ant kiekvienos skardinės.',
     returnsPickup: 'Ikrams 14 dienų sutarties atsisakymo teisė netaikoma. Jei gavote nekokybišką prekę, susisiekite su mumis. Ikrų šaukštelį ir skardinių atidarytuvą galite grąžinti per 14 dienų nuo prekės atsiėmimo.',
@@ -157,7 +158,7 @@ function customerMail(o) {
 <p style="margin:0 0 18px">${t.hello(esc(first))}<br>${t.received(esc(o.ref))}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px">${itemRows(o, t)}</table>
 ${o.pickup ? `${h2(t.hPickup)}
-<p style="margin:0 0 12px">${t.pickupText}</p>
+<p style="margin:0 0 12px">${t.pickupText(readyText(o.lang))}</p>
 <p style="margin:0 0 6px"><a href="${PICKUP_MAP}" style="display:inline-block;background:#0e2219;color:#f1eee4;text-decoration:none;padding:11px 20px;font-size:14px;font-weight:bold">${t.map}</a></p>` : `${h2(t.hDelivery)}
 <p style="margin:0 0 10px">${t.deliveryText}</p>
 ${o.parcel ? `<p style="margin:0 0 14px">${t.parcel} – <strong>${esc(o.parcel)}</strong></p>
@@ -189,6 +190,9 @@ function dpdBanner(o) {
   return noLabel + box('#dff0e4', `<strong>DPD shipment created: ${esc(o.parcel)}.</strong> ${o.label ? 'The label is attached and has also gone to Dirva. ' : ''}${pickup}${late}`);
 }
 
+// When a pickup order can be collected: the first day after today that Dirva is open.
+const readyText = (lang) => { const r = Dirva.readyFrom(); return r ? Dirva.formatDay(r, lang) : (lang === 'lt' ? 'kitos „Dirvos“ darbo dienos' : 'the next day Dirva is open'); };
+
 const PICKUP_MAP = 'https://www.google.com/maps/search/?api=1&query=Dominikon%C5%B3%20g.%2011%2C%2001131%20Vilnius';
 
 // Mail to the Dirva shop, which packs DPD parcels and hands out pickup orders. Only what the shop
@@ -204,7 +208,7 @@ function dirvaMail(o) {
   const warn = o.oversold ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf"><strong>Stock problem:</strong> ${esc(o.oversold)}. Steffen will contact the customer – please check what is in the fridge.</p>` : '';
   if (o.pickup) {
     return shell(`<h1 style="margin:0 0 14px;font-size:24px">Caviar order ${esc(o.ref)}: customer pickup</h1>${warn}
-<p style="margin:0 0 18px;padding:12px 14px;background:#f6e7b0"><strong>Put these tins aside in the fridge</strong>, marked with order number <strong>${esc(o.ref)}</strong> and the customer's name. The customer has been told the order is ready from the next working day during opening hours, and will show the order number.</p>
+<p style="margin:0 0 18px;padding:12px 14px;background:#f6e7b0"><strong>Put these tins aside in the fridge</strong>, marked with order number <strong>${esc(o.ref)}</strong> and the customer's name. The customer has been told it is ready from <strong>${readyText('en')}</strong>, and will show the order number.</p>
 ${tins}
 <h2 style="margin:24px 0 6px;font-size:17px">Customer</h2>
 <p style="margin:0">${esc(o.name)}<br>Phone: ${esc(o.phone) || 'not given'}</p>${link}`);
@@ -232,7 +236,7 @@ function internalMail(o) {
   if (o.pickup) {
     return shell(`<h1 style="margin:0 0 14px;font-size:24px">New caviar order ${esc(o.ref)}: pickup at Dirva</h1>
 ${o.oversold ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf"><strong>Not enough stock:</strong> ${esc(o.oversold)}. Two customers bought the last tins at the same time. Contact the customer about delivery or a refund.</p>` : ''}
-<p style="margin:0 0 18px;padding:12px 14px;background:#f6e7b0"><strong>The customer collects the order at Dirva, Dominikonų g. 11.</strong> The customer has been promised it is ready from the next working day. Bring it to Dirva and keep it chilled, marked with order number ${esc(o.ref)} and the customer's name.</p>
+<p style="margin:0 0 18px;padding:12px 14px;background:#f6e7b0"><strong>The customer collects the order at Dirva, Dominikonų g. 11.</strong> The customer has been promised it is ready from <strong>${readyText('en')}</strong>. Bring it to Dirva and keep it chilled, marked with order number ${esc(o.ref)} and the customer's name.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px">${itemRows(o, L.en)}</table>
 <h2 style="margin:24px 0 6px;font-size:17px">Customer${o.lang === 'lt' ? ' (ordered in Lithuanian)' : ''}</h2>
 <p style="margin:0">${esc(o.name)}<br>Phone: ${esc(o.phone) || 'not given'}<br>Email: ${esc(o.email)}</p>`);

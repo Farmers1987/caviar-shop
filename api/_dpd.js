@@ -247,4 +247,4 @@ async function removeShipment(id) {
   catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
 }
 
-module.exports = { isWorkingDay, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
+module.exports = { isWorkingDay, isHoliday, addDays, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
