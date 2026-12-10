@@ -186,7 +186,8 @@ function dpdBanner(o) {
   else if (d.pickup === 'failed') pickup = `<strong>The pickup could not be booked automatically; book it in the DPD portal today.</strong> Error: ${esc(d.pickupError)}`;
   else pickup = '<strong>No pickup booked (test mode); book it in the DPD portal.</strong>';
   const late = d.plan && !d.plan.sameDay && d.pickup !== 'off' ? ' The order came in after today\'s cut-off, so it is collected the next working day.' : '';
-  return box('#dff0e4', `<strong>DPD shipment created: ${esc(o.parcel)}.</strong> The label is attached; print it and put it on the cool box. ${pickup}${late}`);
+  const noLabel = o.label ? '' : box('#f3c9bf', `<strong>The DPD label could not be fetched, so it is not attached (Dirva did not get it either).</strong> Download it in the admin order list and send it to Dirva, or create it in the DPD portal. Parcel ${esc(o.parcel)}.`);
+  return noLabel + box('#dff0e4', `<strong>DPD shipment created: ${esc(o.parcel)}.</strong> ${o.label ? 'The label is attached and has also gone to Dirva. ' : ''}${pickup}${late}`);
 }
 
 const PICKUP_MAP = 'https://www.google.com/maps/search/?api=1&query=Dominikon%C5%B3%20g.%2011%2C%2001131%20Vilnius';
@@ -210,12 +211,18 @@ ${tins}
 <p style="margin:0">${esc(o.name)}<br>Phone: ${esc(o.phone) || 'not given'}</p>${link}`);
   }
   const d = o.dpd || {};
-  let courier;
-  if (d.error || !o.parcel) courier = '<strong>The DPD shipment is not ready yet.</strong> Steffen will create it and send you the label – keep the tins aside in the fridge until then.';
-  else if (d.pickup === 'booked' || d.pickup === 'existing') courier = `<strong>DPD collects on ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}.</strong> Pack the tins in a cool box with ice packs and put the attached label on it.`;
-  else courier = '<strong>Pack the tins in a cool box with ice packs and put the attached label on it.</strong> Steffen will confirm when DPD comes.';
+  let courier, problem = '';
+  if (d.error || !o.parcel) problem = `<strong>DPD problem on order ${esc(o.ref)}: the shipment could not be created.</strong> Steffen has been told and will create it and send you the label. Keep the tins aside in the fridge, marked ${esc(o.ref)}, until then.`;
+  else if (!o.label) problem = `<strong>DPD problem on order ${esc(o.ref)}: the label could not be fetched, so it is not attached.</strong> Try “Download label” in the Dirva order list in a few minutes. If it still fails, press “Report a problem” there – Steffen is told with the order number.`;
+  else if (d.pickup === 'failed') problem = `<strong>DPD problem on order ${esc(o.ref)}: the courier pickup could not be booked.</strong> Steffen has been told and will book it. Pack the parcel as normal with the attached label and keep it in the fridge until DPD comes.`;
+  if (!o.dpd) problem = ''; // DPD automation switched off: the shipment is made by hand, nothing failed
+  if (!o.parcel) courier = '<strong>The DPD shipment is not ready yet.</strong> Steffen will create it and send you the label – keep the tins aside in the fridge until then.';
+  else if (d.pickup === 'booked' || d.pickup === 'existing') courier = `<strong>DPD collects on ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}.</strong> Pack the tins in a cool box with ice packs and put ${o.label ? 'the attached label' : 'the label'} on it.`;
+  else if (o.label) courier = '<strong>Pack the tins in a cool box with ice packs and put the attached label on it.</strong> Steffen will confirm when DPD comes.';
+  else courier = '<strong>Pack the tins in a cool box with ice packs</strong> and put the label on it when you have it.';
   return shell(`<h1 style="margin:0 0 14px;font-size:24px">Caviar order ${esc(o.ref)}: pack for DPD</h1>${warn}
-<p style="margin:0 0 18px;padding:12px 14px;background:#dff0e4">${courier}${o.parcel ? ` Parcel number: <strong>${esc(o.parcel)}</strong>.` : ''}</p>
+${problem ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf">${problem}</p>` : ''}
+${problem && !o.parcel ? '' : `<p style="margin:0 0 18px;padding:12px 14px;background:#dff0e4">${courier}${o.parcel ? ` Parcel number: <strong>${esc(o.parcel)}</strong>.` : ''}</p>`}
 ${tins}
 <h2 style="margin:24px 0 6px;font-size:17px">Goes to</h2>
 <p style="margin:0">${esc(o.name)}, ${esc([o.address.postal_code, o.address.city].filter(Boolean).join(' '))}</p>${link}`);
@@ -348,12 +355,16 @@ module.exports = async (req, res) => {
       }
     } catch (e) { console.error('stock check after payment failed', e.message); }
     await shipWithDpd(session, o, key);
-    await sendMail(mailKey, id + '-internal', { from: FROM, to: [NOTIFY_TO], reply_to: o.email || REPLY_TO, subject: o.pickup ? `New caviar order ${o.ref}: pickup at Dirva` : o.parcel && !(o.dpd && o.dpd.pickup === 'failed') ? `New caviar order ${o.ref}: label attached` : `New caviar order ${o.ref}: book a DPD pickup today`, html: internalMail(o),
+    const dd = o.dpd || {};
+    // Only a real DPD problem: with DPD switched off (no o.dpd) the shipment is made by hand as before.
+    const dpdProblem = !o.pickup && !!o.dpd && (dd.error || !o.parcel || !o.label || dd.pickup === 'failed');
+    const flag = dpdProblem ? 'ACTION – DPD problem – ' : '';
+    await sendMail(mailKey, id + '-internal', { from: FROM, to: [NOTIFY_TO], reply_to: o.email || REPLY_TO, subject: o.pickup ? `New caviar order ${o.ref}: pickup at Dirva` : dpdProblem ? `${flag}new caviar order ${o.ref}` : o.parcel ? `New caviar order ${o.ref}: label attached` : `New caviar order ${o.ref}: book a DPD pickup today`, html: internalMail(o),
       attachments: o.label ? [{ filename: `DPD-label-${o.ref}.pdf`, content: o.label }] : undefined });
     if (DIRVA_TO.length) {
       try { // a problem here must not stop the customer's confirmation
         await sendMail(mailKey, id + '-dirva', { from: FROM, to: DIRVA_TO, reply_to: REPLY_TO,
-          subject: o.pickup ? `Caviar order ${o.ref}: customer pickup – put aside in the fridge` : `Caviar order ${o.ref}: pack for DPD`,
+          subject: o.pickup ? `Caviar order ${o.ref}: customer pickup – put aside in the fridge` : `${flag}Caviar order ${o.ref}: pack for DPD`,
           html: dirvaMail(o), attachments: o.label ? [{ filename: `DPD-label-${o.ref}.pdf`, content: o.label }] : undefined });
       } catch (e) { console.error('Dirva mail failed', e.message); }
     }

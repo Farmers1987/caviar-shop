@@ -21,7 +21,7 @@
   function btn(text, onclick, ghost) { return el('button', { type: 'button', style: 'padding:9px 13px;font:inherit;cursor:pointer;border:1px solid ' + C.accent + ';background:' + (ghost ? 'none' : C.accent) + ';color:' + (ghost ? C.accent : '#0E2219') + ';font-weight:600', text: text, onclick: onclick }); }
   function call(action, body) {
     return fetch('/api/admin-stock?action=' + action, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pw }, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'failed'); return d; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var er = new Error(d.error || 'failed'); er.told = !!d.told; throw er; } return d; }); });
   }
 
   // One status per order, in the words the team uses.
@@ -106,6 +106,7 @@
         d.appendChild(el('p', { style: 'margin:0;font-size:14px;color:' + C.bad, text: 'No DPD shipment was created for this order. Create it in the DPD portal (esiunta.dpd.lt) with the address above.' }));
       }
     }
+    acts.appendChild(btn('Report a problem', function () { problem(o, msgs); }, true));
     if (o.pi) acts.appendChild(el('a', { href: 'https://dashboard.stripe.com/' + (o.live ? '' : 'test/') + 'payments/' + o.pi, target: '_blank', rel: 'noopener', style: 'margin-left:auto;font-size:13px', text: 'Open in Stripe (refunds)' }));
     d.appendChild(acts);
     if (!o.mails) d.appendChild(el('p', { style: 'margin:0;font-size:13px;color:' + C.bad, text: 'The order mails have not gone out yet (Stripe will retry).' }));
@@ -123,7 +124,23 @@
       if (!r.label) { say(msgs, 'DPD returned no label. Try again in a minute.', true); return; }
       var a = el('a', { href: 'data:application/pdf;base64,' + r.label, download: 'DPD-label-' + o.ref + '.pdf' }); document.body.appendChild(a); a.click(); a.remove();
       say(msgs, 'Label downloaded.');
-    }, function (e) { say(msgs, e.message === 'dpd_gone' ? 'This shipment no longer exists at DPD (it was deleted, e.g. after a test). Create a new one in the DPD portal if the order still has to go out.' : 'Could not get the label from DPD. Try again in a minute.', true); });
+    }, function (e) { say(msgs, (e.message === 'dpd_gone' ? 'This shipment no longer exists at DPD (it was deleted, e.g. after a test). Create a new one in the DPD portal if the order still has to go out.' : 'Could not get the label from DPD. Try again in a minute.') + (e.told ? ' Steffen and Dirva have been sent a mail about order ' + o.ref + '.' : ' Press “Report a problem” so Steffen knows.'), true); });
+  }
+  // Short message about an order; goes by mail to Steffen and Dirva with the order number.
+  function problem(o, msgs) {
+    msgs.textContent = '';
+    var ta = el('textarea', { rows: '3', maxlength: '1000', 'aria-label': 'What is the problem with order ' + o.ref + '?', placeholder: 'What is wrong? E.g. the label will not print, a tin is missing, DPD did not come…', style: 'width:100%;box-sizing:border-box;padding:9px;font:inherit;background:transparent;color:inherit;border:1px solid ' + C.line });
+    var out = el('div');
+    var send = btn('Send to Steffen', function () {
+      var text = ta.value.trim();
+      if (text.length < 3) { say(out, 'Write a few words about the problem first.', true); ta.focus(); return; }
+      send.disabled = true; say(out, 'Sending…');
+      call('order_problem', { id: o.id, text: text }).then(function () { msgs.textContent = ''; say(msgs, 'Sent. Steffen and Dirva got a mail about order ' + o.ref + '.'); },
+        function () { send.disabled = false; say(out, 'Could not send. Call or write to Steffen directly and give order number ' + o.ref + '.', true); });
+    });
+    msgs.appendChild(el('div', { style: 'display:flex;flex-direction:column;gap:8px' }, [el('p', { style: 'margin:0;font-size:14px', text: 'Problem with order ' + o.ref + ' – Steffen and Dirva get a mail with the order number:' }), ta,
+      el('div', { style: 'display:flex;gap:8px' }, [send, btn('Cancel', function () { msgs.textContent = ''; }, true)]), out]));
+    ta.focus();
   }
 
   function badge() {
