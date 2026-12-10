@@ -117,7 +117,7 @@ const L = {
     parcel: 'DPD siuntos numeris', track: 'Sekti siuntą',
     hAddress: 'Pristatymo adresas', country: { LT: 'Lietuva' }, note: 'Pastaba kurjeriui',
     pickupRow: 'Atsiėmimas „Dirvoje“', hPickup: 'Atsiėmimas',
-    pickupText: (day) => `Užsakymą galėsite atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje, nuo <strong>${day}</strong>. Vėliau – „Dirvos“ darbo valandomis: ${Dirva.REGULAR_TEXT.lt}. Atvykdami turėkite užsakymo numerį (pvz., šį užsakymo patvirtinimą), kad „Dirvos“ darbuotojai galėtų patikrinti Jūsų užsakymą.`,
+    pickupText: (day) => `Užsakymą galėsite atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje, nuo <strong>${day}</strong>. Vėliau užsakymą galėsite atsiimti „Dirvos“ darbo valandomis: ${Dirva.REGULAR_TEXT.lt}. Atvykdami turėkite užsakymo numerį (pvz., šį užsakymo patvirtinimą), kad „Dirvos“ darbuotojai galėtų patikrinti Jūsų užsakymą.`,
     map: 'Rodyti žemėlapyje',
     storagePickup: 'Grįžę namo, ikrus iš karto įdėkite į šaldytuvą ir laikykite nuo −3 °C iki +2 °C temperatūroje. Ikrų neužšaldykite. Atidarę skardinę, ikrus suvalgykite per 48 valandas. Tinkamumo vartoti terminas nurodytas ant kiekvienos skardinės.',
     returnsPickup: 'Ikrams 14 dienų sutarties atsisakymo teisė netaikoma. Jei gavote nekokybišką prekę, susisiekite su mumis. Ikrų šaukštelį ir skardinių atidarytuvą galite grąžinti per 14 dienų nuo prekės atsiėmimo.',
