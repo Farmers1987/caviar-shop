@@ -64,16 +64,30 @@ function addDays(isoDate, n) {
 }
 function weekdayOf(isoDate) { return new Date(isoDate + 'T12:00:00Z').getUTCDay(); } // 0 = Sunday
 
+// Lithuanian public holidays: DPD neither picks up nor delivers on them (DPD Fresh: delivered the next business day).
+function easterSunday(y) { // Gregorian computus
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+function isHoliday(isoDate) {
+  const md = isoDate.slice(5);
+  if (['01-01', '02-16', '03-11', '05-01', '06-24', '07-06', '08-15', '11-01', '11-02', '12-24', '12-25', '12-26'].includes(md)) return true;
+  return addDays(easterSunday(Number(isoDate.slice(0, 4))), 1) === isoDate; // Easter Monday (Sundays are off anyway)
+}
+const isWorkingDay = (isoDate) => ![0, 6].includes(weekdayOf(isoDate)) && !isHoliday(isoDate);
+
 // When the parcel should be picked up.
 function pickupPlan(now = vilniusNow()) {
-  const working = !['Sat', 'Sun'].includes(now.weekday);
+  const working = isWorkingDay(now.date);
   if (working && now.minutes < toMin(CUTOFF)) {
     // Earliest slot: at least 30 min from now, on a :00 or :30 mark, not before the window opens.
     const earliest = Math.max(toMin(WINDOW_FROM), Math.ceil((now.minutes + 30) / 30) * 30);
     if (earliest <= toMin(WINDOW_TO) - 60) return { date: now.date, from: fromMin(earliest), to: WINDOW_TO, sameDay: true };
   }
   let date = addDays(now.date, 1);
-  while ([0, 6].includes(weekdayOf(date))) date = addDays(date, 1);
+  while (!isWorkingDay(date)) date = addDays(date, 1);
   return { date, from: WINDOW_FROM, to: WINDOW_TO, sameDay: false };
 }
 
@@ -162,7 +176,7 @@ async function planPickup(now = vilniusNow()) {
     for (const tf of (d && d.timeFrames) || []) {
       const t = tf.timeFramesDTO || {}; const min = Math.round((Number(t.minimalInterval) || 2.5) * 60);
       const today = tf.date === now.date;
-      if (tf.date < now.date || (today && now.minutes >= toMin(CUTOFF))) continue;
+      if (tf.date < now.date || !isWorkingDay(tf.date) || (today && now.minutes >= toMin(CUTOFF))) continue;
       const froms = (t.timeFrameFrom || []).filter((f) => toMin(f) >= toMin(WINDOW_FROM) && (!today || toMin(f) >= now.minutes + 45));
       const tos = (t.timeFrameTo || []).slice().sort();
       for (const f of froms.sort()) {
@@ -233,4 +247,4 @@ async function removeShipment(id) {
   catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
 }
 
-module.exports = { ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
+module.exports = { isWorkingDay, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
