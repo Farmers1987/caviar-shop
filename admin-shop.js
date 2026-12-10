@@ -2,6 +2,7 @@
 (function () {
   var pw = '', orders = null, filter = 'todo', openId = null, test = false, role = 'admin';
   var $ = function (id) { return document.getElementById(id); };
+  var DPD_PHONE = '8 700 55 700'; // DPD Lietuva, courier pickups and help for contract customers
   var C = { line: '#274536', soft: '#D5DACF', muted: '#B3BDB0', accent: '#8FD3A8', warn: '#f6e7b0', bad: '#F3B6A8', done: '#B8E6C8' };
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -124,21 +125,21 @@
       if (!r.label) { say(msgs, 'DPD returned no label. Try again in a minute.', true); return; }
       var a = el('a', { href: 'data:application/pdf;base64,' + r.label, download: 'DPD-label-' + o.ref + '.pdf' }); document.body.appendChild(a); a.click(); a.remove();
       say(msgs, 'Label downloaded.');
-    }, function (e) { say(msgs, (e.message === 'dpd_gone' ? 'This shipment no longer exists at DPD (it was deleted, e.g. after a test). Create a new one in the DPD portal if the order still has to go out.' : 'Could not get the label from DPD. Try again in a minute.') + (e.told ? ' Steffen and Dirva have been sent a mail about order ' + o.ref + '.' : ' Press “Report a problem” so Steffen knows.'), true); });
+    }, function (e) { say(msgs, (e.message === 'dpd_gone' ? 'This shipment no longer exists at DPD (it was deleted, e.g. after a test). Create a new one in the DPD portal if the order still has to go out.' : 'Could not get the label from DPD. Try again in a minute.') + ' If it keeps failing, call DPD on ' + DPD_PHONE + (o.parcel ? ' and give parcel number ' + o.parcel : '') + '.' + (e.told ? ' Steffen has been sent a mail about order ' + o.ref + ' for information.' : ''), true); });
   }
   // Short message about an order; goes by mail to Steffen and Dirva with the order number.
   function problem(o, msgs) {
     msgs.textContent = '';
-    var ta = el('textarea', { rows: '3', maxlength: '1000', 'aria-label': 'What is the problem with order ' + o.ref + '?', placeholder: 'What is wrong? E.g. the label will not print, a tin is missing, DPD did not come…', style: 'width:100%;box-sizing:border-box;padding:9px;font:inherit;background:transparent;color:inherit;border:1px solid ' + C.line });
+    var ta = el('textarea', { rows: '3', maxlength: '1000', 'aria-label': 'What is the problem with order ' + o.ref + '?', placeholder: 'What happened? E.g. a tin is missing, the customer did not come…', style: 'width:100%;box-sizing:border-box;padding:9px;font:inherit;background:transparent;color:inherit;border:1px solid ' + C.line });
     var out = el('div');
-    var send = btn('Send to Steffen', function () {
+    var send = btn('Send', function () {
       var text = ta.value.trim();
       if (text.length < 3) { say(out, 'Write a few words about the problem first.', true); ta.focus(); return; }
       send.disabled = true; say(out, 'Sending…');
-      call('order_problem', { id: o.id, text: text }).then(function () { msgs.textContent = ''; say(msgs, 'Sent. Steffen and Dirva got a mail about order ' + o.ref + '.'); },
-        function () { send.disabled = false; say(out, 'Could not send. Call or write to Steffen directly and give order number ' + o.ref + '.', true); });
+      call('order_problem', { id: o.id, text: text }).then(function () { msgs.textContent = ''; say(msgs, 'Sent. Steffen got a mail about order ' + o.ref + ' (Dirva got a copy).'); },
+        function () { send.disabled = false; say(out, 'Could not send. For DPD problems call DPD on ' + DPD_PHONE + '.', true); });
     });
-    msgs.appendChild(el('div', { style: 'display:flex;flex-direction:column;gap:8px' }, [el('p', { style: 'margin:0;font-size:14px', text: 'Problem with order ' + o.ref + ' – Steffen and Dirva get a mail with the order number:' }), ta,
+    msgs.appendChild(el('div', { style: 'display:flex;flex-direction:column;gap:8px' }, [el('p', { style: 'margin:0;font-size:14px' }, [el('strong', { text: 'DPD problem (label will not print, courier did not come)? Call DPD directly: ' + DPD_PHONE + (o.parcel ? ', parcel number ' + o.parcel : '') + '.' }), el('br'), 'Anything else about order ' + o.ref + ', or to let Steffen know what happened – write it here. He gets it by mail, but may not answer straight away.']), ta,
       el('div', { style: 'display:flex;gap:8px' }, [send, btn('Cancel', function () { msgs.textContent = ''; }, true)]), out]));
     ta.focus();
   }

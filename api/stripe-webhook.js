@@ -7,7 +7,8 @@
 // When DPD_MODE is set, it also books the DPD shipment first (see _dpd.js).
 
 const DPD = require('./_dpd.js');
-const LOGO_URL = process.env.MAIL_LOGO_URL || 'https://caviar.farmersandcompany.lt/img/mail-logo.png';
+const DPD_PHONE = process.env.DPD_PHONE || '8 700 55 700'; // DPD Lietuva: courier pickups and help for contract customers
+const LOGO_URL =process.env.MAIL_LOGO_URL || 'https://caviar.farmersandcompany.lt/img/mail-logo.png';
 const stock = require('./_stock.js');
 const { CATALOG } = require('./_shared.js');
 // Public address of the shop, used for links in the mails. Change when the domain moves.
@@ -181,7 +182,7 @@ function dpdBanner(o) {
   let pickup;
   if (d.pickup === 'booked') pickup = `Pickup booked for ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}${d.pickupRef ? ` (DPD ref. ${esc(d.pickupRef)})` : ''}.`;
   else if (d.pickup === 'existing') pickup = `A pickup is already booked for ${esc(d.plan.date)}; this parcel goes with it.`;
-  else if (d.pickup === 'failed') pickup = `<strong>The pickup could not be booked automatically; book it in the DPD portal today.</strong> Error: ${esc(d.pickupError)}`;
+  else if (d.pickup === 'failed') pickup = `<strong>The pickup could not be booked automatically. Dirva has been asked to call DPD (${esc(DPD_PHONE)}) and order it.</strong> Error: ${esc(d.pickupError)}`;
   else pickup = '<strong>No pickup booked (test mode); book it in the DPD portal.</strong>';
   const late = d.plan && !d.plan.sameDay && d.pickup !== 'off' ? ' The order came in after today\'s cut-off, so it is collected the next working day.' : '';
   const noLabel = o.label ? '' : box('#f3c9bf', `<strong>The DPD label could not be fetched, so it is not attached (Dirva did not get it either).</strong> Download it in the admin order list and send it to Dirva, or create it in the DPD portal. Parcel ${esc(o.parcel)}.`);
@@ -199,7 +200,7 @@ function dirvaMail(o) {
   const tins = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:16px">${o.items.map((i) =>
     `<tr><td style="padding:8px 0;border-bottom:1px solid #e3e0d6"><strong>${esc(i.qty)} ×</strong> ${esc(i.name)}</td></tr>`).join('')}</table>`;
   const link = `<p style="margin:22px 0 0"><a href="${SITE}/dirva.html" style="display:inline-block;background:#0e2219;color:#f1eee4;text-decoration:none;padding:11px 20px;font-size:14px;font-weight:bold">Open the Dirva order list</a></p>
-<p style="margin:10px 0 0;font-size:13px;color:#5b6b60">Mark the order there when it is in the fridge, handed to DPD or collected. Questions: ${esc(REPLY_TO)}</p>`;
+<p style="margin:10px 0 0;font-size:13px;color:#5b6b60">Mark the order there when it is in the fridge, handed to DPD or collected. DPD problems (label, courier): call DPD on ${esc(DPD_PHONE)}${o.parcel ? ` with parcel number ${esc(o.parcel)}` : ''}. Other questions: ${esc(REPLY_TO)}</p>`;
   const warn = o.oversold ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf"><strong>Stock problem:</strong> ${esc(o.oversold)}. Steffen will contact the customer – please check what is in the fridge.</p>` : '';
   if (o.pickup) {
     return shell(`<h1 style="margin:0 0 14px;font-size:24px">Caviar order ${esc(o.ref)}: customer pickup</h1>${warn}
@@ -210,13 +211,14 @@ ${tins}
   }
   const d = o.dpd || {};
   let courier, problem = '';
-  if (d.error || !o.parcel) problem = `<strong>DPD problem on order ${esc(o.ref)}: the shipment could not be created.</strong> Steffen has been told and will create it and send you the label. Keep the tins aside in the fridge, marked ${esc(o.ref)}, until then.`;
-  else if (!o.label) problem = `<strong>DPD problem on order ${esc(o.ref)}: the label could not be fetched, so it is not attached.</strong> Try “Download label” in the Dirva order list in a few minutes. If it still fails, press “Report a problem” there – Steffen is told with the order number.`;
-  else if (d.pickup === 'failed') problem = `<strong>DPD problem on order ${esc(o.ref)}: the courier pickup could not be booked.</strong> Steffen has been told and will book it. Pack the parcel as normal with the attached label and keep it in the fridge until DPD comes.`;
+  const call = `call DPD on <strong>${esc(DPD_PHONE)}</strong>`;
+  if (d.error || !o.parcel) problem = `<strong>DPD problem on order ${esc(o.ref)}: the shipment could not be created, so there is no label.</strong> Keep the tins aside in the fridge, marked ${esc(o.ref)}. Steffen has the same mail and creates the shipment in the DPD portal; if no label has come by the end of the day, ${call} and ask how to send a Fresh parcel from Farmers &amp; Company, Dominikonų g. 11, to the address below.`;
+  else if (!o.label) problem = `<strong>DPD problem on order ${esc(o.ref)}: the label could not be fetched, so it is not attached.</strong> Try “Download label” in the Dirva order list in a few minutes. If it still fails, ${call} and give parcel number <strong>${esc(o.parcel)}</strong>.`;
+  else if (d.pickup === 'failed') problem = `<strong>DPD problem on order ${esc(o.ref)}: the courier pickup could not be booked automatically.</strong> Please ${call} and order a courier pickup at Dominikonų g. 11 for parcel <strong>${esc(o.parcel)}</strong>. Pack the parcel as normal with the attached label and keep it in the fridge until DPD comes.`;
   if (!o.dpd) problem = ''; // DPD automation switched off: the shipment is made by hand, nothing failed
   if (!o.parcel) courier = '<strong>The DPD shipment is not ready yet.</strong> Steffen will create it and send you the label – keep the tins aside in the fridge until then.';
   else if (d.pickup === 'booked' || d.pickup === 'existing') courier = `<strong>DPD collects on ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}.</strong> Pack the tins in a cool box with ice packs and put ${o.label ? 'the attached label' : 'the label'} on it.`;
-  else if (o.label) courier = '<strong>Pack the tins in a cool box with ice packs and put the attached label on it.</strong> Steffen will confirm when DPD comes.';
+  else if (o.label) courier = `<strong>Pack the tins in a cool box with ice packs and put the attached label on it.</strong>${d.pickup === 'failed' ? '' : ' Steffen will confirm when DPD comes.'}`;
   else courier = '<strong>Pack the tins in a cool box with ice packs</strong> and put the label on it when you have it.';
   return shell(`<h1 style="margin:0 0 14px;font-size:24px">Caviar order ${esc(o.ref)}: pack for DPD</h1>${warn}
 ${problem ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf">${problem}</p>` : ''}

@@ -6,6 +6,7 @@ const guard = require('./_guard.js');
 const DPD = require('./_dpd.js');
 const { CATALOG } = require('./_shared.js');
 const mail = require('./_mail.js');
+const DPD_PHONE = process.env.DPD_PHONE || '8 700 55 700'; // DPD Lietuva, courier pickups and help
 
 // A problem with a shop order (label download failed, or Dirva pressed "Report a problem") goes to
 // Steffen and to Dirva, so both know which order it is. Never fails the request it comes from.
@@ -20,7 +21,7 @@ ${mail.box('#f3c9bf', text)}
 <p style="margin:0 0 6px"><strong>Order ${e(o.ref)}</strong> · ${how}<br>Customer: ${e(o.name)}${o.delivery === 'pickup' ? '' : `, ${e(o.address)}`}<br>
 ${o.items.map((i) => `${e(i.qty)} × ${e(i.name.replace(/^Antonius Caviar /, ''))}`).join('<br>')}</p>
 ${mail.button(mail.SITE + '/dirva.html', 'Open the Dirva order list')}
-<p style="margin:10px 0 0;font-size:13px;color:#5b6b60">This mail goes to Steffen and Dirva. Reply to all when it is solved.</p>`) });
+<p style="margin:10px 0 0;font-size:13px;color:#5b6b60">This mail goes to Steffen and Dirva. DPD problems: call DPD directly on ${DPD_PHONE}${o.parcel ? ` with parcel number ${e(o.parcel)}` : ''}.</p>`) });
     return true;
   } catch (err) { console.error('problem mail failed', err.message); return false; }
 }
@@ -92,7 +93,7 @@ async function shopOrders(req, res, key, who) {
         const gone = / 404/.test(e.message);
         // At most one mail per order and day, however often the button is pressed.
         const told = await problemMail(orderView(s), 'DPD label could not be downloaded',
-          `<strong>${who === 'dirva' ? 'Dirva' : 'The admin page'} tried to download the DPD label and it failed.</strong> ${gone ? 'The shipment no longer exists at DPD – create a new one in the DPD portal (esiunta.dpd.lt).' : 'DPD did not answer properly. Try again in a few minutes; if it keeps failing, print the label from the DPD portal (esiunta.dpd.lt).'} Error: ${mail.esc(e.message.slice(0, 200))}`,
+          `<strong>${who === 'dirva' ? 'Dirva' : 'The admin page'} tried to download the DPD label and it failed.</strong> ${gone ? 'The shipment no longer exists at DPD – create a new one in the DPD portal (esiunta.dpd.lt).' : `DPD did not answer properly. Dirva has been asked to try again and, if it keeps failing, to call DPD on ${DPD_PHONE}.`} Error: ${mail.esc(e.message.slice(0, 200))}`,
           `${id}-labelfail-${now.slice(0, 10)}`);
         return res.status(gone ? 410 : 502).json({ error: gone ? 'dpd_gone' : 'dpd_failed', told });
       }
