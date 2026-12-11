@@ -12,7 +12,7 @@ const CATALOG = {
   opener: { name: 'Caviar tin opener', lt: 'Ikrų skardinių atidarytuvas', cents: 1500 },
 };
 
-const FREE_FROM_CENTS = 15000;
+const FREE_FROM_CENTS = 10000;
 
 // Delivery fee for orders under the free-delivery limit. Set SHIPPING_FEE_CENTS in Vercel (e.g. 790 for 7,90 €).
 function shippingFeeCents() {

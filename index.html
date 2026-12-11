@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Antonius Caviar for Christmas – delivered chilled in Lithuania | Farmers &amp; Company</title>
-<meta name="description" content="Fresh, unpasteurised Siberian and Oscietra caviar from €45. Delivered chilled across Lithuania or collect free in Vilnius. Order by 17 December for Christmas – free delivery from €150.">
+<meta name="description" content="Fresh, unpasteurised Siberian and Oscietra caviar from €45. Delivered chilled across Lithuania or collect free in Vilnius. Order by 17 December for Christmas – free delivery from €100.">
 <link rel="canonical" href="https://caviar.farmersandcompany.lt/">
 <link rel="alternate" hreflang="en" href="https://caviar.farmersandcompany.lt/">
 <link rel="alternate" hreflang="lt" href="https://caviar.farmersandcompany.lt/?lang=lt">
@@ -270,7 +270,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 <p data-t="hero.p" style="font-size:18px;color:var(--soft);max-width:520px">Siberian and Oscietra in 30 g and 50 g tins, <b style="color:var(--text)">from 45 €</b>. Delivered chilled, anywhere in Lithuania, within 3 working days.</p>
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px">
 <a data-t="hero.btn" class="btn shine" href="#caviar">Choose your caviar</a>
-<p data-t="hero.small" class="small">We deliver in Lithuania only. Free delivery from 150 €.</p>
+<p data-t="hero.small" class="small">We deliver in Lithuania only. Free delivery from 100 €.</p>
 </div>
 <ul class="trust" aria-label="Why order from us">
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M6 10.5h5M8.5 8v5"/></svg><span><b data-t="tr.1h">Delivered chilled</b><span data-t="tr.1p">With DPD, anywhere in Lithuania</span></span></li>
@@ -333,7 +333,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 </div>
 <div class="three">
 <div><h3 class="display" data-t="del.1.h">Within 3 working days</h3><p data-t="del.1.p">We deliver chilled to any address in Lithuania within 3 working days of your order. We do not ship to other countries.</p></div>
-<div><h3 class="display" data-t="del.2.h">Free from 150 €</h3><p><span data-t="del.2.p">Delivery is free on orders from 150 €.</span> <span id="feeText"></span></p></div>
+<div><h3 class="display" data-t="del.2.h">Free from 100 €</h3><p><span data-t="del.2.p">Delivery is free on orders from 100 €.</span> <span id="feeText"></span></p></div>
 <div><h3 class="display" data-t="del.3.h">Keep it cold</h3><p data-t="del.3.p">Store unopened tins in the fridge at −3 to +2 °C. Never freeze caviar. Once opened, enjoy within 48 hours. The best-before date is printed on each tin.</p></div>
 </div>
 </section>
@@ -382,7 +382,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 
 <script>
 (function () {
-  var FREE_FROM = 150;
+  var FREE_FROM = 100;
   var feeCents = null;
   var PICKUP_MAP = 'https://www.google.com/maps/search/?api=1&query=Dominikon%C5%B3%20g.%2011%2C%2001131%20Vilnius';
   var delivery = 'dpd';
@@ -432,7 +432,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'tr.3h': 'Secure payment', 'tr.3p': 'By card, through Stripe',
       'tr.4h': 'Questions?', 'tr.4p': 'Write to us – we reply the same day',
       'tr.refs': 'Also served at',
-      'hero.small': 'We deliver in Lithuania only. Free delivery from 150 €.',
+      'hero.small': 'We deliver in Lithuania only. Free delivery from 100 €.',
       'hero.aria': 'A tin of Antonius Oscietra caviar with the lid sliding off',
       'xmas.label': 'Christmas',
       'xmas.p': 'Order by Thursday 17 December for delivery before Christmas.',
@@ -445,7 +445,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'about.s.h': 'How to serve', 'about.s.p': 'Open the tin just before serving. Serve it in glass or crystal, or in the tin on crushed ice, and use a mother-of-pearl spoon rather than silver.',
       'del.eyebrow': 'Delivery and care', 'del.h2': 'From our cold room to your fridge',
       'del.1.h': 'Within 3 working days', 'del.1.p': 'We deliver chilled to any address in Lithuania within 3 working days of your order. We do not ship to other countries. You can also pick up your order free of charge at Dirva, Dominikonų g. 11, Vilnius.',
-      'del.2.h': 'Free from 150 €', 'del.2.p': 'Delivery is free on orders from 150 €.',
+      'del.2.h': 'Free from 100 €', 'del.2.p': 'Delivery is free on orders from 100 €.',
       'del.fee': function (m) { return 'Below that, delivery costs ' + m + '.'; },
       'del.3.h': 'Keep it cold', 'del.3.p': 'Store unopened tins in the fridge at −3 to +2 °C. Never freeze caviar. Once opened, enjoy within 48 hours. The best-before date is printed on each tin.',
       'order.eyebrow': 'Your order', 'order.h2': 'Review and pay',
@@ -470,7 +470,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'cap': function (n) { return 'Only ' + n + ' available.'; },
       'free': 'Free', 'atPay': 'Shown at payment', 'deliveryLT': 'Delivery in Lithuania',
       'freeYes': 'Your order qualifies for free delivery.', 'freeMore': function (m) { return 'Add ' + m + ' more for free delivery.'; },
-      'dHow': 'Delivery or pick-up', 'dDpd': 'Chilled delivery by DPD in Lithuania', 'dDpdSub': 'Within 3 working days. 10 €, free from 150 €.',
+      'dHow': 'Delivery or pick-up', 'dDpd': 'Chilled delivery by DPD in Lithuania', 'dDpdSub': 'Within 3 working days. 10 €, free from 100 €.',
       'dPick': 'Pick up at Dirva, Dominikonų g. 11, Vilnius', 'dPickSub': 'Free. Ready from the next day Dirva is open (Tue–Sat 11–⁠19, Sun 11–⁠17, closed on Mondays). Bring your order number.', 'dMap': 'Show on map', 'pickupRow': 'Pick-up at Dirva',
       'totalVat': 'Total incl. VAT', 'pay': 'Continue to payment', 'opening': 'Opening payment…',
       'errOff': 'Payment is not switched on yet. Please try again later.',
@@ -493,7 +493,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'tr.3h': 'Saugus mokėjimas', 'tr.3p': 'Kortele per „Stripe“',
       'tr.4h': 'Turite klausimų?', 'tr.4p': 'Parašykite – atsakome tą pačią dieną',
       'tr.refs': 'Šiuos ikrus rasite ir restoranuose',
-      'hero.small': 'Pristatome tik Lietuvoje. Nemokamas pristatymas nuo 150 €.',
+      'hero.small': 'Pristatome tik Lietuvoje. Nemokamas pristatymas nuo 100 €.',
       'hero.aria': 'Antonius Oscietra ikrų skardinė, nuo kurios nuslysta dangtelis',
       'xmas.label': 'Kalėdos',
       'xmas.p': 'Užsisakykite iki gruodžio 17 d. (ketvirtadienio), kad užsakymą gautumėte iki Kalėdų.',
@@ -506,7 +506,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'about.s.h': 'Kaip patiekti', 'about.s.p': 'Skardinę atidarykite prieš pat patiekdami. Patiekite stikliniame ar krištoliniame inde arba skardinėje ant smulkinto ledo; naudokite perlamutrinį, o ne sidabrinį šaukštelį.',
       'del.eyebrow': 'Pristatymas ir laikymas', 'del.h2': 'Iš mūsų šaldymo kameros – į jūsų šaldytuvą',
       'del.1.h': 'Per 3 darbo dienas', 'del.1.p': 'Atvėsintus ikrus pristatome bet kuriuo adresu Lietuvoje per 3 darbo dienas nuo užsakymo. Į kitas šalis nesiunčiame. Užsakymą taip pat galite nemokamai atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje.',
-      'del.2.h': 'Nemokamai nuo 150 €', 'del.2.p': 'Užsakymams nuo 150 € pristatymas nemokamas.',
+      'del.2.h': 'Nemokamai nuo 100 €', 'del.2.p': 'Užsakymams nuo 100 € pristatymas nemokamas.',
       'del.fee': function (m) { return 'Mažesniems užsakymams pristatymas kainuoja ' + m + '.'; },
       'del.3.h': 'Laikykite šaltai', 'del.3.p': 'Neatidarytas skardines laikykite šaldytuve, nuo −3 iki +2 °C temperatūroje. Ikrų niekada neužšaldykite. Atidarytus suvalgykite per 48 valandas. Tinkamumo vartoti terminas nurodytas ant kiekvienos skardinės.',
       'order.eyebrow': 'Jūsų užsakymas', 'order.h2': 'Peržiūrėkite ir apmokėkite',
@@ -531,7 +531,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'cap': function (n) { return 'Galima užsisakyti tik ' + n + ' vnt.'; },
       'free': 'Nemokamai', 'atPay': 'Bus parodyta apmokant', 'deliveryLT': 'Pristatymas Lietuvoje',
       'freeYes': 'Jūsų užsakymui taikomas nemokamas pristatymas.', 'freeMore': function (m) { return 'Iki nemokamo pristatymo trūksta ' + m + '.'; },
-      'dHow': 'Pristatymas arba atsiėmimas', 'dDpd': 'Atvėsintas DPD pristatymas Lietuvoje', 'dDpdSub': 'Per 3 darbo dienas. 10 €, nemokamai nuo 150 €.',
+      'dHow': 'Pristatymas arba atsiėmimas', 'dDpd': 'Atvėsintas DPD pristatymas Lietuvoje', 'dDpdSub': 'Per 3 darbo dienas. 10 €, nemokamai nuo 100 €.',
       'dPick': 'Atsiėmimas „Dirvoje“, Dominikonų g. 11, Vilnius', 'dPickSub': 'Nemokamai. Galėsite atsiimti nuo kitos „Dirvos“ darbo dienos (II–VI 11–⁠19 val., VII 11–⁠17 val., pirmadieniais nedirba). Atvykdami turėkite užsakymo numerį.', 'dMap': 'Rodyti žemėlapyje', 'pickupRow': 'Atsiėmimas „Dirvoje“',
       'totalVat': 'Iš viso su PVM', 'pay': 'Pereiti prie apmokėjimo', 'opening': 'Atidaromas apmokėjimas…',
       'errOff': 'Apmokėjimas dar neįjungtas. Bandykite vėliau.',
