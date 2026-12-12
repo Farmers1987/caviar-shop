@@ -348,9 +348,10 @@ header nav a{padding:8px 0;white-space:nowrap}
 <p data-t="order.eyebrow" class="eyebrow">Your order</p>
 <h2 data-t="order.h2" class="display" style="font-size:clamp(34px,4vw,48px)">Review and pay</h2>
 <p data-t="order.p1" class="small" style="font-size:16px;max-width:420px">You enter your delivery address in Lithuania and pay by card on the next step. Payment is handled securely by Stripe.</p>
-<p class="small" data-t="order.p2" style="font-size:14px;max-width:420px;margin-top:12px">Caviar is a perishable food, so it cannot be returned once delivered, unless it is faulty. The spoon and tin opener can be returned within 14 days. By paying you accept our <a href="/terms.html">terms of sale</a>; read how we handle your data in our <a href="/privacy.html">privacy policy</a>.</p>
+
 </div>
 <div class="box" id="cartBox" aria-live="polite"></div>
+<p class="small" data-t="order.p2" style="font-size:13px;flex:1 1 100%;margin:-24px 0 0">Caviar is a perishable food, so it cannot be returned once delivered, unless it is faulty. The spoon and tin opener can be returned within 14 days. By paying you accept our <a href="/terms.html">terms of sale</a>; read how we handle your data in our <a href="/privacy.html">privacy policy</a>.</p>
 </div>
 </section>
 </main>
@@ -387,7 +388,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 <script>
 (function () {
   var FREE_FROM = 100;
-  var feeCents = null;
+  var feeCents = 1000; // same as the server default; /api/config overrides it
   var PICKUP_MAP = 'https://www.google.com/maps/search/?api=1&query=Dominikon%C5%B3%20g.%2011%2C%2001131%20Vilnius';
   var delivery = 'dpd';
   try { if (localStorage.getItem('fc-delivery') === 'pickup') delivery = 'pickup'; } catch (e) {}
