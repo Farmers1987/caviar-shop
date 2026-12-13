@@ -3,7 +3,7 @@
 // Staff set "available to sell now" per product on the admin page. That snapshot is saved in
 // Vercel Blob together with the time it was set. Sales are never written anywhere: what has
 // been sold since then is counted from the Stripe checkout sessions themselves (paid ones, plus
-// open ones that are still in payment, which reserve their tins for up to 30 minutes).
+// open ones that are still in payment, which reserve their tins for up to 4 hours).
 // So two orders at the same moment can never overwrite each other's numbers.
 //
 // If no snapshot has been saved yet, stock is "off": everything shows as available.

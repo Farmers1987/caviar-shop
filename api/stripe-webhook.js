@@ -86,7 +86,7 @@ const L = {
     itemName: (name) => name,
     delivery: 'Delivery in Lithuania', free: 'Free', total: 'Total incl. VAT',
     hDelivery: 'Delivery',
-    deliveryText: 'DPD will deliver your order within 3 working days. The products are kept chilled during delivery. DPD will keep you informed about your parcel by message.',
+    deliveryText: 'DPD will deliver your order within 1–2 working days. The products are kept chilled during delivery. DPD will keep you informed about your parcel by message.',
     parcel: 'DPD parcel number', track: 'Track your parcel',
     hAddress: 'Delivery address', country: { LT: 'Lithuania' }, note: 'Note for the courier',
     pickupRow: 'Pick-up at Dirva', hPickup: 'Pick-up',
@@ -113,7 +113,7 @@ const L = {
     itemName: (name) => { const m = /^(Antonius Caviar [^,]+), (.+)$/.exec(name); return m ? `„${m[1]}“ ikrai, ${m[2]}` : name; },
     delivery: 'Pristatymas Lietuvoje', free: 'Nemokamas', total: 'Iš viso su PVM',
     hDelivery: 'Pristatymas',
-    deliveryText: 'Jūsų užsakymą per 3 darbo dienas pristatys DPD. Pristatymo metu prekės laikomos šaltai. Apie siuntos eigą DPD Jus informuos pranešimais.',
+    deliveryText: 'Jūsų užsakymą per 1–2 darbo dienas pristatys DPD. Pristatymo metu prekės laikomos šaltai. Apie siuntos eigą DPD Jus informuos pranešimais.',
     parcel: 'DPD siuntos numeris', track: 'Sekti siuntą',
     hAddress: 'Pristatymo adresas', country: { LT: 'Lietuva' }, note: 'Pastaba kurjeriui',
     pickupRow: 'Atsiėmimas „Dirvoje“', hPickup: 'Atsiėmimas',
@@ -179,7 +179,7 @@ function dpdBanner(o) {
   const box = (bg, html) => `<p style="margin:0 0 18px;padding:12px 14px;background:${bg}">${html}</p>`;
   const d = o.dpd || {};
   if (d.error) return box('#f3c9bf', `<strong>The DPD shipment could not be created automatically.</strong> Create it and book a pickup in the DPD portal today. Error: ${esc(d.error)}`);
-  if (!o.parcel) return box('#f6e7b0', '<strong>Book a DPD pickup today.</strong> The customer has been promised delivery within 3 working days.');
+  if (!o.parcel) return box('#f6e7b0', '<strong>Book a DPD pickup today.</strong> The customer has been promised delivery within 1–2 working days.');
   let pickup;
   if (d.pickup === 'booked') pickup = `Pickup booked for ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}${d.pickupRef ? ` (DPD ref. ${esc(d.pickupRef)})` : ''}.`;
   else if (d.pickup === 'existing') pickup = `A pickup is already booked for ${esc(d.plan.date)}; this parcel goes with it.`;
