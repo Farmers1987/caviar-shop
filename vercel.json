@@ -71,5 +71,34 @@
   ],
   "regions": [
     "arn1"
+  ],
+  "functions": {
+    "api/lt.js": {
+      "includeFiles": "index.html"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "lt"
+        }
+      ],
+      "destination": "/lt",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/lt",
+      "destination": "/api/lt"
+    },
+    {
+      "source": "/lt/",
+      "destination": "/api/lt"
+    }
   ]
 }

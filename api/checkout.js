@@ -99,7 +99,7 @@ module.exports = async (req, res) => {
   params.append('mode', 'payment');
   // Payment methods are chosen in the Stripe Dashboard (Settings > Payment methods), not here.
   params.append('success_url', `${origin}/success.html?session_id={CHECKOUT_SESSION_ID}${lang === 'lt' ? '&lang=lt' : ''}${pickup ? '&pickup=1' : ''}`);
-  params.append('cancel_url', `${origin}/${lang === 'lt' ? '?lang=lt' : ''}#order`);
+  params.append('cancel_url', `${origin}/${lang === 'lt' ? 'lt' : ''}#order`);
   params.append('phone_number_collection[enabled]', 'true');
   params.append('adaptive_pricing[enabled]', 'false');
   if (pickup) {
