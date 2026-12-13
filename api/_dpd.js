@@ -6,7 +6,7 @@
 //   full            shipment, label and a pickup request
 // Pickups: the first order of a day books one pickup at the sender address; later orders
 // that day are told to go with it. Orders after DPD_PICKUP_CUTOFF (Vilnius time) or on a
-// weekend go to the next working day.
+// weekend go to the next day DPD can collect (working days, not Mondays: Dirva is closed).
 
 const BASE = process.env.DPD_API_BASE || 'https://esiunta.dpd.lt/api/v1';
 const SERVICE = process.env.DPD_SERVICE_ALIAS || 'B2C Fresh Food';
@@ -77,17 +77,21 @@ function isHoliday(isoDate) {
   return addDays(easterSunday(Number(isoDate.slice(0, 4))), 1) === isoDate; // Easter Monday (Sundays are off anyway)
 }
 const isWorkingDay = (isoDate) => ![0, 6].includes(weekdayOf(isoDate)) && !isHoliday(isoDate);
+// Days DPD may collect from Dirva: working days when Dirva is open. Dirva is closed on Mondays, so no one
+// is there to hand over parcels (override with DPD_NO_PICKUP_WEEKDAYS, e.g. '' or '1,2'; 1 = Monday).
+const NO_PICKUP = (process.env.DPD_NO_PICKUP_WEEKDAYS ?? '1').split(',').map((x) => x.trim()).filter(Boolean).map(Number);
+const isPickupDay = (isoDate) => isWorkingDay(isoDate) && !NO_PICKUP.includes(weekdayOf(isoDate));
 
 // When the parcel should be picked up.
 function pickupPlan(now = vilniusNow()) {
-  const working = isWorkingDay(now.date);
+  const working = isPickupDay(now.date);
   if (working && now.minutes < toMin(CUTOFF)) {
     // Earliest slot: at least 30 min from now, on a :00 or :30 mark, not before the window opens.
     const earliest = Math.max(toMin(WINDOW_FROM), Math.ceil((now.minutes + 30) / 30) * 30);
     if (earliest <= toMin(WINDOW_TO) - 60) return { date: now.date, from: fromMin(earliest), to: WINDOW_TO, sameDay: true };
   }
   let date = addDays(now.date, 1);
-  while (!isWorkingDay(date)) date = addDays(date, 1);
+  while (!isPickupDay(date)) date = addDays(date, 1);
   return { date, from: WINDOW_FROM, to: WINDOW_TO, sameDay: false };
 }
 
@@ -176,7 +180,7 @@ async function planPickup(now = vilniusNow()) {
     for (const tf of (d && d.timeFrames) || []) {
       const t = tf.timeFramesDTO || {}; const min = Math.round((Number(t.minimalInterval) || 2.5) * 60);
       const today = tf.date === now.date;
-      if (tf.date < now.date || !isWorkingDay(tf.date) || (today && now.minutes >= toMin(CUTOFF))) continue;
+      if (tf.date < now.date || !isPickupDay(tf.date) || (today && now.minutes >= toMin(CUTOFF))) continue;
       const froms = (t.timeFrameFrom || []).filter((f) => toMin(f) >= toMin(WINDOW_FROM) && (!today || toMin(f) >= now.minutes + 45));
       const tos = (t.timeFrameTo || []).slice().sort();
       for (const f of froms.sort()) {
@@ -247,4 +251,4 @@ async function removeShipment(id) {
   catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
 }
 
-module.exports = { isWorkingDay, isHoliday, addDays, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
+module.exports = { isWorkingDay, isPickupDay, isHoliday, addDays, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };

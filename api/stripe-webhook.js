@@ -185,7 +185,7 @@ function dpdBanner(o) {
   else if (d.pickup === 'existing') pickup = `A pickup is already booked for ${esc(d.plan.date)}; this parcel goes with it.`;
   else if (d.pickup === 'failed') pickup = `<strong>The pickup could not be booked automatically. Dirva has been asked to call DPD (${esc(DPD_PHONE)}) and order it.</strong> Error: ${esc(d.pickupError)}`;
   else pickup = '<strong>No pickup booked (test mode); book it in the DPD portal.</strong>';
-  const late = d.plan && !d.plan.sameDay && d.pickup !== 'off' ? ' The order came in after today\'s cut-off, so it is collected the next working day.' : '';
+  const late = d.plan && !d.plan.sameDay && d.pickup !== 'off' ? ` The order came in after today's cut-off or on a day Dirva is closed (DPD never collects on Mondays), so it is collected on ${esc(d.plan.date)}.` : '';
   const noLabel = o.label ? '' : box('#f3c9bf', `<strong>The DPD label could not be fetched, so it is not attached (Dirva did not get it either).</strong> Download it in the admin order list and send it to Dirva, or create it in the DPD portal. Parcel ${esc(o.parcel)}.`);
   return noLabel + box('#dff0e4', `<strong>DPD shipment created: ${esc(o.parcel)}.</strong> ${o.label ? 'The label is attached and has also gone to Dirva. ' : ''}${pickup}${late}`);
 }
