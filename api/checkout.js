@@ -101,6 +101,10 @@ module.exports = async (req, res) => {
   params.append('success_url', `${origin}/success.html?session_id={CHECKOUT_SESSION_ID}${lang === 'lt' ? '&lang=lt' : ''}${pickup ? '&pickup=1' : ''}`);
   params.append('cancel_url', `${origin}/${lang === 'lt' ? 'lt' : ''}#order`);
   params.append('phone_number_collection[enabled]', 'true');
+  // Lost baskets: Stripe keeps a link back to an expired payment page, and asks the customer whether we
+  // may email them offers. Only those who tick it get one reminder with that link (see _recovery.js).
+  params.append('after_expiration[recovery][enabled]', 'true');
+  params.append('consent_collection[promotions]', 'auto');
   params.append('adaptive_pricing[enabled]', 'false');
   if (pickup) {
     // Pick-up at Dirva: no address and no courier note needed.

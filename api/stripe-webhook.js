@@ -337,9 +337,15 @@ module.exports = async (req, res) => {
 
   let event = req.body;
   if (typeof event === 'string') { try { event = JSON.parse(event); } catch (e) { event = null; } }
-  if (!event || event.type !== 'checkout.session.completed') return res.status(200).json({ ignored: true });
+  const types = ['checkout.session.completed', 'checkout.session.expired'];
+  if (!event || !types.includes(event.type)) return res.status(200).json({ ignored: true });
   const id = event.data && event.data.object && event.data.object.id;
   if (typeof id !== 'string' || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return res.status(400).json({ error: 'bad_session' });
+  // Unpaid payment page expired: reminder to the customer (if they agreed) and a note to us. See _recovery.js.
+  if (event.type === 'checkout.session.expired') {
+    try { return res.status(200).json(await require('./_recovery.js').handleExpired(id, key)); }
+    catch (e) { console.error('Recovery mail failed', e && e.message); return res.status(500).json({ error: 'recovery_failed' }); }
+  }
 
   try {
     const s = await stripe(`checkout/sessions/${id}?expand[]=line_items`, key);
