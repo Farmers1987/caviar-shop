@@ -275,7 +275,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 </nav>
 <div class="right">
 <div class="lang" role="group" aria-label="Language / Kalba"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="lt" aria-pressed="false">LT</button></div>
-<a class="cartlink" href="#order"><span class="long" data-t="cartlink">Your order</span><span class="short" data-t="cartshort">Order</span><span id="cartCount" class="count">0</span></a>
+<a class="cartlink" href="#order"><span class="long" data-t="cartlink">Your basket</span><span class="short" data-t="cartshort">Basket</span><span id="cartCount" class="count">0</span></a>
 </div>
 </div>
 </header>
@@ -317,7 +317,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 <div class="head">
 <p data-t="sel.eyebrow" class="eyebrow">The selection</p>
 <h2 data-t="sel.h2" class="display">Four caviars, two sizes</h2>
-<p data-t="sel.p" class="small" style="font-size:16px">All prices include VAT. Pick a size and add it to your order. Nutrition and ingredients are listed under each caviar.</p>
+<p data-t="sel.p" class="small" style="font-size:16px">All prices include VAT. Pick a size and add it to your basket. Nutrition and ingredients are listed under each caviar.</p>
 </div>
 <div class="grid" id="products"></div>
 </div>
@@ -360,7 +360,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 <section id="order" class="band">
 <div class="wrap order">
 <div class="intro">
-<p data-t="order.eyebrow" class="eyebrow">Your order</p>
+<p data-t="order.eyebrow" class="eyebrow">Your basket</p>
 <h2 data-t="order.h2" class="display" style="font-size:clamp(34px,4vw,48px)">Review and pay</h2>
 <p data-t="order.p1" class="small" style="font-size:16px;max-width:420px">Choose delivery or pick-up below. You pay by card on the next step, where you also enter your delivery address if you chose delivery. Payment is handled securely by Stripe.</p>
 
@@ -440,8 +440,8 @@ header nav a{padding:8px 0;white-space:nowrap}
   var STR = {
     en: {
       'title': 'Antonius Caviar for Christmas – delivered chilled in Lithuania | Farmers & Company',
-      'cartlink': 'Your order',
-      'cartshort': 'Order',
+      'cartlink': 'Your basket',
+      'cartshort': 'Basket',
       'nav.caviar': 'Caviar', 'nav.acc': 'Accessories', 'nav.about': 'About', 'nav.delivery': 'Delivery',
       'hero.eyebrow': 'Antonius Caviar · Sturgeon caviar malossol',
       'hero.h1': 'Sturgeon caviar for the Christmas table, delivered to your door.',
@@ -459,7 +459,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'xmas.label': 'Christmas',
       'xmas.p': 'Order by Monday 21 December for delivery before Christmas. Caviar also makes a gift people remember – add a mother-of-pearl spoon to complete it. You can also order caviar for New Year’s Eve.',
       'sel.eyebrow': 'The selection', 'sel.h2': 'Four caviars, two sizes',
-      'sel.p': 'All prices include VAT. Pick a size and add it to your order. Nutrition and ingredients are listed under each caviar.',
+      'sel.p': 'All prices include VAT. Pick a size and add it to your basket. Nutrition and ingredients are listed under each caviar.',
       'acc.eyebrow': 'To serve', 'acc.h2': 'Spoon and tin opener',
       'about.eyebrow': 'About the caviar', 'about.h2': 'Fresh, unpasteurised, from a family-run farm',
       'about.o.h': 'Origin', 'about.o.p': 'Antonius Caviar raises its sturgeon on its own family farms in Poland. The fish spend the last stage in artesian water, and every tin can be traced back to the individual fish.',
@@ -470,7 +470,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'del.2.h': 'Free from 100 €', 'del.2.p': 'Delivery is free on orders from 100 €.',
       'del.fee': function (m) { return 'Below that, delivery costs ' + m + '.'; },
       'del.3.h': 'Keep it cold', 'del.3.p': 'Store unopened tins in the fridge at −3 to +2 °C. Never freeze caviar. Once opened, enjoy within 48 hours. The best-before date is printed on each tin.',
-      'order.eyebrow': 'Your order', 'order.h2': 'Review and pay',
+      'order.eyebrow': 'Your basket', 'order.h2': 'Review and pay',
       'order.p1': 'Choose delivery or pick-up below. You pay by card on the next step, where you also enter your delivery address if you chose delivery. Payment is handled securely by Stripe.',
       'order.p2': 'Caviar is a perishable food, so it cannot be returned once delivered, unless it is faulty. The spoon and tin opener can be returned within 14 days. By paying you accept our <a href="{terms}">terms of sale</a>; read how we handle your data in our <a href="{privacy}">privacy policy</a>.',
       'foot.sold': 'Antonius Caviar is sold in Lithuania by Farmers and Company, UAB, J. Basanavičiaus g. 26, Vilnius. Company code 306143862, VAT code LT100015490611.',
@@ -490,7 +490,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'rev.sum': function (avg, n) { return 'Customer rating ' + avg + ' of 5, from ' + n + ' reviews'; },
       'rev.of': function (n) { return 'Rated ' + n + ' of 5'; }, 'rev.anon': 'Customer', 'rev.close': 'Close',
       'st.in': 'In stock', 'st.low': 'Only a few left', 'st.out': 'Sold out',
-      'empty': 'Your order is empty. Add a tin above to get started.',
+      'empty': 'Your basket is empty. Add a tin above to get started.',
       'less': 'One less ', 'more': 'One more ',
       'cap': function (n) { return 'Only ' + n + ' available.'; },
       'free': 'Free', 'atPay': 'Shown at payment', 'deliveryLT': 'Delivery in Lithuania',
@@ -509,8 +509,8 @@ header nav a{padding:8px 0;white-space:nowrap}
     },
     lt: {
       'title': 'Juodieji eršketų ikrai Kalėdoms – pristatymas visoje Lietuvoje | Farmers & Company',
-      'cartlink': 'Jūsų užsakymas',
-      'cartshort': 'Užsakymas',
+      'cartlink': 'Jūsų krepšelis',
+      'cartshort': 'Krepšelis',
       'nav.caviar': 'Ikrai', 'nav.acc': 'Priedai', 'nav.about': 'Apie', 'nav.delivery': 'Pristatymas',
       'hero.eyebrow': 'Antonius Caviar · Eršketų ikrai malossol',
       'hero.h1': 'Juodieji eršketų ikrai Kalėdų stalui – pristatome į namus.',
@@ -528,7 +528,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'xmas.label': 'Kalėdos',
       'xmas.p': 'Užsisakykite iki gruodžio 21 d. (pirmadienio), kad užsakymą gautumėte iki Kalėdų. Ikrai – puiki šventinė dovana, o su perlamutriniu šaukšteliu ji bus išbaigta. Ikrų galite užsisakyti ir Naujųjų metų sutikimui.',
       'sel.eyebrow': 'Asortimentas', 'sel.h2': 'Keturi ikrai, du dydžiai',
-      'sel.p': 'Visos kainos nurodytos su PVM. Pasirinkite dydį ir įdėkite į užsakymą. Maistinė vertė ir sudedamosios dalys nurodytos prie kiekvienų ikrų.',
+      'sel.p': 'Visos kainos nurodytos su PVM. Pasirinkite dydį ir įdėkite į krepšelį. Maistinė vertė ir sudedamosios dalys nurodytos prie kiekvienų ikrų.',
       'acc.eyebrow': 'Patiekimui', 'acc.h2': 'Šaukštelis ir skardinės atidarytuvas',
       'about.eyebrow': 'Apie ikrus', 'about.h2': 'Švieži, nepasterizuoti, iš šeimos ūkio',
       'about.o.h': 'Kilmė', 'about.o.p': 'Antonius Caviar eršketus augina savo šeimos ūkiuose Lenkijoje. Paskutinį etapą žuvys praleidžia arteziniame vandenyje, o kiekvieną skardinę galima atsekti iki konkrečios žuvies.',
@@ -539,7 +539,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'del.2.h': 'Nemokamai nuo 100 €', 'del.2.p': 'Užsakymams nuo 100 € pristatymas nemokamas.',
       'del.fee': function (m) { return 'Mažesniems užsakymams pristatymas kainuoja ' + m + '.'; },
       'del.3.h': 'Laikykite šaltai', 'del.3.p': 'Neatidarytas skardines laikykite šaldytuve, nuo −3 iki +2 °C temperatūroje. Ikrų niekada neužšaldykite. Atidarytus suvalgykite per 48 valandas. Tinkamumo vartoti terminas nurodytas ant kiekvienos skardinės.',
-      'order.eyebrow': 'Jūsų užsakymas', 'order.h2': 'Peržiūrėkite ir apmokėkite',
+      'order.eyebrow': 'Jūsų krepšelis', 'order.h2': 'Peržiūrėkite ir apmokėkite',
       'order.p1': 'Žemiau pasirinkite pristatymą arba atsiėmimą. Kitame žingsnyje apmokėsite kortele ir, jei pasirinkote pristatymą, įvesite pristatymo adresą. Mokėjimą saugiai apdoroja Stripe.',
       'order.p2': 'Ikrai yra greitai gendantis maisto produktas, todėl pristatyti negrąžinami, nebent turi trūkumų. Šaukštelį ir skardinės atidarytuvą galima grąžinti per 14 dienų. Apmokėdami sutinkate su mūsų <a href="{terms}">pirkimo taisyklėmis</a>; kaip tvarkome jūsų duomenis, rasite <a href="{privacy}">privatumo politikoje</a>.',
       'foot.sold': 'Antonius Caviar Lietuvoje parduoda Farmers and Company, UAB, J. Basanavičiaus g. 26, Vilnius. Įmonės kodas 306143862, PVM mokėtojo kodas LT100015490611.',
@@ -559,7 +559,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'rev.sum': function (avg, n) { var d = n % 10, h = n % 100; return 'Pirkėjų įvertinimas: ' + avg + ' iš 5 (' + n + (d === 1 && h !== 11 ? ' atsiliepimas)' : d >= 2 && (h < 10 || h >= 20) ? ' atsiliepimai)' : ' atsiliepimų)'); },
       'rev.of': function (n) { return 'Įvertinimas: ' + n + ' iš 5'; }, 'rev.anon': 'Pirkėjas', 'rev.close': 'Uždaryti',
       'st.in': 'Yra sandėlyje', 'st.low': 'Liko vos kelios', 'st.out': 'Išparduota',
-      'empty': 'Jūsų užsakymas tuščias. Išsirinkite ikrus aukščiau.',
+      'empty': 'Jūsų krepšelis tuščias. Išsirinkite ikrus aukščiau.',
       'less': 'Vienu mažiau: ', 'more': 'Vienu daugiau: ',
       'cap': function (n) { return 'Galima užsisakyti tik ' + n + ' vnt.'; },
       'free': 'Nemokamai', 'atPay': 'Bus parodyta apmokant', 'deliveryLT': 'Pristatymas Lietuvoje',
