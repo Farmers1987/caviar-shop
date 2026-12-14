@@ -383,6 +383,7 @@ module.exports = async (req, res) => {
     }
     await stripe(`checkout/sessions/${id}`, key, new URLSearchParams({ 'metadata[mails_sent]': '1' }).toString());
     await sendToMeta(session, o);
+    await require('./_recovery.js').addToNewsletter(session); // only if they ticked "send me offers"
     return res.status(200).json({ done: true });
   } catch (e) {
     console.error('Order mail failed', e && e.message);

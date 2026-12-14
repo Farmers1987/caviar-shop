@@ -11,15 +11,15 @@
       eyebrow: 'Offers by email', title: 'Be the first to know',
       text: 'Now and then we have caviar with a shorter use-by date at a good discount, and we tell you when fresh tins arrive. Only a few emails, no spam.',
       placeholder: 'Your email', button: 'Sign me up', close: 'Close',
-      legal: 'You will get an email to confirm. You can unsubscribe at any time. Read our <a href="/privacy.html">privacy policy</a>.',
-      ok: 'Almost done: check your inbox and confirm your email.', bad: 'Please enter a valid email address.', fail: 'Something went wrong. Please try again later.'
+      legal: 'You can unsubscribe at any time with one click. Read our <a href="/privacy.html">privacy policy</a>.',
+      ok: 'Thank you! You are signed up.', bad: 'Please enter a valid email address.', fail: 'Something went wrong. Please try again later.'
     },
     lt: {
       eyebrow: 'Pasiūlymai el. paštu', title: 'Sužinokite pirmieji',
       text: 'Kartais turime ikrų su trumpesniu tinkamumo vartoti terminu už gerą kainą, be to, pranešame, kai atkeliauja šviežių skardinių. Tik keli laiškai, jokio šlamšto.',
       placeholder: 'Jūsų el. paštas', button: 'Užsiprenumeruoti', close: 'Uždaryti',
-      legal: 'Gausite laišką prenumeratai patvirtinti. Atsisakyti galite bet kada. Susipažinkite su mūsų <a href="/privacy-lt.html">privatumo politika</a>.',
-      ok: 'Beveik baigta: patikrinkite el. paštą ir patvirtinkite prenumeratą.', bad: 'Įveskite teisingą el. pašto adresą.', fail: 'Įvyko klaida. Bandykite vėliau.'
+      legal: 'Prenumeratos galite atsisakyti bet kada vienu paspaudimu. Susipažinkite su mūsų <a href="/privacy-lt.html">privatumo politika</a>.',
+      ok: 'Ačiū! Prenumerata užregistruota.', bad: 'Įveskite teisingą el. pašto adresą.', fail: 'Įvyko klaida. Bandykite vėliau.'
     }
   };
   function lang() { return (document.documentElement.lang || 'en').slice(0, 2) === 'lt' ? 'lt' : 'en'; }

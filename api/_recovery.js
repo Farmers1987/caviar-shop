@@ -75,6 +75,7 @@ async function handleExpired(id, key) {
   const items = itemsText(session);
   const total = M.money(session.amount_total || 0);
 
+  await addToNewsletter(session);
   let sent = false;
   if (email && url) {
     await M.send(id + '-recovery', { to: [email], subject: T[lang].subject, html: customerMail(lang, items, url) });
@@ -96,4 +97,22 @@ ${email ? `<p style="margin:0 0 6px">Email: ${M.esc(email)}</p>` : ''}
   return { done: true, sent };
 }
 
-module.exports = { handleExpired, customerMail, T };
+// Customers who ticked "send me offers" on the Stripe payment page join the shop newsletter
+// (MailerLite form → group "Caviar B2C - private customers"), in their language. Never throws.
+async function addToNewsletter(session) {
+  try {
+    const email = session && session.customer_details && session.customer_details.email;
+    if (!email || !(session.consent && session.consent.promotions === 'opt_in')) return false;
+    const lt = (session.metadata && session.metadata.lang) === 'lt';
+    const account = process.env.MAILERLITE_ACCOUNT || '1613919';
+    const form = lt ? (process.env.MAILERLITE_FORM_LT || '206303000706155758') : (process.env.MAILERLITE_FORM || '204643796586071132');
+    const r = await fetch(`https://assets.mailerlite.com/jsonp/${account}/forms/${form}/subscribe`, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+      body: new URLSearchParams({ 'fields[email]': email, 'ml-submit': '1', anticsrf: 'true' }).toString(),
+    });
+    if (!r.ok) console.error('newsletter from checkout', r.status, (await r.text()).slice(0, 200));
+    return r.ok;
+  } catch (e) { console.error('newsletter from checkout failed', e.message); return false; }
+}
+
+module.exports = { handleExpired, customerMail, addToNewsletter, T };
