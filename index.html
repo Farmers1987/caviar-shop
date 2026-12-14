@@ -649,10 +649,12 @@ header nav a{padding:8px 0;white-space:nowrap}
     function ck(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : undefined; }
     return { mk: true, fbp: ck('_fbp'), fbc: ck('_fbc') };
   }
-  function track(name, value, items) {
+  function track(name, value, items, eventId) {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ ecommerce: null });
-    window.dataLayer.push({ event: name, language: LANG, ecommerce: { currency: 'EUR', value: Math.round(value * 100) / 100, items: items } });
+    var ev = { event: name, language: LANG, ecommerce: { currency: 'EUR', value: Math.round(value * 100) / 100, items: items } };
+    if (eventId) ev.event_id = eventId;
+    window.dataLayer.push(ev);
     // Vercel Web Analytics: cookieless, counts every visitor (also those who refuse cookies). Shop steps only, nothing personal.
     if (VA_EVENTS[name]) { try { window.va('event', { name: name, data: { value: Math.round(value), items: items.map(function (i) { return i.item_id + (i.quantity > 1 ? ' x' + i.quantity : ''); }).join(', ').slice(0, 250), lang: LANG } }); } catch (e) {} }
   }
@@ -857,8 +859,10 @@ header nav a{padding:8px 0;white-space:nowrap}
     if (busy) return;
     busy = true; errorText = ''; renderCart();
     var items = Object.keys(cart).map(function (k) { return { id: k, qty: cart[k] }; });
-    track('begin_checkout', items.reduce(function (s, i) { return s + CATALOG[i.id].price * i.qty; }, 0), items.map(function (i) { return gaItem(i.id, i.qty); }));
-    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ items: items, lang: LANG, delivery: delivery }, metaIds())) })
+    // Same event id for the browser pixel and the server (Conversions API), so Meta counts the checkout once.
+    var eid = 'checkout-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    track('begin_checkout', items.reduce(function (s, i) { return s + CATALOG[i.id].price * i.qty; }, 0), items.map(function (i) { return gaItem(i.id, i.qty); }), eid);
+    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ items: items, lang: LANG, delivery: delivery, eid: eid }, metaIds())) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
       .then(function (res) {
         if (res.ok && res.data.url) { window.location.href = res.data.url; return; }

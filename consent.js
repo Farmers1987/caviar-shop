@@ -67,7 +67,7 @@
       data.num_items = items.reduce(function (a, i) { return a + (i.quantity || 1); }, 0);
     }
     if (typeof e.value === 'number') { data.value = e.value; data.currency = e.currency || 'EUR'; }
-    var opts = o.event === 'purchase' && e.transaction_id ? { eventID: 'purchase-' + e.transaction_id } : undefined;
+    var opts = o.event === 'purchase' && e.transaction_id ? { eventID: 'purchase-' + e.transaction_id } : o.event_id ? { eventID: String(o.event_id) } : undefined;
     window.fbq('track', META_MAP[o.event], data, opts);
   }
   function loadMeta() {

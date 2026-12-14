@@ -2,6 +2,35 @@ const { CATALOG, freeFromCents, shippingFeeCents, productName } = require('./_sh
 const stock = require('./_stock.js');
 const guard = require('./_guard.js');
 
+async function metaCheckout(req, body, items, totalCents, eid, origin, lang) {
+  const token = process.env.META_CAPI_TOKEN, pixel = process.env.META_PIXEL_ID || '1693836615781357';
+  if (!token) return;
+  const ok = (v, max) => typeof v === 'string' && v.length <= max && /^[A-Za-z0-9._\-]+$/.test(v);
+  const user = {};
+  if (ok(body.fbp, 120)) user.fbp = body.fbp;
+  if (ok(body.fbc, 400)) user.fbc = body.fbc;
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  if (ip && ip.length <= 45) user.client_ip_address = ip;
+  const ua = String(req.headers['user-agent'] || '').slice(0, 400);
+  if (ua) user.client_user_agent = ua;
+  const list = items.map((it) => ({ id: String(it.id), quantity: Number(it.qty), item_price: CATALOG[String(it.id)].cents / 100 }));
+  const payload = { data: [{
+    event_name: 'InitiateCheckout', event_time: Math.floor(Date.now() / 1000), event_id: eid, action_source: 'website',
+    event_source_url: origin + (lang === 'lt' ? '/lt' : '/'), user_data: user,
+    custom_data: { currency: 'EUR', value: totalCents / 100, content_type: 'product', content_ids: list.map((c) => c.id), contents: list, num_items: list.reduce((a, c) => a + c.quantity, 0) },
+  }] };
+  if (process.env.META_TEST_EVENT_CODE) payload.test_event_code = process.env.META_TEST_EVENT_CODE;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 1500);
+  try {
+    const r = await fetch(`https://graph.facebook.com/${process.env.META_API_VERSION || 'v23.0'}/${pixel}/events?access_token=${encodeURIComponent(token)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal,
+    });
+    if (!r.ok) console.error('Meta CAPI checkout', r.status, (await r.text()).slice(0, 300));
+  } catch (e) { console.error('Meta CAPI checkout failed', e.message); }
+  finally { clearTimeout(timer); }
+}
+
 // Texts on the Stripe payment page, per language.
 const TEXT = {
   en: {
@@ -137,6 +166,12 @@ module.exports = async (req, res) => {
     if (!r.ok || !data.url) {
       console.error('Stripe error', r.status, data && data.error ? data.error.message : '');
       return res.status(502).json({ error: 'payment_unavailable' });
+    }
+    // Meta Conversions API: "InitiateCheckout" from the server too (marketing consent only), with the browser
+    // pixel's event id so Meta counts it once. Waits at most 1.5 s and never blocks the payment page.
+    if (body && body.mk === true) {
+      const eid = typeof body.eid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.eid) ? body.eid : 'checkout-' + data.id;
+      await metaCheckout(req, body, items, subtotal + fee, eid, origin, lang);
     }
     return res.status(200).json({ url: data.url });
   } catch (e) {
