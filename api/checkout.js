@@ -131,9 +131,9 @@ module.exports = async (req, res) => {
   params.append('cancel_url', `${origin}/${lang === 'lt' ? 'lt' : ''}#order`);
   params.append('phone_number_collection[enabled]', 'true');
   // Lost baskets: Stripe keeps a link back to an expired payment page; everyone who typed an email gets one
-  // reminder with it (see _recovery.js). The "send me offers" tick is still asked, for future newsletters.
+  // reminder with it (see _recovery.js). Note: consent_collection[promotions] ("send me offers") is NOT
+  // available for Lithuanian Stripe accounts and makes Stripe refuse the whole payment page. Do not add it.
   params.append('after_expiration[recovery][enabled]', 'true');
-  params.append('consent_collection[promotions]', 'auto');
   params.append('adaptive_pricing[enabled]', 'false');
   if (pickup) {
     // Pick-up at Dirva: no address and no courier note needed.
