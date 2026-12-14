@@ -149,6 +149,19 @@ html[lang=lt] .hero h1{font-size:clamp(40px,5.2vw,66px)}
 .thumbs img{width:100%;height:100%;object-fit:contain}
 .card h3{font-size:30px}
 .stars{color:var(--accent);font-size:14px;letter-spacing:.3em}
+.revbtn{align-self:flex-start;max-width:100%;margin:2px 0 0;padding:0;border:0;background:none;font:inherit;font-size:14px;color:#E4C877;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:rgba(228,200,119,.4);text-underline-offset:3px}
+.revbtn:hover{text-decoration-color:#E4C877}
+#revdlg{width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);padding:0;border:1px solid var(--line);background:var(--card);color:var(--text)}
+#revdlg::backdrop{background:rgba(0,0,0,.6)}
+#revdlg .in{padding:24px 24px 20px;overflow:auto;max-height:inherit}
+#revdlg h3{font-size:26px;margin:0 40px 4px 0}
+#revdlg .sum{color:#E4C877;margin:0 0 18px;font-size:15px}
+#revdlg .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;background:none;color:var(--text);font-size:24px;cursor:pointer}
+.rev{padding:14px 0;border-top:1px solid var(--line)}
+.rev p{margin:0}
+.revhead{color:var(--muted);font-size:14px}
+.revstars{color:#E4C877;letter-spacing:1px;margin-right:6px}
+.revtext{color:var(--soft);margin-top:4px!important}
 .small{font-size:14px;color:var(--muted)}
 .desc{font-size:15px;color:var(--soft)}
 #products .desc{min-height:6.2em}
@@ -473,6 +486,9 @@ header nav a{padding:8px 0;white-space:nowrap}
       'nut': ['Energy', 'Fat', 'of which saturates', 'Carbohydrate', 'of which sugars', 'Protein', 'Salt'],
       'images': 'Product images', 'shots': ['tin and caviar', 'the caviar', 'the tin'], 'size': 'Tin size',
       'stars': function (n) { return n + ' stars'; }, 'grain': 'Grain', 'aroma': 'Aroma',
+      'rev.btn': function (avg, n) { return '★ ' + avg + ' · ' + n + ' customer reviews'; },
+      'rev.sum': function (avg, n) { return 'Customer rating ' + avg + ' of 5, from ' + n + ' reviews'; },
+      'rev.of': function (n) { return 'Rated ' + n + ' of 5'; }, 'rev.anon': 'Customer', 'rev.close': 'Close',
       'st.in': 'In stock', 'st.low': 'Only a few left', 'st.out': 'Sold out',
       'empty': 'Your order is empty. Add a tin above to get started.',
       'less': 'One less ', 'more': 'One more ',
@@ -539,6 +555,9 @@ header nav a{padding:8px 0;white-space:nowrap}
       'nut': ['Energinė vertė', 'Riebalai', 'iš kurių sočiosios riebalų rūgštys', 'Angliavandeniai', 'iš kurių cukrūs', 'Baltymai', 'Druska'],
       'images': 'Produkto nuotraukos', 'shots': ['skardinė ir ikrai', 'ikrai', 'skardinė'], 'size': 'Skardinės dydis',
       'stars': function (n) { return n + ' žvaigždučių'; }, 'grain': 'Ikrelių dydis', 'aroma': 'Aromatas',
+      'rev.btn': function (avg, n) { var d = n % 10, h = n % 100; return '★ ' + avg + ' · ' + n + (d === 1 && h !== 11 ? ' pirkėjo atsiliepimas' : d >= 2 && (h < 10 || h >= 20) ? ' pirkėjų atsiliepimai' : ' pirkėjų atsiliepimų'); },
+      'rev.sum': function (avg, n) { var d = n % 10, h = n % 100; return 'Pirkėjų įvertinimas: ' + avg + ' iš 5 (' + n + (d === 1 && h !== 11 ? ' atsiliepimas)' : d >= 2 && (h < 10 || h >= 20) ? ' atsiliepimai)' : ' atsiliepimų)'); },
+      'rev.of': function (n) { return 'Įvertinimas: ' + n + ' iš 5'; }, 'rev.anon': 'Pirkėjas', 'rev.close': 'Uždaryti',
       'st.in': 'Yra sandėlyje', 'st.low': 'Liko vos kelios', 'st.out': 'Išparduota',
       'empty': 'Jūsų užsakymas tuščias. Išsirinkite ikrus aukščiau.',
       'less': 'Vienu mažiau: ', 'more': 'Vienu daugiau: ',
@@ -746,7 +765,7 @@ header nav a{padding:8px 0;white-space:nowrap}
           el('h3', { class: 'display', text: p.name }),
           el('p', { class: 'small', text: LANG === 'lt' ? pt(p.id, 'roe', p.species) : p.species }),
           el('p', { class: 'small', style: 'font-style:italic', text: p.latin })
-        ]),
+        ].concat(reviewBlock(p.id) || [])),
         el('p', { class: 'desc', text: pt(p.id, 'desc', p.desc) }),
         el('dl', { class: 'facts' }, [
           el('dt', { text: t('grain') }), el('dd', { text: pt(p.id, 'grain', p.grain) }),
@@ -769,6 +788,54 @@ header nav a{padding:8px 0;white-space:nowrap}
         ]), card.firstChild);
       }
     });
+  }
+  // Customer reviews (approved in admin; a caviar shows them from 3 reviews). Not the 5*/6* grade above.
+  var REVIEWS = {};
+  function avgText(r) { var a = Number(r.avg).toFixed(1); return LANG === 'lt' ? a.replace('.', ',') : a; }
+  // One short line on the card; the reviews open in a window, so the cards stay level.
+  function reviewBlock(id) {
+    var r = REVIEWS[id];
+    if (!r || !r.count) return null;
+    return el('button', { type: 'button', class: 'revbtn', 'aria-haspopup': 'dialog', title: t('rev.sum')(avgText(r), r.count), text: t('rev.btn')(avgText(r), r.count), onclick: function () { openReviews(id); } });
+  }
+  function openReviews(id) {
+    var r = REVIEWS[id], p = PRODUCTS.filter(function (x) { return x.id === id; })[0];
+    var d = document.getElementById('revdlg');
+    if (!d) { d = el('dialog', { id: 'revdlg', 'aria-labelledby': 'revdlg-h' }); document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); }
+    d.textContent = '';
+    var close = el('button', { type: 'button', class: 'x', 'aria-label': t('rev.close'), text: '✕', onclick: function () { d.close(); } });
+    d.appendChild(el('div', { class: 'in' }, [close, el('h3', { class: 'display', id: 'revdlg-h', text: 'Antonius ' + p.name }), el('p', { class: 'sum', text: t('rev.sum')(avgText(r), r.count) })].concat(r.reviews.map(function (x) {
+      var date = new Date(x.date + 'T12:00:00Z').toLocaleDateString(LANG === 'lt' ? 'lt-LT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      var head = el('p', { class: 'revhead' }, [el('span', { class: 'revstars', role: 'img', 'aria-label': t('rev.of')(x.rating), text: '★★★★★'.slice(0, x.rating) + '☆☆☆☆☆'.slice(0, 5 - x.rating) }), document.createTextNode((x.name || t('rev.anon')) + ' · ' + date)]);
+      return el('div', { class: 'rev' }, x.text ? [head, el('p', { class: 'revtext', text: x.text })] : [head]);
+    }))));
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    close.focus();
+  }
+  // The same ratings as structured data, so Google can show stars next to the shop in search.
+  function reviewsToLd() {
+    var s = document.querySelector('script[type="application/ld+json"]');
+    if (!s) return;
+    try {
+      var d = JSON.parse(s.textContent);
+      (d['@graph'] || []).forEach(function (n) {
+        var r = n['@type'] === 'Product' && REVIEWS[n.sku];
+        if (!r) return;
+        n.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(r.avg), reviewCount: String(r.count), bestRating: '5', worstRating: '1' };
+        n.review = r.reviews.slice(0, 5).map(function (x) {
+          var o = { '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: String(x.rating), bestRating: '5', worstRating: '1' }, author: { '@type': 'Person', name: x.name || t('rev.anon') }, datePublished: x.date };
+          if (x.text) o.reviewBody = x.text;
+          return o;
+        });
+      });
+      s.textContent = JSON.stringify(d);
+    } catch (e) {}
+  }
+  function loadReviews() {
+    fetch('/api/review?action=public').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {
+      if (!d || !Object.keys(d).length) return;
+      REVIEWS = d; renderProducts(); reviewsToLd();
+    }).catch(function () {});
   }
   function stockLine(k) {
     var st = statusFor(k);
@@ -892,7 +959,7 @@ header nav a{padding:8px 0;white-space:nowrap}
   }
   window.addEventListener('pageshow', function (e) { busy = false; renderCart(); if (e.persisted) loadStock(); });
 
-  applyStatic(); renderProducts(); renderExtras(); renderCart(); loadStock(); listView();
+  applyStatic(); renderProducts(); renderExtras(); renderCart(); loadStock(); listView(); loadReviews();
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Sticky header gets a frosted look once the visitor scrolls.
   var header = document.querySelector('header');

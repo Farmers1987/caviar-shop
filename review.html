@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review – Farmers &amp; Company</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="/legal.css">
+<style>
+.rate{margin:22px 0 0;padding:16px 18px;background:var(--band);border:1px solid var(--line)}
+.rate h2{margin:0 0 8px;font-size:22px}
+.stars{display:flex;gap:4px;border:0;margin:0;padding:0}
+.stars legend{position:absolute;left:-9999px}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{margin:0;font-size:40px;line-height:1;cursor:pointer;color:#4C6A59;font-weight:400;padding:2px}
+.stars label.on{color:#E4C877}
+.stars input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.word{font-size:14px;color:var(--muted);margin:6px 0 0;min-height:1.4em}
+.google{margin-top:18px}
+.google .btn{margin-top:12px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="/"><img src="/img/logo_light.png" alt="Farmers &amp; Company"></a><a class="back" id="back" href="/">Back to the shop</a></div></header>
+<main>
+<h1 id="h1">How did the caviar taste?</h1>
+<p id="intro"></p>
+<form id="rform" hidden novalidate>
+<div id="rates"></div>
+<label for="text" id="ltext">Tell others what you thought (optional)</label>
+<textarea id="text" maxlength="1500"></textarea>
+<label for="name" id="lname">Your first name, shown with the review (optional)</label>
+<input id="name" maxlength="30" autocomplete="given-name">
+<p class="hint" id="hint"></p>
+<button class="btn" type="submit" id="send">Send review</button>
+</form>
+<div id="result" role="status" aria-live="polite"></div>
+</main>
+<footer><div class="in"><a href="/" id="fshop">Shop</a><a href="/privacy.html" id="fpriv">Privacy policy</a></div></footer>
+<script>
+(function () {
+  var T = {
+    en: {
+      title: 'How did the caviar taste?', back: 'Back to the shop', shop: 'Shop', priv: 'Privacy policy', privUrl: '/privacy.html', home: '/',
+      intro: function (n) { return (n ? 'Thank you, ' + n + '. ' : 'Thank you. ') + 'Choose stars for each caviar. A few words help other customers even more.'; },
+      legend: function (c) { return 'Your rating of Antonius ' + c; },
+      words: ['', 'Poor', 'Not quite right', 'Good', 'Very good', 'Excellent'],
+      starN: function (n) { return n + (n === 1 ? ' star' : ' stars'); },
+      text: 'Tell others what you thought (optional)', name: 'Your first name, shown with the review (optional)',
+      hint: 'Once we have checked that the review is not spam, we show your stars, text and first name on our website. We never show your surname or email. You can ask us to remove it at any time.',
+      send: 'Send review', need: 'Please choose stars for at least one caviar.',
+      thanks: 'Thank you! We have received your review.',
+      gAsk: 'Would you also like to share it on Google? It helps other people find us.', gBtn: 'Share on Google',
+      gCopied: 'Your text is copied. Paste it into Google’s box and choose your stars.', gNoText: 'Choose your stars in Google’s box and, if you like, write a few words.',
+      done: 'You have already sent a review for this order. Thank you!',
+      invalid: 'This link does not work. Please open the link from your email again.',
+      failed: 'Something went wrong. Please try again in a moment.'
+    },
+    lt: {
+      title: 'Kaip jums patiko ikrai?', back: 'Grįžti į parduotuvę', shop: 'Parduotuvė', priv: 'Privatumo politika', privUrl: '/privacy-lt.html', home: '/lt',
+      intro: function () { return 'Ačiū, kad pirkote mūsų parduotuvėje. Įvertinkite kiekvienus ikrus žvaigždutėmis. Keli jūsų žodžiai kitiems pirkėjams padės dar labiau.'; },
+      legend: function (c) { return 'Jūsų įvertinimas: Antonius ' + c; },
+      words: ['', 'Prastai', 'Ne visai taip, kaip tikėjausi', 'Gerai', 'Labai gerai', 'Puikiai'],
+      starN: function (n) { return n + (n === 1 ? ' žvaigždutė' : ' žvaigždutės'); },
+      text: 'Papasakokite kitiems, kaip jums patiko (neprivaloma)', name: 'Jūsų vardas, kuris bus rodomas prie atsiliepimo (neprivaloma)',
+      hint: 'Patikrinę, ar atsiliepimas nėra šlamštas, jūsų įvertinimą, tekstą ir vardą parodysime savo svetainėje. Pavardės ir el. pašto adreso niekada nerodome. Bet kada galite paprašyti atsiliepimą pašalinti.',
+      send: 'Siųsti atsiliepimą', need: 'Įvertinkite žvaigždutėmis bent vienus ikrus.',
+      thanks: 'Ačiū! Jūsų atsiliepimą gavome.',
+      gAsk: 'Gal norėtumėte atsiliepimą palikti ir „Google“ platformoje? Taip padėsite kitiems mus rasti.', gBtn: 'Atidaryti „Google“ atsiliepimą',
+      gCopied: 'Jūsų tekstą nukopijavome. Įklijuokite jį „Google“ lange ir pasirinkite žvaigždutes.', gNoText: '„Google“ lange pasirinkite žvaigždutes ir, jei norite, parašykite kelis žodžius.',
+      done: 'Šio užsakymo atsiliepimą jau atsiuntėte. Ačiū!',
+      invalid: 'Ši nuoroda neveikia. Dar kartą atidarykite nuorodą iš laiško.',
+      failed: 'Kažkas nepavyko. Po akimirkos pabandykite dar kartą.'
+    }
+  };
+  var q = new URLSearchParams(location.search), o = q.get('o') || '', tk = q.get('t') || '', pre = Number(q.get('s')) || 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var t = T.en, order = null, ratings = {};
+  function say(html) { $('result').innerHTML = html; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function setLang(l) {
+    t = T[l] || T.en; document.documentElement.lang = l;
+    document.title = t.title + ' – Farmers & Company';
+    $('h1').textContent = t.title; $('back').textContent = t.back; $('back').href = t.home;
+    $('fshop').textContent = t.shop; $('fshop').href = t.home; $('fpriv').textContent = t.priv; $('fpriv').href = t.privUrl;
+    $('ltext').textContent = t.text; $('lname').textContent = t.name; $('hint').textContent = t.hint; $('send').textContent = t.send;
+  }
+  function starRow(c) {
+    var box = document.createElement('div'); box.className = 'rate';
+    var h = document.createElement('h2'); h.textContent = 'Antonius ' + c.name; box.appendChild(h);
+    var fs = document.createElement('fieldset'); fs.className = 'stars';
+    var lg = document.createElement('legend'); lg.textContent = t.legend(c.name); fs.appendChild(lg);
+    var word = document.createElement('p'); word.className = 'word';
+    function paint(n) {
+      fs.querySelectorAll('label').forEach(function (l, i) { l.classList.toggle('on', i < n); });
+      word.textContent = n ? t.words[n] : '';
+    }
+    for (var i = 1; i <= 5; i++) (function (n) {
+      var id = 'r-' + c.id + '-' + n;
+      var inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'r-' + c.id; inp.id = id; inp.value = n;
+      var lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = '★'; lab.title = t.starN(n);
+      lab.setAttribute('aria-label', t.starN(n));
+      inp.addEventListener('change', function () { ratings[c.id] = n; paint(n); });
+      lab.addEventListener('mouseenter', function () { paint(n); });
+      lab.addEventListener('mouseleave', function () { paint(ratings[c.id] || 0); });
+      if (pre === n) { inp.checked = true; ratings[c.id] = n; }
+      fs.appendChild(inp); fs.appendChild(lab);
+    })(i);
+    box.appendChild(fs); box.appendChild(word); paint(ratings[c.id] || 0);
+    return box;
+  }
+  function thanks(google) {
+    $('rform').hidden = true; $('intro').hidden = true;
+    var html = '<div class="note"><p style="margin:0"><strong>' + esc(t.thanks) + '</strong></p></div>';
+    if (google && /^https:\/\/(g\.page|search\.google\.com|www\.google\.com|maps\.app\.goo\.gl)\//.test(google)) {
+      html += '<div class="google"><p>' + esc(t.gAsk) + '</p><button class="btn" type="button" id="gbtn">' + esc(t.gBtn) + '</button><p class="hint" id="gnote"></p></div>';
+    }
+    say(html);
+    var g = $('gbtn');
+    if (g) g.addEventListener('click', function () {
+      var text = $('text').value.trim();
+      window.open(google, '_blank', 'noopener');
+      if (!text) { $('gnote').textContent = t.gNoText; return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { $('gnote').textContent = t.gCopied; }, function () { $('gnote').textContent = t.gNoText; });
+    });
+  }
+  if (!o || !tk) { say('<p class="note">' + esc(t.invalid) + '</p>'); return; }
+  fetch('/api/review?action=order&o=' + encodeURIComponent(o) + '&t=' + encodeURIComponent(tk), { cache: 'no-store' })
+    .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'failed'); return d; }); })
+    .then(function (d) {
+      order = d; setLang(d.lang);
+      if (d.done) { $('intro').hidden = true; say('<div class="note"><p style="margin:0">' + esc(t.done) + '</p></div>'); return; }
+      $('intro').textContent = t.intro(d.name);
+      d.caviars.forEach(function (c) { $('rates').appendChild(starRow(c)); });
+      $('name').value = d.name || '';
+      $('rform').hidden = false;
+    }, function (e) { say('<p class="note">' + esc(e.message === 'invalid' ? t.invalid : t.failed) + '</p>'); });
+
+  $('rform').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!Object.keys(ratings).length) { say('<p class="note">' + esc(t.need) + '</p>'); return; }
+    var b = $('send'); b.disabled = true; say('');
+    fetch('/api/review?action=submit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ o: o, t: tk, ratings: ratings, text: $('text').value, name: $('name').value }) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'failed'); return d; }); })
+      .then(function (d) { thanks(d.google); }, function (err) {
+        b.disabled = false;
+        if (err.message === 'done') { $('rform').hidden = true; say('<div class="note"><p style="margin:0">' + esc(t.done) + '</p></div>'); }
+        else say('<p class="note">' + esc(err.message === 'invalid' ? t.invalid : err.message === 'no_rating' ? t.need : t.failed) + '</p>');
+      });
+  });
+})();
+</script>
+</body>
+</html>

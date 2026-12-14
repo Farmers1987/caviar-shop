@@ -67,6 +67,32 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/review.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/review",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "regions": [
@@ -99,6 +125,20 @@
     {
       "source": "/lt/",
       "destination": "/api/lt"
+    },
+    {
+      "source": "/api/review",
+      "destination": "/api/order-summary?review=1"
+    },
+    {
+      "source": "/review",
+      "destination": "/review.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/order-summary?review=1&action=cron",
+      "schedule": "0 7 * * *"
     }
   ]
 }

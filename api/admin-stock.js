@@ -130,6 +130,22 @@ async function shopOrders(req, res, key, who) {
   return res.status(200).json({ role: who, orders, test: !!(key && key.startsWith('sk_test')) || /^rk_test/.test(key || '') });
 }
 
+// ---- Reviews (admin only): list all, approve or reject. Rejecting is for spam and abuse only. ----
+async function reviewAdmin(req, res) {
+  const R = require('./_reviews.js');
+  const all = await R.readAll();
+  if (req.method === 'POST') {
+    let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+    b = b || {};
+    const st = { approve: 'approved', reject: 'rejected', pending: 'pending' }[b.set];
+    const r = all.find((x) => x.id === String(b.id || ''));
+    if (!st || !r) return res.status(400).json({ error: 'invalid' });
+    r.status = st; r.decidedAt = new Date().toISOString();
+    await R.writeAll(all);
+  }
+  return res.status(200).json({ reviews: all.map((r) => ({ id: r.id, at: r.at, lang: r.lang, name: r.name, text: r.text, ratings: r.ratings, status: r.status })), names: R.CAVIAR_NAMES, minShown: R.MIN_SHOWN });
+}
+
 function same(want, got) {
   if ((want || '').length < 12 || !got) return false;
   const a = crypto.createHash('sha256').update(want).digest();
@@ -166,6 +182,7 @@ module.exports = async (req, res) => {
       return await shopOrders(req, res, key, who);
     }
     if (who !== 'admin') return res.status(403).json({ error: 'forbidden' });
+    if (/^review/.test(String((req.query && req.query.action) || ''))) return await reviewAdmin(req, res);
     if (req.method === 'POST') {
       let body = req.body;
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
