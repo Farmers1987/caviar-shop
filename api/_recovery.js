@@ -1,6 +1,7 @@
 // Abandoned checkouts. When a Stripe payment page expires unpaid (checkout.session.expired), Stripe
 // keeps a recovery link that reopens the same basket for 30 days. If the customer typed their email
-// and ticked "send me offers" on the payment page (consent_collection), we send them that link once.
+// on the payment page, we send them that link once (one reminder about their own basket only, no offers;
+// Steffen chose this on 14 Dec 2026 instead of requiring the "send me offers" tick).
 // Steffen always gets a short internal note, so he sees every lost basket.
 const { CATALOG } = require('./_shared.js');
 const stock = require('./_stock.js');
@@ -30,7 +31,7 @@ const T = {
     xmas: 'Order by Monday 21 December and we deliver before Christmas.',
     help: 'Something did not work, or do you have a question? Just reply to this email and we will help.',
     bye: 'Best regards,<br>Farmers &amp; Company',
-    why: 'You get this one email because you asked to hear from us when you started your order. We will not send reminders again.',
+    why: 'You get this one email because you started an order in our shop. We will not send you any more reminders.',
   },
   lt: {
     subject: 'Jūsų ikrai vis dar laukia',
@@ -40,7 +41,7 @@ const T = {
     xmas: 'Užsisakykite iki gruodžio 21 d. (pirmadienio), ir ikrus pristatysime iki Kalėdų.',
     help: 'Kažkas nepavyko ar turite klausimų? Tiesiog atsakykite į šį laišką, ir mes padėsime.',
     bye: 'Pagarbiai<br>Farmers &amp; Company',
-    why: 'Šį laišką gavote, nes užsakydami sutikote gauti mūsų naujienas. Daugiau priminimų nesiųsime.',
+    why: 'Šį laišką gavote, nes pradėjote užsakymą mūsų parduotuvėje. Daugiau priminimų nesiųsime.',
   },
 };
 
@@ -70,19 +71,18 @@ async function handleExpired(id, key) {
 
   const email = session.customer_details && session.customer_details.email;
   const url = session.after_expiration && session.after_expiration.recovery && session.after_expiration.recovery.url;
-  const consent = session.consent && session.consent.promotions === 'opt_in';
   const lang = (session.metadata && session.metadata.lang) === 'lt' ? 'lt' : 'en';
   const items = itemsText(session);
   const total = M.money(session.amount_total || 0);
 
   let sent = false;
-  if (email && url && consent) {
+  if (email && url) {
     await M.send(id + '-recovery', { to: [email], subject: T[lang].subject, html: customerMail(lang, items, url) });
     sent = true;
   }
   // Internal note: every expired payment page, so no lost basket goes unnoticed.
   const what = sent ? 'A reminder with a link back to the basket was sent to the customer.'
-    : email ? 'No reminder sent: the customer did not tick "send me offers" on the payment page.'
+    : email ? 'No reminder sent: Stripe gave no link back to the basket.'
     : 'No reminder possible: the customer left before typing an email.';
   await M.send(id + '-recovery-internal', {
     to: [M.NOTIFY_TO],
