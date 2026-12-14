@@ -1,4 +1,4 @@
-const { CATALOG, FREE_FROM_CENTS, shippingFeeCents, productName } = require('./_shared.js');
+const { CATALOG, freeFromCents, shippingFeeCents, productName } = require('./_shared.js');
 const stock = require('./_stock.js');
 const guard = require('./_guard.js');
 
@@ -92,7 +92,7 @@ module.exports = async (req, res) => {
   // 4 hours: a customer interrupted on the payment page (often in the Facebook browser) can come back to it.
   params.append('expires_at', String(Math.floor(Date.now() / 1000) + 4 * 60 * 60));
 
-  const fee = pickup || subtotal >= FREE_FROM_CENTS ? 0 : shippingFeeCents() || 0;
+  const fee = pickup || subtotal >= freeFromCents() ? 0 : shippingFeeCents() || 0;
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const origin = `https://${host}`;
 

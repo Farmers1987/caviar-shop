@@ -13,6 +13,9 @@ const CATALOG = {
 };
 
 const FREE_FROM_CENTS = 10000;
+// Christmas offer: free delivery on every order until Monday 21 December 2026, 23:59 Vilnius time.
+const PROMO_FREE_UNTIL = Date.parse('2026-12-21T23:59:59+02:00');
+function freeFromCents(now = Date.now()) { return now <= PROMO_FREE_UNTIL ? 0 : FREE_FROM_CENTS; }
 
 // Delivery fee for orders under the free-delivery limit. Set SHIPPING_FEE_CENTS in Vercel (e.g. 790 for 7,90 €).
 function shippingFeeCents() {
@@ -53,4 +56,4 @@ const STOCK_ITEMS = {};
 for (const k of Object.keys(CATALOG)) STOCK_ITEMS[k] = { name: CATALOG[k].name };
 for (const k of Object.keys(B2B_CATALOG)) if (!STOCK_ITEMS[k]) STOCK_ITEMS[k] = { name: B2B_CATALOG[k].name };
 
-module.exports = { productName, CATALOG, FREE_FROM_CENTS, shippingFeeCents, VAT_RATE, B2B_MIN_CENTS, CAVIARS, B2B_SIZES, B2B_CATALOG, B2B_EXTRAS, STOCK_ITEMS };
+module.exports = { productName, CATALOG, FREE_FROM_CENTS, freeFromCents, PROMO_FREE_UNTIL, shippingFeeCents, VAT_RATE, B2B_MIN_CENTS, CAVIARS, B2B_SIZES, B2B_CATALOG, B2B_EXTRAS, STOCK_ITEMS };

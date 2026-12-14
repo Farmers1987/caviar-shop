@@ -287,7 +287,7 @@ header nav a{padding:8px 0;white-space:nowrap}
 <div class="refs"><span data-t="tr.refs">Also served at</span><span class="logos"><img src="/img/ref-nineteen18.png" alt="Nineteen18" height="40" style="height:40px"><img src="/img/ref-deeproots.png" alt="Deep Roots" height="24" style="height:24px"><img src="/img/ref-redbrick.png" alt="Red Brick" height="19" style="height:19px"></span></div>
 <div class="xmas">
 <span data-t="xmas.label" class="display" style="font-size:22px;color:var(--accent);white-space:nowrap">Christmas</span>
-<p data-t="xmas.p" style="font-size:15px;color:var(--soft)">Order by Monday 21 December for delivery before Christmas. Caviar also makes a gift people remember – add a mother-of-pearl spoon to complete it.</p>
+<p data-t="xmas.p" style="font-size:15px;color:var(--soft)">Order by Monday 21 December for delivery before Christmas. Caviar also makes a gift people remember – add a mother-of-pearl spoon to complete it. You can also order caviar for New Year’s Eve.</p>
 </div>
 </div>
 <div class="tins">
@@ -389,7 +389,9 @@ header nav a{padding:8px 0;white-space:nowrap}
 
 <script>
 (function () {
-  var FREE_FROM = 100;
+  // Christmas offer: free delivery on all orders until 21 December (the server decides; /api/config confirms).
+  var PROMO = Date.now() <= Date.parse('2026-12-21T23:59:59+02:00');
+  var FREE_FROM = PROMO ? 0 : 100;
   var feeCents = 1000; // same as the server default; /api/config overrides it
   var PICKUP_MAP = 'https://www.google.com/maps/search/?api=1&query=Dominikon%C5%B3%20g.%2011%2C%2001131%20Vilnius';
   var delivery = 'dpd';
@@ -442,7 +444,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'hero.small': 'We deliver in Lithuania only. Free delivery from 100 €.',
       'hero.aria': 'A tin of Antonius Oscietra caviar with the lid sliding off',
       'xmas.label': 'Christmas',
-      'xmas.p': 'Order by Monday 21 December for delivery before Christmas. Caviar also makes a gift people remember – add a mother-of-pearl spoon to complete it.',
+      'xmas.p': 'Order by Monday 21 December for delivery before Christmas. Caviar also makes a gift people remember – add a mother-of-pearl spoon to complete it. You can also order caviar for New Year’s Eve.',
       'sel.eyebrow': 'The selection', 'sel.h2': 'Four caviars, two sizes',
       'sel.p': 'All prices include VAT. Pick a size and add it to your order. Nutrition and ingredients are listed under each caviar.',
       'acc.eyebrow': 'To serve', 'acc.h2': 'Spoon and tin opener',
@@ -476,6 +478,11 @@ header nav a{padding:8px 0;white-space:nowrap}
       'less': 'One less ', 'more': 'One more ',
       'cap': function (n) { return 'Only ' + n + ' available.'; },
       'free': 'Free', 'atPay': 'Shown at payment', 'deliveryLT': 'Delivery in Lithuania',
+      'promo:hero.small': 'We deliver in Lithuania only. Free delivery on every order until 21 December.',
+      'promo:del.2.h': 'Free delivery until 21 December', 'promo:del.2.p': 'Christmas offer: delivery is free on every order placed by Monday 21 December.',
+      'promo:del.fee': function () { return ''; },
+      'promo:dDpdSub': 'Within 1–2 working days. Free until 21 December.',
+      'promo:freeYes': 'Free delivery until 21 December.',
       'freeYes': 'Your order qualifies for free delivery.', 'freeMore': function (m) { return 'Add ' + m + ' more for free delivery.'; },
       'dHow': 'Delivery or pick-up', 'dDpd': 'Chilled delivery by DPD in Lithuania', 'dDpdSub': 'Within 1–2 working days. 10 €, free from 100 €.',
       'dPick': 'Pick up at Dirva, Dominikonų g. 11, Vilnius', 'dPickSub': 'Free. Ready from the next day Dirva is open (Tue–Sat 11–⁠19, Sun 11–⁠17, closed on Mondays). Bring your order number.', 'dMap': 'Show on map', 'pickupRow': 'Pick-up at Dirva',
@@ -503,7 +510,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'hero.small': 'Pristatome tik Lietuvoje. Nemokamas pristatymas nuo 100 €.',
       'hero.aria': 'Antonius Oscietra ikrų skardinė, nuo kurios nuslysta dangtelis',
       'xmas.label': 'Kalėdos',
-      'xmas.p': 'Užsisakykite iki gruodžio 21 d. (pirmadienio), kad užsakymą gautumėte iki Kalėdų. Ikrai – puiki šventinė dovana, o su perlamutriniu šaukšteliu ji bus išbaigta.',
+      'xmas.p': 'Užsisakykite iki gruodžio 21 d. (pirmadienio), kad užsakymą gautumėte iki Kalėdų. Ikrai – puiki šventinė dovana, o su perlamutriniu šaukšteliu ji bus išbaigta. Ikrų galite užsisakyti ir Naujųjų metų sutikimui.',
       'sel.eyebrow': 'Asortimentas', 'sel.h2': 'Keturi ikrai, du dydžiai',
       'sel.p': 'Visos kainos nurodytos su PVM. Pasirinkite dydį ir įdėkite į užsakymą. Maistinė vertė ir sudedamosios dalys nurodytos prie kiekvienų ikrų.',
       'acc.eyebrow': 'Patiekimui', 'acc.h2': 'Šaukštelis ir skardinės atidarytuvas',
@@ -537,6 +544,11 @@ header nav a{padding:8px 0;white-space:nowrap}
       'less': 'Vienu mažiau: ', 'more': 'Vienu daugiau: ',
       'cap': function (n) { return 'Galima užsisakyti tik ' + n + ' vnt.'; },
       'free': 'Nemokamai', 'atPay': 'Bus parodyta apmokant', 'deliveryLT': 'Pristatymas Lietuvoje',
+      'promo:hero.small': 'Pristatome tik Lietuvoje. Iki gruodžio 21 d. visiems užsakymams pristatymas nemokamas.',
+      'promo:del.2.h': 'Nemokamas pristatymas iki gruodžio 21 d.', 'promo:del.2.p': 'Kalėdų pasiūlymas: visiems užsakymams, pateiktiems iki gruodžio 21 d. (pirmadienio), pristatymas nemokamas.',
+      'promo:del.fee': function () { return ''; },
+      'promo:dDpdSub': 'Per 1–2 darbo dienas. Iki gruodžio 21 d. nemokamai.',
+      'promo:freeYes': 'Iki gruodžio 21 d. pristatymas nemokamas.',
       'freeYes': 'Jūsų užsakymui taikomas nemokamas pristatymas.', 'freeMore': function (m) { return 'Iki nemokamo pristatymo trūksta ' + m + '.'; },
       'dHow': 'Pristatymas arba atsiėmimas', 'dDpd': 'Atvėsintas DPD pristatymas Lietuvoje', 'dDpdSub': 'Per 1–2 darbo dienas. 10 €, nemokamai nuo 100 €.',
       'dPick': 'Atsiėmimas „Dirvoje“, Dominikonų g. 11, Vilnius', 'dPickSub': 'Nemokamai. Galėsite atsiimti nuo kitos „Dirvos“ darbo dienos (II–VI 11–⁠19 val., VII 11–⁠17 val., pirmadieniais nedirba). Atvykdami turėkite užsakymo numerį.', 'dMap': 'Rodyti žemėlapyje', 'pickupRow': 'Atsiėmimas „Dirvoje“',
@@ -571,7 +583,10 @@ header nav a{padding:8px 0;white-space:nowrap}
     try { var u = new URL(location.href); u.searchParams.delete('lang'); u.pathname = LANG === 'lt' ? '/lt' : '/'; if (u.href !== location.href) history.replaceState(null, '', u); } catch (e) {}
   }
   syncUrl();
-  function t(k) { return (STR[LANG] && STR[LANG][k] !== undefined) ? STR[LANG][k] : STR.en[k]; }
+  function t(k) {
+    if (PROMO && STR[LANG] && STR[LANG]['promo:' + k] !== undefined) return STR[LANG]['promo:' + k];
+    return (STR[LANG] && STR[LANG][k] !== undefined) ? STR[LANG][k] : STR.en[k];
+  }
   function pt(id, field, fallback) { var o = PTXT[LANG] && PTXT[LANG][id]; return o && o[field] !== undefined ? o[field] : fallback; }
   function page(name) { return '/' + name + (LANG === 'lt' ? '-lt' : '') + '.html'; }
   function num(v) { return LANG === 'lt' ? String(v).replace(/(\d)\.(\d)/g, '$1,$2') : v; }
@@ -918,6 +933,10 @@ header nav a{padding:8px 0;white-space:nowrap}
   };
   function bump(link) { link.classList.remove('bump'); void link.offsetWidth; link.classList.add('bump'); }
   fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+    if (typeof c.freeFromCents === 'number') {
+      var promo = c.freeFromCents === 0;
+      if (promo !== PROMO) { PROMO = promo; FREE_FROM = c.freeFromCents / 100; applyStatic(); renderCart(); }
+    }
     if (typeof c.shippingFeeCents === 'number') {
       feeCents = c.shippingFeeCents;
       document.getElementById('feeText').textContent = t('del.fee')(money(feeCents / 100));
