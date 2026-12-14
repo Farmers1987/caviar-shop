@@ -312,6 +312,21 @@ async function sendToMeta(session, o) {
   if (m.fbc) user.fbc = m.fbc;
   if (m.ip) user.client_ip_address = m.ip;
   if (m.ua) user.client_user_agent = m.ua;
+  // Better event matching: email, phone and address from the paid order, normalised and SHA-256 hashed as
+  // Meta requires (only reached with marketing consent, see the check above). Meta never gets them in clear text.
+  const crypto = require('crypto');
+  const h = (v) => crypto.createHash('sha256').update(v).digest('hex');
+  const a = o.address || {};
+  const email = String(o.email || '').trim().toLowerCase();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) user.em = [h(email)];
+  const phone = String(o.phone || '').replace(/\D/g, '').replace(/^00/, '');
+  if (phone.length >= 8) user.ph = [h(phone)];
+  const zip = String(a.postal_code || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^[a-z]{2}(?=\d)/, ''); // "LT-01100" -> "01100"
+  if (zip) user.zp = [h(zip)];
+  const city = String(a.city || '').toLowerCase().replace(/[^\p{L}]/gu, '');
+  if (city) user.ct = [h(city)];
+  const country = String(a.country || '').toLowerCase();
+  if (/^[a-z]{2}$/.test(country)) user.country = [h(country)];
   const event = {
     event_name: 'Purchase', event_time: session.created || Math.floor(Date.now() / 1000), event_id: 'purchase-' + o.ref,
     action_source: 'website', event_source_url: SITE + '/success.html', user_data: user,
