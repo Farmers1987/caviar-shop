@@ -18,6 +18,11 @@ function strings(html) {
   return vm.runInNewContext('(' + src + ')', {}, { timeout: 1000 });
 }
 
+// Christmas offer (same end as PROMO in index.html and PROMO_FREE_UNTIL in _shared.js): while it runs,
+// the "promo:<key>" texts replace the normal ones, so search engines see the same offer as visitors.
+const PROMO_END = Date.parse('2026-12-21T23:59:59+02:00');
+const promoOn = () => Date.now() <= PROMO_END;
+
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // Replace the content of every element that carries data-t="key" with the text for that key.
@@ -27,7 +32,7 @@ function fillTexts(html, dict, lang) {
   const script = html.indexOf('<script>', body);
   let head = html.slice(0, body), mid = html.slice(body, script), tail = html.slice(script);
   mid = mid.replace(/<(\w+)((?:\s[^>]*?)?\sdata-t="([^"]+)"[^>]*)>([\s\S]*?)<\/\1>/g, (all, tag, attrs, key, inner) => {
-    const v = dict[key];
+    const v = promoOn() && typeof dict['promo:' + key] === 'string' ? dict['promo:' + key] : dict[key];
     if (typeof v !== 'string') return all;
     return `<${tag}${attrs}>${v.replace('{terms}', page('terms')).replace('{privacy}', page('privacy'))}</${tag}>`;
   });
@@ -36,7 +41,8 @@ function fillTexts(html, dict, lang) {
 
 // The Lithuanian page served at /lt: Lithuanian HTML, head tags and its own canonical address.
 const LT_HEAD = {
-  description: 'Švieži, nepasterizuoti sibirinio ir rusinio eršketo (Oscietra) ikrai – nuo 45 €. Atvėsintus pristatome visoje Lietuvoje, o Vilniuje galite atsiimti nemokamai. Užsisakykite iki gruodžio 21 d., kad gautumėte iki Kalėdų. Nemokamas pristatymas nuo 100 €.',
+  description: 'Švieži, nepasterizuoti sibirinio ir rusinio eršketo (Oscietra) ikrai nuo 45 €. Atvėsintus pristatome visoje Lietuvoje, o Vilniuje galite atsiimti nemokamai. Nemokamas pristatymas nuo 100 €.',
+  promoDescription: 'Švieži, nepasterizuoti sibirinio ir rusinio eršketo (Oscietra) ikrai nuo 45 €. Užsisakykite iki gruodžio 21 d., ir atvėsintus ikrus nemokamai pristatysime visoje Lietuvoje iki Kalėdų. Vilniuje galite atsiimti nemokamai.',
   ogTitle: 'Juodieji eršketų ikrai Kalėdų stalui – Antonius Caviar',
   ogDescription: 'Švieži sibirinio ir rusinio eršketo ikrai – nuo 45 €. Atvėsintus pristatome visoje Lietuvoje. Užsisakykite iki gruodžio 21 d.',
   ogImageAlt: 'Atidaryta Antonius ikrų skardinė – juodieji eršketų ikrai Kalėdų stalui',
@@ -53,7 +59,7 @@ function lithuanian(html = readIndex()) {
   let s = fillTexts(html, dict.lt, 'lt');
   s = s.replace('<html lang="en">', '<html lang="lt">');
   s = s.replace(/<title>[^<]*<\/title>/, `<title>${escAttr(dict.lt.title)}</title>`);
-  s = setMeta(s, 'name', 'description', LT_HEAD.description);
+  s = setMeta(s, 'name', 'description', promoOn() ? LT_HEAD.promoDescription : LT_HEAD.description);
   s = setMeta(s, 'property', 'og:title', LT_HEAD.ogTitle);
   s = setMeta(s, 'property', 'og:description', LT_HEAD.ogDescription);
   s = setMeta(s, 'property', 'og:image:alt', LT_HEAD.ogImageAlt);
