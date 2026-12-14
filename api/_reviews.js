@@ -164,7 +164,9 @@ async function sendDue(key, now = Date.now()) {
 // ---- the review page ----
 async function orderForReview(id, tok, key) {
   if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return null;
-  const s = await stripe(`checkout/sessions/${id}`, key);
+  let s;
+  try { s = await stripe(`checkout/sessions/${id}`, key); }
+  catch (e) { if (/stripe 404/.test(e.message)) return null; throw e; } // unknown order: same as a wrong link
   const m = s.metadata || {};
   if (s.payment_status !== 'paid' || !sameToken(m.review_token, tok)) return null;
   return {
