@@ -739,7 +739,7 @@ header nav a{padding:8px 0;white-space:nowrap}
     var table = el('table', {}, [el('caption', { text: t('per100') }), el('tbody', {}, rows)]);
     var d = el('details', {}, [el('summary', { text: t('facts') }), ingredients, table, el('p', { text: t('producer') })]);
     if (openFacts[p.id]) d.setAttribute('open', '');
-    d.addEventListener('toggle', function () { openFacts[p.id] = d.open; if (d.open) viewItem(p.id + '-' + (sizes[p.id] || 30)); });
+    d.addEventListener('toggle', function () { openFacts[p.id] = d.open; if (d.open) { viewItem(p.id + '-' + (sizes[p.id] || 30)); vaEvent('facts_open', { caviar: p.id }); } });
     return d;
   }
   var changed = null, changedPrice = null;
@@ -751,11 +751,11 @@ header nav a{padding:8px 0;white-space:nowrap}
       var price = size === 30 ? p.p30 : p.p50;
       var thumbs = el('div', { class: 'thumbs', role: 'group', 'aria-label': t('images') }, p.shots.map(function (s, i) {
         return el('button', { type: 'button', 'aria-label': p.name + ': ' + t('shots')[i], 'aria-pressed': String(i === shot),
-          onclick: function () { shots[p.id] = i; changed = p.id; renderProducts(); viewItem(p.id + '-' + (sizes[p.id] || 30)); } }, [el('img', { src: '/img/' + s + '.webp', alt: '', loading: 'lazy' })]);
+          onclick: function () { shots[p.id] = i; changed = p.id; renderProducts(); viewItem(p.id + '-' + (sizes[p.id] || 30)); vaEvent('photo_click', { caviar: p.id, photo: i + 1 }); } }, [el('img', { src: '/img/' + s + '.webp', alt: '', loading: 'lazy' })]);
       }));
       var sizeBtns = el('div', { class: 'sizes', role: 'group', 'aria-label': t('size') }, [30, 50].map(function (g) {
         return el('button', { type: 'button', text: g + ' g', 'aria-pressed': String(g === size),
-          onclick: function () { sizes[p.id] = g; changedPrice = p.id; renderProducts(); viewItem(p.id + '-' + g); } });
+          onclick: function () { if (sizes[p.id] !== g && !(g === 30 && !sizes[p.id])) vaEvent('size_select', { item: p.id + '-' + g, after: after() }); sizes[p.id] = g; changedPrice = p.id; renderProducts(); viewItem(p.id + '-' + g); } });
       }));
       root.appendChild(el('article', { class: 'card' }, [
         el('div', { class: 'shot' }, [el('img', { class: changed === p.id ? 'swap' : '', src: '/img/' + p.shots[shot] + '.webp', alt: 'Antonius Caviar ' + p.name })]),
@@ -777,7 +777,7 @@ header nav a{padding:8px 0;white-space:nowrap}
           el('p', { class: 'small', style: 'font-size:13px', text: perKg(price / size * 1000) })
         ]),
         stockLine(p.id + '-' + size),
-        addButton(p.id + '-' + size),
+        seenWatch(addButton(p.id + '-' + size), p.id),
         nutritionBlock(p)
       ]));
       if (p.award) { // corner tag, positioned absolutely so it takes no row in the card grid
@@ -838,13 +838,26 @@ header nav a{padding:8px 0;white-space:nowrap}
   function vaEvent(name, data) { try { window.va('event', { name: name, data: data || {} }); } catch (e) {} }
   function after() { var s = (Date.now() - T0) / 1000; return s < 10 ? '0-10s' : s < 30 ? '10-30s' : s < 60 ? '30-60s' : '60s+'; }
   function once(key, name, data) { if (sentOnce[key]) return; sentOnce[key] = 1; vaEvent(name, data); }
+  // Did the visitor actually see a caviar's "add to basket" button (with the price just above it)? Once per caviar.
+  var btnIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { once('b-' + x.target._cav, 'add_button_seen', { caviar: x.target._cav, after: after() }); btnIO.unobserve(x.target); } });
+  }, { threshold: 1 }) : null;
+  function seenWatch(btn, id) { if (btnIO && !sentOnce['b-' + id]) { btn._cav = id; btnIO.observe(btn); } return btn; }
+  // Where they were when they left: the last section reached, and whether anything was in the basket.
+  var lastSection = 'top';
+  function exitEvent() {
+    var n = Object.keys(cart).reduce(function (a, k) { return a + cart[k]; }, 0);
+    once('exit', 'page_exit', { last: lastSection, basket: n > 0 ? 'yes' : 'no' });
+  }
   function measure() {
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) { once('s-' + e.target.id, 'section_view', { section: e.target.id, after: after() }); io.unobserve(e.target); } });
+        es.forEach(function (e) { if (e.isIntersecting) { lastSection = e.target.id; once('s-' + e.target.id, 'section_view', { section: e.target.id, after: after() }); io.unobserve(e.target); } });
       }, { threshold: 0, rootMargin: '0px 0px -40% 0px' }); // counted when the section's top reaches 60 % down the screen (tall sections never show a quarter on a phone)
       ['caviar', 'accessories', 'about', 'delivery', 'order'].forEach(function (id) { var n = document.getElementById(id); if (n) io.observe(n); });
     }
+    window.addEventListener('pagehide', exitEvent);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') exitEvent(); });
     // Time on page, counted only while the page is in view.
     var seen = 0, last = Date.now(), marks = [30, 90, 180];
     setInterval(function () {
