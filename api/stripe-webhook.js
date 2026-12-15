@@ -395,6 +395,13 @@ module.exports = async (req, res) => {
           html: dirvaMail(o), attachments: o.label ? [{ filename: `DPD-label-${o.ref}.pdf`, content: o.label }] : undefined });
       } catch (e) { console.error('Dirva mail failed', e.message); }
     }
+    const SMS = require('./_sms.js');
+    if (SMS.configured() && !(session.metadata && session.metadata.sms_sent)) {
+      try { // never stops the mails; marked so a webhook retry does not send it twice
+        console.log('Dirva SMS', JSON.stringify(await SMS.send(SMS.orderText(o))));
+        await stripe(`checkout/sessions/${id}`, key, new URLSearchParams({ 'metadata[sms_sent]': '1' }).toString());
+      } catch (e) { console.error('Dirva SMS failed', e.message); }
+    }
     if (o.email) {
       await sendMail(mailKey, id + '-customer', { from: FROM, to: [o.email], reply_to: [CUSTOMER_CONTACT, REPLY_TO], subject: (L[o.lang] || L.en).subject(o.ref), html: customerMail(o) });
     }

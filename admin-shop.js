@@ -52,6 +52,14 @@
     var box = $('tab-shop'); box.textContent = '';
     box.appendChild(el('h1', { text: role === 'admin' ? 'Shop orders' : 'Dirva orders' }));
     box.appendChild(el('p', { class: 'hint', text: (test ? 'Test mode: these are sandbox orders. ' : '') + (role === 'admin' ? 'Private customers\' orders (newest first, up to 90 days back). Payments and refunds are handled in Stripe; mark pickups and hand-overs here.' : 'Orders to pack for DPD and orders customers collect here. Mark each step when it is done. The customer shows the order number when collecting.') }));
+    if (role === 'admin') {
+      var smsNote = el('span', { class: 'hint', style: 'margin-left:10px' });
+      box.appendChild(el('p', { style: 'margin:0 0 14px' }, [btn('Send test SMS to Dirva', function () {
+        var b = this; b.disabled = true; smsNote.textContent = 'Sending…';
+        call('sms_test', {}).then(function (r) { smsNote.textContent = 'Sent to ' + r.sent.map(function (x) { return x.to; }).join(', ') + '. Ask Dirva if it arrived.'; b.disabled = false; },
+          function (e) { smsNote.textContent = e.message === 'sms_not_configured' ? 'SMS is not set up yet (Twilio keys or Dirva number missing in Vercel).' : 'The SMS could not be sent. See the logs.'; b.disabled = false; });
+      }, true), smsNote]));
+    }
     var todo = orders.filter(function (o) { return status(o)[2]; }).length;
     var week = orders.filter(function (o) { return Date.now() - o.created < 7 * 86400000 && !(o.refunded >= o.total); });
     box.appendChild(el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px' }, role === 'admin' ? [

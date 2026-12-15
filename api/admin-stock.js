@@ -204,6 +204,12 @@ module.exports = async (req, res) => {
     }
     if (who !== 'admin') return res.status(403).json({ error: 'forbidden' });
     if (/^review/.test(String((req.query && req.query.action) || ''))) return await reviewAdmin(req, res);
+    if (String((req.query && req.query.action) || '') === 'sms_test' && req.method === 'POST') {
+      const SMS = require('./_sms.js');
+      if (!SMS.configured()) return res.status(400).json({ error: 'sms_not_configured' });
+      try { return res.status(200).json({ ok: true, sent: await SMS.send('Bandomoji zinute is Farmers & Company: SMS apie naujus uzsakymus veikia.') }); }
+      catch (e) { console.error('SMS test failed', e.message); return res.status(502).json({ error: 'sms_failed', detail: e.message.slice(0, 200) }); }
+    }
     if (req.method === 'POST') {
       let body = req.body;
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
