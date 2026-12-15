@@ -101,6 +101,7 @@
         d.appendChild(el('p', { style: 'margin:0;font-size:14px' }, ['DPD parcel ', el('strong', { text: o.parcel }), ' · ', el('a', { href: o.track, target: '_blank', rel: 'noopener', text: 'Track' }),
           o.dpdStatus ? ' · DPD: ' + o.dpdStatus.text + (o.dpdStatus.at ? ' (' + o.dpdStatus.at + ')' : '') : '',
           o.pickupDate ? el('br') : null, o.pickupDate ? 'Courier pickup booked for ' + o.pickupDate + '.' : null]));
+        if (!o.pickupDate && !o.shipped) acts.appendChild(btn('Book DPD courier', function () { courier(o, msgs, this); }));
         acts.appendChild(btn('Download label (PDF)', function () { label(o, msgs); }, true));
         acts.appendChild(o.shipped ? btn('Undo: not handed over', function () { mark(o, 'handed_over', true, msgs); }, true) : btn('Handed to DPD', function () { mark(o, 'handed_over', false, msgs); }));
       } else {
@@ -126,6 +127,13 @@
       var a = el('a', { href: 'data:application/pdf;base64,' + r.label, download: 'DPD-label-' + o.ref + '.pdf' }); document.body.appendChild(a); a.click(); a.remove();
       say(msgs, 'Label downloaded.');
     }, function (e) { say(msgs, (e.message === 'dpd_gone' ? 'This shipment no longer exists at DPD (it was deleted, e.g. after a test). Create a new one in the DPD portal if the order still has to go out.' : 'Could not get the label from DPD. Try again in a minute.') + ' If it keeps failing, call DPD on ' + DPD_PHONE + (o.parcel ? ' and give parcel number ' + o.parcel : '') + '.' + (e.told ? ' Steffen has been sent a mail about order ' + o.ref + ' for information.' : ''), true); });
+  }
+  function courier(o, msgs, b) {
+    b.disabled = true; say(msgs, 'Booking the DPD courier…');
+    call('order_pickup', { id: o.id }).then(function (r) {
+      say(msgs, (r.existing ? 'A DPD courier was already booked at Dirva for ' : 'DPD courier booked for ') + r.date + (r.from ? ', ' + r.from + '–' + r.to : '') + '. This parcel goes with it.');
+      setTimeout(function () { load(pw); }, 2500);
+    }, function () { b.disabled = false; say(msgs, 'DPD did not accept the booking. Book the courier in the DPD portal (esiunta.dpd.lt) or call DPD on ' + DPD_PHONE + ' and give parcel number ' + o.parcel + '.', true); });
   }
   // Short message about an order; goes by mail to Steffen and Dirva with the order number.
   function problem(o, msgs) {

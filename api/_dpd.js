@@ -46,7 +46,7 @@ async function dpd(path, method, body) {
   });
   const text = await r.text();
   let data; try { data = JSON.parse(text); } catch (e) { data = text; }
-  if (!r.ok) throw new Error(`DPD ${method} ${path} ${r.status}: ${String(text).slice(0, 300)}`);
+  if (!r.ok) throw new Error(`DPD ${method} ${path} ${r.status}: ${String(text).slice(0, 1500)}`); // long enough to show every validation error
   return data;
 }
 
@@ -211,13 +211,22 @@ async function orderPickup(plan, shipmentId) {
   if (!ref) { try { const p = await pickupOn(plan.date); ref = p && p.id; } catch (e) {} }
   return { raw: r, ref };
 }
+// DPD's live API rejected `shipmentUuids` (the 2023 PDF's name) on 15 Dec 2026: "The parcel field is
+// required when none of shipment ids / delivery ids / pallets are present". So: send `shipmentIds`; if DPD
+// still rejects the request, book the pickup by parcel count instead (always accepted per that message).
 async function orderPickupRaw(plan, shipmentId) {
   const s = sender();
-  return dpd('/pickups', 'POST', {
+  const base = {
     pickupDate: plan.date, pickupTimeFrom: plan.from, pickupTimeTo: plan.to,
     address: { name: s.name, contactName: s.contactName, phone: s.phone, street: s.street, streetNo: s.streetNo, city: s.city, postalCode: s.postalCode, country: s.country },
-    shipmentUuids: [shipmentId],
-  });
+  };
+  try {
+    return await dpd('/pickups', 'POST', Object.assign({}, base, { shipmentIds: [shipmentId] }));
+  } catch (e) {
+    if (!/ 422: /.test(e.message)) throw e;
+    console.error('DPD pickup with shipmentIds rejected, retrying with parcel count', e.message);
+    return dpd('/pickups', 'POST', Object.assign({}, base, { parcel: { count: 1, weight: Number(process.env.DPD_PARCEL_WEIGHT_KG || 2) } }));
+  }
 }
 
 // One DPD pickup per day for shop and B2B orders together. A tiny marker file in Vercel Blob

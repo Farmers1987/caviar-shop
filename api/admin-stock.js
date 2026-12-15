@@ -98,6 +98,27 @@ async function shopOrders(req, res, key, who) {
         return res.status(gone ? 410 : 502).json({ error: gone ? 'dpd_gone' : 'dpd_failed', told });
       }
     }
+    // Books the DPD courier for an order whose automatic booking failed (or never ran). One pickup per day:
+    // if one is already booked at Dirva for that date (by the site or by hand in the portal), it is reused.
+    if (action === 'order_pickup') {
+      const m = s.metadata || {};
+      if (!m.dpd_shipment) return res.status(400).json({ error: 'no_shipment' });
+      if (m.dpd_pickup_date) return res.status(200).json({ ok: true, existing: true, date: m.dpd_pickup_date });
+      try {
+        const plan = await DPD.planPickup();
+        const setDate = () => stripe(`checkout/sessions/${id}`, key, new URLSearchParams({ 'metadata[dpd_pickup_date]': plan.date }).toString());
+        const had = (await DPD.pickupMarked(plan.date).catch(() => false)) || await DPD.pickupOn(plan.date).catch(() => null);
+        if (had) { await DPD.markPickup(plan.date).catch(() => {}); await setDate(); return res.status(200).json({ ok: true, existing: true, date: plan.date, from: plan.from, to: plan.to }); }
+        const r = await DPD.orderPickup(plan, m.dpd_shipment);
+        await DPD.markPickup(plan.date).catch(() => {});
+        await setDate();
+        console.log('DPD pickup booked from admin', id.slice(-8), plan.date, plan.from, plan.to, r.ref);
+        return res.status(200).json({ ok: true, date: plan.date, from: plan.from, to: plan.to, ref: r.ref || null });
+      } catch (e) {
+        console.error('DPD pickup from admin failed', e.message);
+        return res.status(502).json({ error: 'dpd_failed' });
+      }
+    }
     if (action === 'order_problem') {
       const text = String(b.text || '').trim().slice(0, 1000);
       if (text.length < 3) return res.status(400).json({ error: 'invalid' });
