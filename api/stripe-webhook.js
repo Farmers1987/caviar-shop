@@ -18,6 +18,8 @@ const SITE = (process.env.SITE_URL || 'https://caviar-shop.vercel.app').replace(
 const FROM = process.env.ORDER_FROM || 'Farmers & Company <hello@farmersandcompany.lt>';
 // hello@ only sends; replies and customer questions go to Steffen.
 const REPLY_TO = process.env.ORDER_REPLY_TO || 'sp@farmersandcompany.lt';
+// Customers' questions about their order go to Dirva (who packs and hands over); Steffen gets a copy.
+const CUSTOMER_CONTACT = process.env.CUSTOMER_CONTACT || 'dirva@bfr.lt';
 const NOTIFY_TO = process.env.ORDER_NOTIFY_TO || 'sp@farmersandcompany.lt';
 
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -86,7 +88,7 @@ const L = {
     itemName: (name) => name,
     delivery: 'Delivery in Lithuania', free: 'Free', total: 'Total incl. VAT',
     hDelivery: 'Delivery',
-    deliveryText: 'DPD will deliver your order within 1–2 working days. The products are kept chilled during delivery. DPD will keep you informed about your parcel by message.',
+    deliveryText: 'DPD will deliver your order within 1–2 working days. The products are kept chilled during delivery. DPD will keep you informed about your parcel by message. Orders placed at the weekend or on a Monday are sent on Tuesday.',
     parcel: 'DPD parcel number', track: 'Track your parcel',
     hAddress: 'Delivery address', country: { LT: 'Lithuania' }, note: 'Note for the courier',
     pickupRow: 'Pick-up at Dirva', hPickup: 'Pick-up',
@@ -113,7 +115,7 @@ const L = {
     itemName: (name) => { const m = /^(Antonius Caviar [^,]+), (.+)$/.exec(name); return m ? `„${m[1]}“ ikrai, ${m[2]}` : name; },
     delivery: 'Pristatymas Lietuvoje', free: 'Nemokamas', total: 'Iš viso su PVM',
     hDelivery: 'Pristatymas',
-    deliveryText: 'Jūsų užsakymą per 1–2 darbo dienas pristatys DPD. Pristatymo metu prekės laikomos šaltai. Apie siuntos eigą DPD Jus informuos pranešimais.',
+    deliveryText: 'Jūsų užsakymą per 1–2 darbo dienas pristatys DPD. Pristatymo metu prekės laikomos šaltai. Apie siuntos eigą DPD Jus informuos pranešimais. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį.',
     parcel: 'DPD siuntos numeris', track: 'Sekti siuntą',
     hAddress: 'Pristatymo adresas', country: { LT: 'Lietuva' }, note: 'Pastaba kurjeriui',
     pickupRow: 'Atsiėmimas „Dirvoje“', hPickup: 'Atsiėmimas',
@@ -169,7 +171,7 @@ ${o.note ? `<p style="margin:8px 0 0">${t.note} – ${esc(o.note)}</p>` : ''}`}
 ${h2(t.hStorage)}
 <p style="margin:0">${o.pickup ? t.storagePickup : t.storage}</p>
 ${h2(t.hQuestions)}
-<p style="margin:0 0 10px">${t.questions(`<a href="mailto:${esc(REPLY_TO)}" style="color:#0e2219">${esc(REPLY_TO)}</a>`)}</p>
+<p style="margin:0 0 10px">${t.questions(`<a href="mailto:${esc(CUSTOMER_CONTACT)}?cc=${esc(REPLY_TO)}" style="color:#0e2219">${esc(CUSTOMER_CONTACT)}</a>`)}</p>
 <p style="margin:0 0 14px">${o.pickup ? t.returnsPickup : t.returns}</p>
 <p style="margin:0 0 22px;font-size:13px;color:${g}">${link('withdraw', t.links[0])} · ${link('terms', t.links[1])} · ${link('privacy', t.links[2])}</p>
 <p style="margin:0">${t.bye}<br>${t.team}</p>`);
@@ -394,7 +396,7 @@ module.exports = async (req, res) => {
       } catch (e) { console.error('Dirva mail failed', e.message); }
     }
     if (o.email) {
-      await sendMail(mailKey, id + '-customer', { from: FROM, to: [o.email], reply_to: REPLY_TO, subject: (L[o.lang] || L.en).subject(o.ref), html: customerMail(o) });
+      await sendMail(mailKey, id + '-customer', { from: FROM, to: [o.email], reply_to: [CUSTOMER_CONTACT, REPLY_TO], subject: (L[o.lang] || L.en).subject(o.ref), html: customerMail(o) });
     }
     await stripe(`checkout/sessions/${id}`, key, new URLSearchParams({ 'metadata[mails_sent]': '1' }).toString());
     await sendToMeta(session, o);
