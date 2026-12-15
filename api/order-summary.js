@@ -24,6 +24,9 @@ async function reviews(req, res, key) {
       if (!key) return res.status(503).json({ error: 'failed' });
       const out = await R.sendDue(key);
       console.log('review asks', JSON.stringify(out));
+      // Same daily run: Steffen's mail about tins expiring within 30 days.
+      try { out.expiry = await require('./_expiry.js').sendDaily(key); console.log('expiry mail', JSON.stringify(out.expiry)); }
+      catch (e) { console.error('expiry mail failed', e.message); out.expiry = { error: true }; }
       return res.status(200).json(out);
     }
     if (!key) return res.status(503).json({ error: 'failed' });
