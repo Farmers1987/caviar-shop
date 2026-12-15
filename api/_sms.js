@@ -9,9 +9,10 @@ const DPD_PHONE = process.env.DPD_PHONE || '8 700 55 700';
 // Login: a restricted API key (TWILIO_API_KEY_SID "SK…" + TWILIO_API_KEY_SECRET) is preferred over the account's
 // master Auth Token; either works. TWILIO_ACCOUNT_SID ("AC…") is always needed for the address.
 function login() {
-  const k = process.env.TWILIO_API_KEY_SID, s = process.env.TWILIO_API_KEY_SECRET;
+  const t = (v) => String(v || '').trim();
+  const k = t(process.env.TWILIO_API_KEY_SID), s = t(process.env.TWILIO_API_KEY_SECRET);
   if (k && s) return [k, s];
-  if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) return [process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN];
+  if (t(process.env.TWILIO_ACCOUNT_SID) && t(process.env.TWILIO_AUTH_TOKEN)) return [t(process.env.TWILIO_ACCOUNT_SID), t(process.env.TWILIO_AUTH_TOKEN)];
   return null;
 }
 function configured() {
@@ -40,7 +41,7 @@ function orderText(o) {
 }
 
 async function send(body, to) {
-  const sid = process.env.TWILIO_ACCOUNT_SID; const [user, pass] = login();
+  const sid = String(process.env.TWILIO_ACCOUNT_SID || '').trim(); const [user, pass] = login();
   const from = (process.env.TWILIO_FROM || 'FarmersCo').slice(0, 11);
   const out = [];
   for (const n of to || recipients()) {
@@ -50,7 +51,11 @@ async function send(body, to) {
       body: new URLSearchParams({ To: n, From: from, Body: body }).toString(),
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`Twilio ${r.status}: ${d.message || ''}`);
+    if (!r.ok) {
+      // On a login error, say what was used (key name start and lengths only, never the secret itself).
+      const hint = r.status === 401 ? ` [user ${user.slice(0, 4)}…(${user.length} chars), secret ${pass.length} chars, account ${sid.slice(0, 6)}…]` : '';
+      throw new Error(`Twilio ${r.status}: ${d.message || ''}${hint}`);
+    }
     out.push({ to: n.slice(0, 6) + '…', sid: d.sid, status: d.status, segments: d.num_segments });
   }
   return out;
