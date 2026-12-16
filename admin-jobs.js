@@ -220,7 +220,7 @@
       });
     }
     call('job_products').then(function (d) { products = d.products || []; drawProducts(); }, function () { plist.textContent = 'Could not load the products.'; });
-    var ERR = { missing: 'Write the customer\'s name and choose how it is delivered.', no_address: 'Bolt and DPD need street and city (DPD also the postcode).', no_phone: 'Bolt and DPD need the customer\'s phone number.', invalid_items: 'Choose at least one product.', stock: 'Not enough on the shelf of one or more products.' };
+    var ERR = { missing: 'Write the customer\'s name and choose how it is delivered.', no_address: 'Bolt and DPD need street and city (DPD also the postcode).', no_phone: 'Bolt and DPD need the customer\'s phone number.', no_email: 'DPD needs the customer\'s email and phone.', invalid_items: 'Choose at least one product.', stock: 'Not enough on the shelf of one or more products.' };
     var send = btn('Create order and tell Dirva', function () {
       var items = Object.keys(qty).filter(function (k) { return qty[k] > 0; }).map(function (k) { return { id: k, qty: qty[k] }; });
       send.disabled = true; say(msgs, 'Creating the order…');
@@ -235,7 +235,7 @@
     form = el('details', { style: 'border:1px solid ' + C.line + ';padding:12px 14px' }, [
       el('summary', { style: 'cursor:pointer;font-weight:600', text: '+ Create an order by hand (phone, shop, friends)' }),
       el('div', { style: 'display:flex;flex-direction:column;gap:12px;margin-top:12px' }, [
-        el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px' }, [f('Customer name', name), f('Phone', phone, 'Needed for Bolt and DPD'), f('Email (optional)', email)]),
+        el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px' }, [f('Customer name', name), f('Phone', phone, 'Needed for Bolt and DPD'), f('Email', email, 'Needed for DPD')]),
         el('div', {}, [el('div', { style: 'font-size:14px;margin-bottom:6px', text: 'Delivery' }), radios]), addr,
         el('div', {}, [el('div', { style: 'font-size:14px;margin-bottom:6px', text: 'Products (from Dirva\'s shelf)' }), plist]),
         f('Note', note),

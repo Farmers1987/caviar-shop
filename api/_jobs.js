@@ -79,6 +79,7 @@ async function createManual(b) {
   if (delivery !== 'pickup' && !(street && city)) return { code: 400, body: { error: 'no_address' } };
   if (delivery !== 'pickup' && !phone) return { code: 400, body: { error: 'no_phone' } };
   if (delivery === 'dpd' && !postal) return { code: 400, body: { error: 'no_address' } };
+  if (delivery === 'dpd' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(str(b.email, 120))) return { code: 400, body: { error: 'no_email' } };
   const lines = []; const seen = new Set();
   for (const it of Array.isArray(b.items) ? b.items.slice(0, 20) : []) {
     const id = String(it.id), qty = Number(it.qty);
