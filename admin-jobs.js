@@ -100,11 +100,15 @@
         d.appendChild(el('p', { style: 'margin:0;font-size:14px' }, ['DPD parcel ', el('strong', { text: j.parcel || 'label not made yet' }), j.track ? ' · ' : '', j.track ? el('a', { href: j.track, target: '_blank', rel: 'noopener', text: 'Track' }) : null,
           j.pickupDate ? el('br') : null, j.pickupDate ? 'Courier pickup booked for ' + j.pickupDate + '.' : null]));
         acts.appendChild(btn('Download label (PDF)', function () { label(j, msgs); }, true));
-        if (j.kind === 'manual' && !j.pickupDate && !out) acts.appendChild(btn('Book DPD courier', function () { courier(j, msgs, this); }, true));
+        if (!j.pickupDate && !out) acts.appendChild(btn(j.kind === 'b2b' ? 'Book DPD courier (if not booked)' : 'Book DPD courier', function () { courier(j, msgs, this); }, true));
       } else d.appendChild(el('p', { style: 'margin:0;font-size:14px;color:' + C.bad, text: 'No DPD shipment was created for this order. Steffen creates it in the DPD portal, or call DPD on ' + DPD_PHONE + '.' }));
       if (j.packed) acts.appendChild(out ? btn('Undo: not handed over', function () { act('job_step', j, msgs, '', { step: 'handed_dpd', undo: true }); }, true) : btn('Handed to DPD', function () { act('job_step', j, msgs, 'Marked as handed to DPD.', { step: 'handed_dpd' }); }));
     } else if (j.delivery === 'bolt') {
-      if (!out) d.appendChild(el('p', { style: 'margin:0;font-size:14px;padding:10px 12px;background:#173325' }, [el('strong', { text: 'Book a Bolt courier' }), ' (Bolt app → Send / Courier) from Dirva, Dominikonų g. 11, to ', el('strong', { text: j.address }), ', recipient ' + j.name + (j.phone ? ', phone ' + j.phone : '') + '. Keep it chilled until the courier comes.']));
+      if (!out) d.appendChild(el('p', { style: 'margin:0;font-size:14px;padding:10px 12px;background:#173325' }, [el('strong', { text: 'Bolt courier' }), el('br'),
+        '1. Pack it chilled with cold packs: a gel bag, or a styrofoam box for bigger orders.', el('br'),
+        '2. Book a Bolt courier on Dirva\'s Bolt account (Bolt app → Send / Courier) from Dirva, Dominikonų g. 11, to ', el('strong', { text: j.address }), '.', el('br'),
+        '3. Enter the customer as recipient: ', el('strong', { text: j.name + (j.phone ? ', ' + j.phone : '') }), '. Then the customer gets Bolt\'s SMS with tracking.', el('br'),
+        el('span', { style: 'font-size:13px;color:' + C.muted, text: 'Farmers & Company pays for the Bolt trips afterwards.' })]));
       if (j.packed) acts.appendChild(out ? btn('Undo: not sent', function () { act('job_step', j, msgs, '', { step: 'bolt_sent', undo: true }); }, true) : btn('Sent with Bolt', function () { act('job_step', j, msgs, 'Marked as sent with Bolt.', { step: 'bolt_sent' }); }));
     } else if (j.packed) {
       acts.appendChild(out ? btn('Undo: not collected', function () { act('job_step', j, msgs, '', { step: 'collected', undo: true }); }, true) : btn('Collected by customer', function () { act('job_step', j, msgs, 'Marked as collected.', { step: 'collected' }); }));
@@ -244,7 +248,7 @@
 
   function badge() {
     var n = jobs ? jobs.filter(function (j) { return status(j)[2]; }).length : 0;
-    var b = $('nJobs'); if (b) { b.hidden = !n; b.textContent = n; }
+    var b = $('nJobs'); if (b) { b.hidden = !n; b.style.display = n ? '' : 'none'; b.textContent = n; }
   }
   function load(p) {
     pw = p || pw;
