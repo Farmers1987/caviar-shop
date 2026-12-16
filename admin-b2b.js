@@ -38,11 +38,12 @@
   });
   function tab(name) {
     document.querySelectorAll('.atabs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === name)); });
-    ['stock', 'shop', 'b2b', 'apps', 'customers', 'reviews'].forEach(function (n) { $('tab-' + n).hidden = n !== name; });
+    ['stock', 'shop', 'jobs', 'b2b', 'apps', 'customers', 'reviews'].forEach(function (n) { $('tab-' + n).hidden = n !== name; });
     if (name === 'shop' && window.FCShop) window.FCShop.load(pw).catch(function () {});
+    if (name === 'jobs' && window.FCJobs) window.FCJobs.load(pw).catch(function () {});
     if (name === 'reviews' && window.FCReviews) window.FCReviews.load(pw).catch(function () {});
     history.replaceState(null, '', name === 'stock' ? location.pathname : '#' + (name === 'apps' ? 'applications' : name));
-    if (name !== 'stock' && name !== 'shop' && name !== 'reviews' && !data) reload();
+    if (name !== 'stock' && name !== 'shop' && name !== 'jobs' && name !== 'reviews' && !data) reload();
   }
 
   function reload() {
@@ -81,7 +82,7 @@
       var head = el('button', { type: 'button', 'aria-expanded': String(open), style: 'width:100%;display:grid;grid-template-columns:110px minmax(0,1fr) 80px 110px auto;gap:12px;align-items:center;padding:12px 14px;background:' + (open ? '#173325' : 'none') + ';border:0;color:inherit;font:inherit;text-align:left;cursor:pointer',
         onclick: function () { openId = open ? null : o.id; renderOrders(); } }, [
         el('strong', { text: o.ref }),
-        el('span', { text: (o.customer ? o.customer.company : '?') + ' · ' + (o.delivery === 'pickup' ? 'Dirva' : 'DPD') + (o.split ? ' · split' : '') }),
+        el('span', { text: (o.customer ? o.customer.company : '?') + ' · ' + (o.delivery === 'pickup' ? 'Dirva' : o.delivery === 'bolt' ? 'Bolt' : 'DPD') + (o.split ? ' · split' : '') }),
         el('span', { style: 'color:' + C.soft, text: date(o.created_at) }),
         el('span', { style: 'text-align:right', text: money(o.subtotal_cents) }),
         el('span', { style: 'display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap' }, [badge(o.status), missingInvoice(o) ? el('span', { style: 'font-size:12px;color:' + C.bad, text: 'invoice' }) : null])
@@ -97,7 +98,7 @@
     var c = o.customer || {};
     d.appendChild(el('p', { style: 'margin:8px 0 0;color:' + C.soft }, [
       c.company + ' · ' + c.contact_name + ' · ', el('a', { href: 'mailto:' + c.email, text: c.email }), c.phone ? ' · ' + c.phone : '', el('br'),
-      o.delivery === 'pickup' ? 'Pickup at Dirva' : 'DPD to ' + [o.ship.street, o.ship.postal_code + ' ' + o.ship.city].join(', '),
+      o.delivery === 'pickup' ? 'Pickup at Dirva' : (o.delivery === 'bolt' ? 'Bolt courier to ' : 'DPD to ') + [o.ship.street, o.ship.postal_code + ' ' + o.ship.city].join(', '),
       o.po_ref ? ' · Customer ref.: ' + o.po_ref : '', o.note ? el('br') : null, o.note ? el('strong', { text: 'Note: ' + o.note }) : null
     ]));
     var msgs = el('div');
@@ -187,8 +188,8 @@
     var extras = cat.items.filter(function (i) { return !i.caviar; });
     var delivery = 'dpd';
     var rs = 'width:18px;height:18px;margin:0;accent-color:' + C.accent;
-    var dpdR = el('input', { type: 'radio', name: 'adel', checked: true, style: rs }), pickR = el('input', { type: 'radio', name: 'adel', style: rs });
-    dpdR.addEventListener('change', function () { delivery = 'dpd'; }); pickR.addEventListener('change', function () { delivery = 'pickup'; });
+    var dpdR = el('input', { type: 'radio', name: 'adel', checked: true, style: rs }), pickR = el('input', { type: 'radio', name: 'adel', style: rs }), boltR = el('input', { type: 'radio', name: 'adel', style: rs });
+    dpdR.addEventListener('change', function () { delivery = 'dpd'; }); pickR.addEventListener('change', function () { delivery = 'pickup'; }); boltR.addEventListener('change', function () { delivery = 'bolt'; });
     var split = el('input', { type: 'checkbox', checked: true, style: 'width:16px;height:16px;accent-color:' + C.accent });
     var conf = el('input', { type: 'checkbox', checked: true, style: 'width:16px;height:16px;accent-color:' + C.accent });
     var po = el('input', { type: 'text', maxlength: '60', placeholder: 'Optional' }), noteIn = el('input', { type: 'text', maxlength: '300', placeholder: 'Optional' });
@@ -215,7 +216,7 @@
       el('div', { style: 'overflow-x:auto;border:1px solid ' + C.line }, [table]),
       extras.length ? el('div', { style: 'display:flex;gap:16px;flex-wrap:wrap' }, extras.map(function (i) { return el('label', { style: 'display:flex;gap:8px;align-items:center' }, [i.name + ' (' + money(i.cents) + ')', qtyInput(i)]); })) : null,
       el('fieldset', { style: 'border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap' }, [el('legend', { style: 'font-size:13px;margin-bottom:6px', text: 'Delivery (always free)' }),
-        el('label', { style: 'display:flex;gap:8px;align-items:center' }, [dpdR, 'DPD to the customer\'s address']), el('label', { style: 'display:flex;gap:8px;align-items:center' }, [pickR, 'Pickup at Dirva'])]),
+        el('label', { style: 'display:flex;gap:8px;align-items:center' }, [dpdR, 'DPD to the customer\'s address']), el('label', { style: 'display:flex;gap:8px;align-items:center' }, [pickR, 'Pickup at Dirva']), el('label', { style: 'display:flex;gap:8px;align-items:center' }, [boltR, 'Bolt courier from Dirva (Dirva books it)'])]),
       el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14px' }, [split, 'With made-to-order items: ship stock items now and the rest later (partial delivery)']),
       el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap' }, [lbl('Customer reference / PO', po), lbl('Note', noteIn)]),
       el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14px' }, [conf, 'Send order confirmation to the customer']),
@@ -318,8 +319,9 @@
     ready: function (p) {
       pw = p;
       var h = location.hash;
-      if (h === '#shop' || h === '#b2b' || h === '#applications' || h === '#customers' || h === '#reviews') tab(h === '#applications' ? 'apps' : h.slice(1));
+      if (h === '#shop' || h === '#jobs' || h === '#b2b' || h === '#applications' || h === '#customers' || h === '#reviews') tab(h === '#applications' ? 'apps' : h.slice(1));
       if (window.FCReviews) window.FCReviews.count(pw);
+      if (window.FCJobs) window.FCJobs.load(pw).catch(function () {});
       if (window.FCShop) window.FCShop.count(pw);
       else if (!data) reload();
     }

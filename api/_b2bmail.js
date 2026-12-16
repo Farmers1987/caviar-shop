@@ -15,6 +15,7 @@ const T = {
     orderH: 'Thank you for your order',
     orderIntro: (r) => `we have received your order <strong>${r}</strong>. You will receive an invoice by email when it ships, payment within 14 days.`,
     planDpdNow: 'Your order is sent chilled with DPD, free of charge. You will get the parcel number and a tracking link when it leaves us.',
+    planBoltNow: 'Your order is brought to you chilled by a Bolt courier from Dirva, Dominikonų g. 11, Vilnius. The courier calls on the phone number we have for you.',
     planPickupNow: `Your order will be ready to collect at ${DIRVA} from the next day Dirva is open (Tuesday–Saturday 11:00–19:00, Sunday 11:00–17:00, closed on Mondays). We email you when it is ready. Please bring your order number.`,
     planSplit: 'You chose two deliveries: the tins in stock go now, the made-to-order tins follow when they arrive, usually within a week. Each delivery is invoiced when it ships.',
     planTogether: 'Your order includes made-to-order tins, so we send everything together when they arrive, usually within a week. We confirm the date by email.',
@@ -52,6 +53,7 @@ const T = {
     orderH: 'Dėkojame už užsakymą',
     orderIntro: (r) => `gavome Jūsų užsakymą <strong>${r}</strong>. Kai užsakymą išsiųsime, sąskaitą faktūrą gausite el. paštu; apmokėjimo terminas – 14 dienų.`,
     planDpdNow: 'Užsakymą atvėsintą nemokamai pristatys DPD. Kai siunta bus išsiųsta, gausite siuntos numerį ir sekimo nuorodą.',
+    planBoltNow: 'Užsakymą atvėsintą pristatys „Bolt“ kurjeris iš „Dirvos“ (Dominikonų g. 11, Vilnius). Kurjeris Jums paskambins nurodytu telefono numeriu.',
     planPickupNow: `Užsakymą galėsite atsiimti ${DIRVA_LT} nuo kitos „Dirvos“ darbo dienos („Dirva“ dirba antradieniais–šeštadieniais 11:00–19:00, sekmadieniais 11:00–17:00, pirmadieniais nedirba). Kai užsakymas bus paruoštas, informuosime el. paštu. Atvykdami turėkite užsakymo numerį.`,
     planSplit: 'Pasirinkote du pristatymus: sandėlyje esančias skardines siunčiame dabar, o pagal užsakymą gaminamas – kai jas gausime, dažniausiai per savaitę. Už kiekvieną pristatymą išrašoma atskira sąskaita.',
     planTogether: 'Jūsų užsakyme yra pagal užsakymą gaminamų skardinių, todėl viską išsiųsime kartu, kai jas gausime, dažniausiai per savaitę. Datą patvirtinsime el. paštu.',
@@ -103,8 +105,9 @@ const isDecember = () => new Date().getUTCMonth() === 11;
 function orderConfirmation(o, lines, c, d) {
   const L = t(o.lang);
   const mto = lines.some((l) => l.made_to_order);
-  let plan = o.delivery === 'pickup' ? L.planPickupNow : L.planDpdNow;
-  if (mto) plan = (o.split ? L.planSplit : L.planTogether) + ' ' + (o.delivery === 'pickup' ? L.planPickupNow : L.planDpdNow) + (isDecember() ? ' ' + L.december : '');
+  const now = o.delivery === 'pickup' ? L.planPickupNow : o.delivery === 'bolt' ? L.planBoltNow : L.planDpdNow;
+  let plan = now;
+  if (mto) plan = (o.split ? L.planSplit : L.planTogether) + ' ' + now + (isDecember() ? ' ' + L.december : '');
   const addr = o.delivery === 'pickup' ? (o.lang === 'lt' ? DIRVA_LT : DIRVA) : [o.ship_name, o.ship_street, [o.ship_postal_code, o.ship_city].filter(Boolean).join(' ')].filter(Boolean).map(esc).join('<br>');
   return {
     subject: L.orderSubject(o.ref),

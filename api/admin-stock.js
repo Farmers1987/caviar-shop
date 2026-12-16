@@ -198,7 +198,24 @@ module.exports = async (req, res) => {
   const key = process.env.STRIPE_SECRET_KEY;
   try {
     const who = role(req);
-    if (/^order/.test(String((req.query && req.query.action) || ''))) {
+    const act = String((req.query && req.query.action) || '');
+    // Dirva's other orders (made by hand, B2B): see api/_jobs.js. Creating and cancelling is for the admin only.
+    if (/^job_/.test(act)) {
+      const J = require('./_jobs.js');
+      const db = require('./_db.js');
+      if (!db.enabled()) return res.status(503).json({ error: 'no_database' });
+      let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+      b = b || {};
+      const adminOnly = { job_create: 1, job_cancel: 1, job_products: 1 };
+      if (adminOnly[act] && who !== 'admin') return res.status(403).json({ error: 'forbidden' });
+      if (req.method === 'GET' && act === 'job_list') return res.status(200).json(Object.assign({ role: who }, await J.list()));
+      if (req.method === 'GET' && act === 'job_products') return res.status(200).json({ products: await J.products() });
+      const fn = { job_create: J.createManual, job_pack: (x) => J.pack(x, who), job_unpack: J.unpack, job_step: J.step, job_cancel: J.cancel, job_label: J.label, job_courier: J.courier }[act];
+      if (req.method !== 'POST' || !fn) return res.status(400).json({ error: 'invalid' });
+      const r = await fn(b);
+      return res.status(r.code).json(r.body);
+    }
+    if (/^order/.test(act)) {
       if (!key) return res.status(503).json({ error: 'failed' });
       return await shopOrders(req, res, key, who);
     }
@@ -223,7 +240,7 @@ module.exports = async (req, res) => {
       id: k, name: STOCK_ITEMS[k].name,
       available: av ? av.available[k] : null,
       soldSince: av ? av.taken[k] || 0 : 0,
-      batches: av && av.batches[k] ? stock.remainingBatches(av.batches[k], av.taken[k]) : [],
+      batches: av && av.batches[k] ? stock.remainingBatches(av.batches[k], av.taken[k], (av.picks || {})[k]) : [],
     }));
     return res.status(200).json({ on: !!av, setAt: av ? av.setAt : null, products });
   } catch (e) {

@@ -24,16 +24,17 @@ header .in{max-width:1100px;display:flex;justify-content:space-between;align-ite
 <button class="btn" id="go" type="button">Log in</button>
 <p class="note" id="err" role="alert" hidden></p>
 </div>
-<div id="app" hidden><span id="nShop" style="display:none"></span><div id="tab-shop"></div></div>
+<div id="app" hidden><span id="nShop" style="display:none"></span><span id="nJobs" style="display:none"></span><div id="tab-shop"></div><div id="tab-jobs" style="margin-top:40px"></div></div>
 </main>
 <script src="/admin-shop.js"></script>
+<script src="/admin-jobs.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'fc-dirva';
   function show(pw) {
     $('login').hidden = true; $('app').hidden = false; $('out').hidden = false;
-    window.FCShop.load(pw).then(function () { try { sessionStorage.setItem(KEY, pw); } catch (e) {} }, function () { logout('Wrong password, or too many attempts. Try again in 15 minutes.'); });
+    window.FCShop.load(pw).then(function () { try { sessionStorage.setItem(KEY, pw); } catch (e) {} window.FCJobs.load(pw).catch(function () {}); }, function () { logout('Wrong password, or too many attempts. Try again in 15 minutes.'); });
   }
   function logout(msg) {
     try { sessionStorage.removeItem(KEY); } catch (e) {}
@@ -46,7 +47,7 @@ header .in{max-width:1100px;display:flex;justify-content:space-between;align-ite
   var saved = null; try { saved = sessionStorage.getItem(KEY); } catch (e) {}
   if (saved) show(saved);
   // Refresh the list every 2 minutes while the page is open.
-  setInterval(function () { var p = null; try { p = sessionStorage.getItem(KEY); } catch (e) {} if (p && !$('app').hidden) window.FCShop.load(p).catch(function () {}); }, 120000);
+  setInterval(function () { var p = null; try { p = sessionStorage.getItem(KEY); } catch (e) {} if (p && !$('app').hidden) { window.FCShop.load(p).catch(function () {}); if (!document.querySelector('#tab-jobs select:focus, #tab-jobs input:focus')) window.FCJobs.load(p).catch(function () {}); } }, 120000);
 })();
 </script>
 </body>

@@ -25,9 +25,10 @@ async function placeOrder(c, b, opts) {
   b = b || {};
   const items = Array.isArray(b.items) ? b.items : [];
   if (!items.length || items.length > 30) return R(400, { error: 'invalid_order' });
-  const delivery = b.delivery === 'pickup' ? 'pickup' : 'dpd';
+  // Bolt (Dirva books a Bolt courier) only when Steffen orders for a customer in admin.
+  const delivery = b.delivery === 'pickup' ? 'pickup' : (b.delivery === 'bolt' && opts.byAdmin) ? 'bolt' : 'dpd';
   const lang = b.lang === 'lt' ? 'lt' : (b.lang === 'en' ? 'en' : c.lang || 'en');
-  if (delivery === 'dpd' && !(c.street && c.postal_code && c.city)) return R(400, { error: 'no_address' });
+  if (delivery !== 'pickup' && !(c.street && c.postal_code && c.city)) return R(400, { error: 'no_address' });
 
   const { av, view } = await availabilityView();
   const seen = new Set();
@@ -90,6 +91,14 @@ async function placeOrder(c, b, opts) {
     opts.noCustomerMail ? null : mail.send(`b2b-order-${o.ref}-customer`, { to: [c.email], subject: conf.subject, html: conf.html }).catch((e) => console.error('b2b mail customer', e.message)),
     mail.send(`b2b-order-${o.ref}-internal`, { to: [mail.NOTIFY_TO], reply_to: c.email, subject: internal.subject, html: internal.html, attachments: internal.attachments }).catch((e) => console.error('b2b mail internal', e.message)),
   ]);
+  // Tins from Dirva's shelf: Dirva gets a mail and an SMS (no prices) to pack it and record the best-before dates.
+  const shelf = lines.filter((l) => !l.made_to_order && (l.shipment_no || 1) === 1);
+  if (shelf.length) {
+    const J = require('./_jobs.js');
+    await J.notifyDirva({ kind: 'b2b', ref: o.ref, delivery, name: c.company, phone: c.phone || '', address: [c.street, [c.postal_code, c.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+      note: [o.po_ref ? 'Customer ref ' + o.po_ref : '', o.note || ''].filter(Boolean).join(' · '), parcel: d && d.parcel,
+      items: shelf.map((l) => ({ id: l.product_id, name: String(l.name).replace(/^Antonius Caviar /, ''), qty: l.qty })) }, d).catch((e) => console.error('b2b Dirva notice failed', e.message));
+  }
   return R(200, { ok: true, ref: o.ref, subtotal_cents: subtotal, vat_cents: vat, total_cents: subtotal + vat, madeToOrder: hasMto, split, parcel: d && d.parcel ? d.parcel : null });
 }
 

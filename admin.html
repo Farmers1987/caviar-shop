@@ -52,6 +52,7 @@ header .in{max-width:1100px}
 <nav class="atabs" aria-label="Admin">
 <button type="button" data-tab="stock" aria-pressed="true">Stock</button>
 <button type="button" data-tab="shop" aria-pressed="false">Shop orders <span class="n" id="nShop" hidden></span></button>
+<button type="button" data-tab="jobs" aria-pressed="false">Hand orders <span class="n" id="nJobs" hidden></span></button>
 <button type="button" data-tab="b2b" aria-pressed="false">B2B orders <span class="n" id="nOrders" hidden></span></button>
 <button type="button" data-tab="apps" aria-pressed="false">Applications <span class="n" id="nApps" hidden></span></button>
 <button type="button" data-tab="customers" aria-pressed="false">B2B customers</button>
@@ -67,6 +68,7 @@ header .in{max-width:1100px}
 <button class="btn" id="save" type="button">Save stock</button>
 </div>
 <div id="tab-shop" hidden></div>
+<div id="tab-jobs" hidden></div>
 <div id="tab-b2b" hidden></div>
 <div id="tab-apps" hidden></div>
 <div id="tab-customers" hidden></div>
@@ -203,6 +205,7 @@ header .in{max-width:1100px}
 })();
 </script>
 <script src="/admin-shop.js"></script>
+<script src="/admin-jobs.js"></script>
 <script src="/admin-reviews.js"></script>
 <script src="/admin-b2b.js"></script>
 </body>

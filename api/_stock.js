@@ -48,13 +48,19 @@ function cleanBatches(batches) {
   return out;
 }
 
-// What is left of each date after the sales since the snapshot, oldest date sold first.
-function remainingBatches(list, sold) {
-  let left = Math.max(0, sold || 0);
-  return (list || []).map((b) => {
-    const take = Math.min(b.qty, left); left -= take;
-    return { date: b.date, qty: b.qty - take };
-  });
+// What is left of each date after the sales since the snapshot. Tins Dirva recorded a date for when packing
+// (picks: { 'YYYY-MM-DD': qty }) come off that date; the rest of the sold tins come off the oldest date first.
+function remainingBatches(list, sold, picks) {
+  const out = (list || []).map((b) => ({ date: b.date, qty: b.qty }));
+  let picked = 0;
+  for (const d of Object.keys(picks || {})) {
+    const n = picks[d] || 0; picked += n;
+    const b = out.find((x) => x.date === d);
+    if (b) b.qty -= Math.min(b.qty, n);
+  }
+  let left = Math.max(0, (sold || 0) - picked);
+  for (const b of out) { const take = Math.min(b.qty, left); b.qty -= take; left -= take; }
+  return out;
 }
 
 async function saveSnapshot(counts, by, batches) {
@@ -129,6 +135,29 @@ async function b2bTakenSince(since) {
   return out;
 }
 
+// Tins in hand-made orders (Steffen's own: phone, shop, friends) since `since`, not cancelled.
+async function manualTakenSince(since) {
+  if (!db.enabled()) return {};
+  const iso = new Date(since * 1000).toISOString();
+  let rows;
+  try { rows = await db.rest(`manual_orders?select=lines&created_at=gte.${db.q(iso)}&status=neq.cancelled`); }
+  catch (e) { console.error('manual order stock lookup failed (shop continues without it)', e.message.slice(0, 200)); return {}; }
+  const out = {};
+  for (const r of rows || []) for (const l of r.lines || []) if (STOCK_ITEMS[l.product_id]) out[l.product_id] = (out[l.product_id] || 0) + (Number(l.qty) || 0);
+  return out;
+}
+// Best-before dates Dirva recorded when packing, for orders placed since `since`: { product: { date: qty } }.
+async function picksSince(since) {
+  if (!db.enabled()) return {};
+  const iso = new Date(since * 1000).toISOString();
+  let rows;
+  try { rows = await db.rest(`stock_picks?select=product_id,best_before,qty&order_created_at=gte.${db.q(iso)}`); }
+  catch (e) { console.error('stock picks lookup failed', e.message.slice(0, 200)); return {}; }
+  const out = {};
+  for (const r of rows || []) { const k = r.product_id; out[k] = out[k] || {}; out[k][r.best_before] = (out[k][r.best_before] || 0) + r.qty; }
+  return out;
+}
+
 // Returns null when stock is off, otherwise { available: {key: n}, setAt }.
 async function availability(stripeKey, opts) {
   opts = opts || {};
@@ -139,9 +168,13 @@ async function availability(stripeKey, opts) {
   // B2B orders take tins from the same stock (lines sent from stock, not made-to-order ones).
   const b2b = await b2bTakenSince(snap.setAt);
   for (const k of Object.keys(b2b)) taken[k] = (taken[k] || 0) + b2b[k];
+  // Orders Steffen made by hand, too.
+  const manual = await manualTakenSince(snap.setAt);
+  for (const k of Object.keys(manual)) taken[k] = (taken[k] || 0) + manual[k];
+  const picks = await picksSince(snap.setAt);
   const available = {};
   for (const k of Object.keys(STOCK_ITEMS)) available[k] = (snap.counts[k] || 0) - (taken[k] || 0);
-  const data = { available, setAt: snap.setAt, counts: snap.counts, taken, batches: snap.batches || {} };
+  const data = { available, setAt: snap.setAt, counts: snap.counts, taken, picks, batches: snap.batches || {} };
   if (!opts.excludeId) cache = { at: Date.now(), data };
   return data;
 }

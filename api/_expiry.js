@@ -22,7 +22,7 @@ async function expiring(key, now = Date.now()) {
   const today = vilniusToday(now);
   const out = [];
   for (const k of Object.keys(av.batches || {})) {
-    for (const b of stock.remainingBatches(av.batches[k], av.taken[k])) {
+    for (const b of stock.remainingBatches(av.batches[k], av.taken[k], (av.picks || {})[k])) {
       const days = daysBetween(today, b.date);
       if (b.qty > 0 && days <= WINDOW_DAYS) out.push({ key: k, name: shortName(k), date: b.date, qty: b.qty, days });
     }
