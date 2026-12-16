@@ -171,7 +171,7 @@ html[lang=lt] .hero h1{font-size:clamp(40px,5.2vw,66px)}
 .facts dd{color:var(--text)}
 .facts dd+dt{margin-top:10px}
 .sizes{display:flex;gap:8px}
-.sizes button{flex:1 1 0;min-height:46px;background:transparent;color:var(--text);border:1px solid var(--line2);font-size:15px}
+.sizes button{flex:1 1 0;min-width:0;padding:0 4px;white-space:nowrap;min-height:46px;background:transparent;color:var(--text);border:1px solid var(--line2);font-size:15px}
 .sizes button[aria-pressed=true]{background:var(--text);color:var(--ground);border-color:var(--text);font-weight:600}
 .pricerow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .price{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:32px;line-height:1}
@@ -221,6 +221,7 @@ footer .label{color:var(--text);letter-spacing:.1em;text-transform:uppercase;fon
 .lang{display:flex;border:1px solid var(--line2)}
 .lang button{background:transparent;color:var(--soft);border:0;min-width:44px;min-height:42px;font-size:13px;letter-spacing:.08em;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--text);color:var(--ground);font-weight:600}
+.shipnote{font-size:13px;line-height:1.45;color:var(--accent);margin-top:-6px}
 .stock{font-size:13px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;color:var(--soft)}
 .stock::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .stock.low::before{background:#E9C46A}.stock.low{color:#F1DFA8}
@@ -233,7 +234,7 @@ footer .label{color:var(--text);letter-spacing:.1em;text-transform:uppercase;fon
 #products .card{min-width:0}
 /* Only when cards stand side by side; on a phone (one column) each card simply stacks its content. */
 @media (min-width:600px){@supports (grid-template-rows:subgrid){
-#products .card{display:grid;grid-row:span 10;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:18px}
+#products .card{display:grid;grid-row:span 11;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:18px}
 #products .card>*{min-width:0}
 #products .desc{min-height:0}
 }}
@@ -499,6 +500,8 @@ header nav a{padding:8px 0;white-space:nowrap}
       'promo:del.fee': function () { return ''; },
       'promo:dDpdSub': 'Within 1–2 working days. Free until 21 December. Orders placed at the weekend or on a Monday are sent on Tuesday.',
       'promo:freeYes': 'Free delivery until 21 December.',
+      'shipNote': 'Free delivery from 100 €. Delivered chilled within 1–2 working days.',
+      'promo:shipNote': 'Free delivery. Order by 21 December to get it before Christmas.',
       'freeYes': 'Your order qualifies for free delivery.', 'freeMore': function (m) { return 'Add ' + m + ' more for free delivery.'; },
       'dHow': 'Delivery or pick-up', 'dDpd': 'Chilled delivery by DPD in Lithuania', 'dDpdSub': 'Within 1–2 working days. 10 €, free from 100 €. Orders placed at the weekend or on a Monday are sent on Tuesday.',
       'dPick': 'Pick up at Dirva, Dominikonų g. 11, Vilnius', 'dPickSub': 'Free. Ready from the next day Dirva is open (Tue–Sat 11–⁠19, Sun 11–⁠17, closed on Mondays). Bring your order number.', 'dMap': 'Show on map', 'pickupRow': 'Pick-up at Dirva',
@@ -568,6 +571,8 @@ header nav a{padding:8px 0;white-space:nowrap}
       'promo:del.fee': function () { return ''; },
       'promo:dDpdSub': 'Per 1–2 darbo dienas. Iki gruodžio 21 d. nemokamai. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį.',
       'promo:freeYes': 'Iki gruodžio 21 d. pristatymas nemokamas.',
+      'shipNote': 'Nemokamas pristatymas nuo 100 €. Atvėsintus ikrus pristatome per 1–2 darbo dienas.',
+      'promo:shipNote': 'Nemokamas pristatymas. Užsakykite iki gruodžio 21 d. ir gausite iki Kalėdų.',
       'freeYes': 'Jūsų užsakymui taikomas nemokamas pristatymas.', 'freeMore': function (m) { return 'Iki nemokamo pristatymo trūksta ' + m + '.'; },
       'dHow': 'Pristatymas arba atsiėmimas', 'dDpd': 'Atvėsintas DPD pristatymas Lietuvoje', 'dDpdSub': 'Per 1–2 darbo dienas. 10 €, nemokamai nuo 100 €. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį.',
       'dPick': 'Atsiėmimas „Dirvoje“, Dominikonų g. 11, Vilnius', 'dPickSub': 'Nemokamai. Galėsite atsiimti nuo kitos „Dirvos“ darbo dienos (II–VI 11–⁠19 val., VII 11–⁠17 val., pirmadieniais nedirba). Atvykdami turėkite užsakymo numerį.', 'dMap': 'Rodyti žemėlapyje', 'pickupRow': 'Atsiėmimas „Dirvoje“',
@@ -689,6 +694,7 @@ header nav a{padding:8px 0;white-space:nowrap}
   var cartViewed = false;
   function save() { try { localStorage.setItem('fc-caviar-cart', JSON.stringify(cart)); } catch (e) {} }
   function money(v) { return v.toFixed(2).replace('.', ',') + ' €'; }
+  function shortMoney(v) { return money(v).replace(',00', '').replace(' €', '\u00a0€'); } // 45 €, 79,50 €
   function perKg(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + ' € / kg'; }
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -754,7 +760,7 @@ header nav a{padding:8px 0;white-space:nowrap}
           onclick: function () { shots[p.id] = i; changed = p.id; renderProducts(); viewItem(p.id + '-' + (sizes[p.id] || 30)); vaEvent('photo_click', { caviar: p.id, photo: i + 1 }); } }, [el('img', { src: '/img/' + s + '.webp', alt: '', loading: 'lazy' })]);
       }));
       var sizeBtns = el('div', { class: 'sizes', role: 'group', 'aria-label': t('size') }, [30, 50].map(function (g) {
-        return el('button', { type: 'button', text: g + ' g', 'aria-pressed': String(g === size),
+        return el('button', { type: 'button', text: g + '\u00a0g · ' + shortMoney(g === 30 ? p.p30 : p.p50), 'aria-pressed': String(g === size),
           onclick: function () { if (sizes[p.id] !== g && !(g === 30 && !sizes[p.id])) vaEvent('size_select', { item: p.id + '-' + g, after: after() }); sizes[p.id] = g; changedPrice = p.id; renderProducts(); viewItem(p.id + '-' + g); } });
       }));
       root.appendChild(el('article', { class: 'card' }, [
@@ -778,6 +784,7 @@ header nav a{padding:8px 0;white-space:nowrap}
         ]),
         stockLine(p.id + '-' + size),
         seenWatch(addButton(p.id + '-' + size), p.id),
+        el('p', { class: 'shipnote', text: t('shipNote') }),
         nutritionBlock(p)
       ]));
       if (p.award) { // corner tag, positioned absolutely so it takes no row in the card grid
@@ -1057,7 +1064,7 @@ header nav a{padding:8px 0;white-space:nowrap}
   fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
     if (typeof c.freeFromCents === 'number') {
       var promo = c.freeFromCents === 0;
-      if (promo !== PROMO) { PROMO = promo; FREE_FROM = c.freeFromCents / 100; applyStatic(); renderCart(); }
+      if (promo !== PROMO) { PROMO = promo; FREE_FROM = c.freeFromCents / 100; applyStatic(); renderProducts(); renderCart(); }
     }
     if (typeof c.shippingFeeCents === 'number') {
       feeCents = c.shippingFeeCents;
