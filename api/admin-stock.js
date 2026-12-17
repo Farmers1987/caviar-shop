@@ -55,21 +55,8 @@ function orderView(s) {
     track: m.dpd_parcel ? DPD.trackingUrl(m.dpd_parcel) : null, pi: pi ? pi.id : (typeof s.payment_intent === 'string' ? s.payment_intent : null),
   };
 }
-// Latest DPD status per parcel (one call for up to 30 parcels). Never fails the page.
-async function dpdStatuses(parcels) {
-  const out = {};
-  if (!parcels.length || !process.env.DPD_API_TOKEN) return out;
-  try {
-    const base = process.env.DPD_API_BASE || 'https://esiunta.dpd.lt/api/v1';
-    const r = await fetch(`${base}/status/tracking?pknr=${parcels.slice(0, 30).join('|')}&detail=0&show_all=0&lang=en`, { headers: { Authorization: `Bearer ${process.env.DPD_API_TOKEN}`, Accept: 'application/json' } });
-    const d = await r.json();
-    for (const p of Array.isArray(d) ? d : []) {
-      const last = (p.details || [])[(p.details || []).length - 1];
-      out[p.parcelNumber] = last ? { text: last.status || last.statusName || last.description || last.message || JSON.stringify(last).slice(0, 80), at: last.dateTime || last.date || last.time || null } : { text: 'No scan yet', at: null };
-    }
-  } catch (e) { console.error('DPD tracking failed', e.message); }
-  return out;
-}
+// Latest DPD status per parcel: see DPD.trackStatuses.
+const dpdStatuses = (parcels) => DPD.trackStatuses(parcels);
 async function shopOrders(req, res, key, who) {
   const action = String((req.query && req.query.action) || '');
   if (req.method === 'POST') {

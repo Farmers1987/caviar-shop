@@ -173,6 +173,10 @@
     {
       "path": "/api/order-summary?review=1&action=cron",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/order-summary?review=1&action=dpdwatch",
+      "schedule": "20 15 * * *"
     }
   ]
 }

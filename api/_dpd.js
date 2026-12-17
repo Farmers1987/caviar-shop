@@ -201,6 +201,22 @@ async function pickupOn(date) {
   return ((d && d.pickups) || []).find((p) => p.pickupDate === date && String(p.address || '').toLowerCase().includes(street)) || null;
 }
 
+// Latest DPD status per parcel (one call for up to 30 parcels). Never fails the page.
+async function trackStatuses(parcels) {
+  const out = {};
+  if (!parcels.length || !process.env.DPD_API_TOKEN) return out;
+  try {
+    const base = process.env.DPD_API_BASE || 'https://esiunta.dpd.lt/api/v1';
+    const r = await fetch(`${base}/status/tracking?pknr=${parcels.slice(0, 30).join('|')}&detail=0&show_all=0&lang=en`, { headers: { Authorization: `Bearer ${process.env.DPD_API_TOKEN}`, Accept: 'application/json' } });
+    const d = await r.json();
+    for (const p of Array.isArray(d) ? d : []) {
+      const last = (p.details || [])[(p.details || []).length - 1];
+      out[p.parcelNumber] = last ? { text: last.status || last.statusName || last.description || last.message || JSON.stringify(last).slice(0, 80), at: last.dateTime || last.date || last.time || null } : { text: 'No scan yet', at: null };
+    }
+  } catch (e) { console.error('DPD tracking failed', e.message); }
+  return out;
+}
+
 // The courier's time window of a DPD pickup, as "12:00-17:00". DPD's field names differ between endpoints,
 // so look for fields whose names end in "From" / "To" (also one level down). Never guess from other times
 // in the object (created/updated timestamps would give a wrong window): no match means no window.
@@ -276,4 +292,4 @@ async function removeShipment(id) {
   catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
 }
 
-module.exports = { isWorkingDay, isPickupDay, isHoliday, addDays, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce, windowOf, pickupWindow };
+module.exports = { isWorkingDay, isPickupDay, isHoliday, addDays, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce, windowOf, pickupWindow, trackStatuses };

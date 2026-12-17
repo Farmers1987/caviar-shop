@@ -15,13 +15,19 @@ async function reviews(req, res, key) {
       return res.status(200).json(R.publicView(await R.readAll()));
     }
     res.setHeader('Cache-Control', 'no-store');
-    if (action === 'cron') {
+    if (action === 'cron' || action === 'dpdwatch') {
       // Vercel Cron sends "Authorization: Bearer <CRON_SECRET>" when CRON_SECRET is set; without it,
       // only Vercel's cron caller is accepted. Sending is idempotent (one mail per order) either way.
       const secret = process.env.CRON_SECRET;
       const ok = secret ? req.headers.authorization === 'Bearer ' + secret : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
       if (!ok) return res.status(401).json({ error: 'unauthorized' });
       if (!key) return res.status(503).json({ error: 'failed' });
+      // Afternoon run: DPD parcels the courier has not collected yet -> Dirva calls DPD.
+      if (action === 'dpdwatch') {
+        const w = await require('./_dpdwatch.js').run(key);
+        console.log('dpd watch', JSON.stringify(w));
+        return res.status(200).json(w);
+      }
       const out = await R.sendDue(key);
       console.log('review asks', JSON.stringify(out));
       // Same daily run: Steffen's mail about tins expiring within 30 days.
