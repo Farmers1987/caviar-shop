@@ -50,7 +50,7 @@ function orderView(s) {
     items: Object.keys(items).map((k) => ({ id: k, name: CATALOG[k] ? CATALOG[k].name : k, qty: items[k] })),
     total: s.amount_total || 0, shipping: (s.total_details && s.total_details.amount_shipping) || 0,
     refunded: ch ? ch.amount_refunded || 0 : 0,
-    mails: m.mails_sent === '1', shipment: m.dpd_shipment || null, parcel: m.dpd_parcel || null, pickupDate: m.dpd_pickup_date || null,
+    mails: m.mails_sent === '1', shipment: m.dpd_shipment || null, parcel: m.dpd_parcel || null, pickupDate: m.dpd_pickup_date || null, pickupWindow: m.dpd_pickup_window || null,
     inDirva: m.in_dirva_at || null, collected: m.collected_at || null, shipped: m.handed_over_at || null,
     track: m.dpd_parcel ? DPD.trackingUrl(m.dpd_parcel) : null, pi: pi ? pi.id : (typeof s.payment_intent === 'string' ? s.payment_intent : null),
   };
@@ -106,7 +106,7 @@ async function shopOrders(req, res, key, who) {
       if (m.dpd_pickup_date) return res.status(200).json({ ok: true, existing: true, date: m.dpd_pickup_date });
       try {
         const plan = await DPD.planPickup();
-        const setDate = () => stripe(`checkout/sessions/${id}`, key, new URLSearchParams({ 'metadata[dpd_pickup_date]': plan.date }).toString());
+        const setDate = () => stripe(`checkout/sessions/${id}`, key, new URLSearchParams({ 'metadata[dpd_pickup_date]': plan.date, 'metadata[dpd_pickup_window]': `${plan.from}-${plan.to}` }).toString());
         const had = (await DPD.pickupMarked(plan.date).catch(() => false)) || await DPD.pickupOn(plan.date).catch(() => null);
         if (had) { await DPD.markPickup(plan.date).catch(() => {}); await setDate(); return res.status(200).json({ ok: true, existing: true, date: plan.date, from: plan.from, to: plan.to }); }
         const r = await DPD.orderPickup(plan, m.dpd_shipment);
@@ -147,6 +147,12 @@ async function shopOrders(req, res, key, who) {
   const recent = orders.filter((o) => o.parcel && !o.refunded && Date.now() - o.created < 21 * 86400000).map((o) => o.parcel);
   const st = await dpdStatuses(recent);
   orders.forEach((o) => { if (o.parcel) o.dpdStatus = st[o.parcel] || null; });
+  // Orders without a stored courier window: ask DPD for that day's pickup (once per date, today and later only).
+  const today = DPD.vilniusNow().date;
+  const need = [...new Set(orders.filter((o) => o.pickupDate && !o.pickupWindow && !o.shipped && o.pickupDate >= today).map((o) => o.pickupDate))].slice(0, 5);
+  const wins = {};
+  await Promise.all(need.map((d) => DPD.pickupWindow(d).then((w) => { wins[d] = w; }).catch(() => {})));
+  orders.forEach((o) => { if (!o.pickupWindow && wins[o.pickupDate]) o.pickupWindow = wins[o.pickupDate]; });
   if (who !== 'admin') orders.forEach((o) => { delete o.pi; });
   return res.status(200).json({ role: who, orders, test: !!(key && key.startsWith('sk_test')) || /^rk_test/.test(key || '') });
 }

@@ -23,7 +23,7 @@ function manualView(r, picks) {
     delivery: r.delivery, note: r.note || '', payment: r.payment || '', total: r.total_cents,
     items: (r.lines || []).map((l) => ({ id: l.product_id, name: short(l.product_id), qty: l.qty })),
     status: r.status, packed: r.packed_at, shipped: r.shipped_at, done: r.done_at,
-    parcel: r.dpd_parcel || null, shipment: r.dpd_shipment || null, pickupDate: r.dpd_pickup_date || null,
+    parcel: r.dpd_parcel || null, shipment: r.dpd_shipment || null, pickupDate: r.dpd_pickup_date || null, pickupWindow: r.dpd_pickup_window || null,
     track: r.dpd_parcel ? DPD.trackingUrl(r.dpd_parcel) : null, picks: picks[r.ref] || [],
   };
 }
@@ -108,7 +108,7 @@ async function createManual(b) {
       const s = await DPD.createShipment({ ref: row.ref, name, email: row.email || undefined, phone, note: row.note, address: { line1: street, postal_code: postal, city, country: 'LT' } });
       d.parcel = s.parcel || null; d.label = s.label || null;
       const patch = { dpd_shipment: s.id, dpd_parcel: s.parcel || null };
-      try { const p = await DPD.bookPickupOnce(s.id); d.plan = p.plan; d.pickup = p.pickup; if (p.plan && p.pickup !== 'off') patch.dpd_pickup_date = p.plan.date; }
+      try { const p = await DPD.bookPickupOnce(s.id); d.plan = p.plan; d.pickup = p.pickup; if (p.plan && p.pickup !== 'off') { patch.dpd_pickup_date = p.plan.date; patch.dpd_pickup_window = `${p.plan.from}-${p.plan.to}`; } }
       catch (e) { d.pickup = 'failed'; console.error('manual order pickup', e.message); }
       await db.rest(`manual_orders?id=eq.${row.id}`, { method: 'PATCH', body: patch, prefer: 'return=minimal' });
       Object.assign(row, patch);
@@ -242,7 +242,7 @@ async function courier(b) {
   if (!j || !j.shipment) return { code: 400, body: { error: 'no_shipment' } };
   try {
     const p = await DPD.bookPickupOnce(j.shipment);
-    if (j.kind === 'manual' && p.plan && p.pickup !== 'off') await db.rest(`manual_orders?id=eq.${j.id}`, { method: 'PATCH', body: { dpd_pickup_date: p.plan.date }, prefer: 'return=minimal' });
+    if (j.kind === 'manual' && p.plan && p.pickup !== 'off') await db.rest(`manual_orders?id=eq.${j.id}`, { method: 'PATCH', body: { dpd_pickup_date: p.plan.date, dpd_pickup_window: `${p.plan.from}-${p.plan.to}` }, prefer: 'return=minimal' });
     return { code: 200, body: { ok: true, existing: p.pickup === 'existing', date: p.plan && p.plan.date, from: p.plan && p.plan.from, to: p.plan && p.plan.to } };
   } catch (e) { console.error('job courier failed', e.message); return { code: 502, body: { error: 'dpd_failed' } }; }
 }

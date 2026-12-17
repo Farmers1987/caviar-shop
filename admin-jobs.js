@@ -20,6 +20,10 @@
     return e;
   }
   function btn(text, onclick, ghost) { return el('button', { type: 'button', style: 'padding:9px 13px;font:inherit;cursor:pointer;border:1px solid ' + C.accent + ';background:' + (ghost ? 'none' : C.accent) + ';color:' + (ghost ? C.accent : '#0E2219') + ';font-weight:600', text: text, onclick: onclick }); }
+  function pickupText(date, win) {
+    var d = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return 'DPD courier collects ' + d + (win ? ', ' + win.replace('-', '–') : '') + '.';
+  }
   function when(t) { return t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; }
   function day(iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
   function money(c) { return (c / 100).toFixed(2).replace('.', ',') + ' €'; }
@@ -98,7 +102,7 @@
     if (j.delivery === 'dpd') {
       if (j.parcel || j.shipment) {
         d.appendChild(el('p', { style: 'margin:0;font-size:14px' }, ['DPD parcel ', el('strong', { text: j.parcel || 'label not made yet' }), j.track ? ' · ' : '', j.track ? el('a', { href: j.track, target: '_blank', rel: 'noopener', text: 'Track' }) : null,
-          j.pickupDate ? el('br') : null, j.pickupDate ? 'Courier pickup booked for ' + j.pickupDate + '.' : null]));
+          j.pickupDate ? el('br') : null, j.pickupDate ? el('strong', { text: pickupText(j.pickupDate, j.pickupWindow) }) : null]));
         acts.appendChild(btn('Download label (PDF)', function () { label(j, msgs); }, true));
         if (!j.pickupDate && !out) acts.appendChild(btn(j.kind === 'b2b' ? 'Book DPD courier (if not booked)' : 'Book DPD courier', function () { courier(j, msgs, this); }, true));
       } else d.appendChild(el('p', { style: 'margin:0;font-size:14px;color:' + C.bad, text: 'No DPD shipment was created for this order. Steffen creates it in the DPD portal, or call DPD on ' + DPD_PHONE + '.' }));

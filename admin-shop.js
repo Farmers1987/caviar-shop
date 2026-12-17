@@ -18,6 +18,10 @@
     return e;
   }
   function money(c) { var s = (Math.round(c) / 100).toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1] + ' €'; }
+  function pickupText(date, win) {
+    var d = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return 'DPD courier collects ' + d + (win ? ', ' + win.replace('-', '–') : '') + '.';
+  }
   function when(t) { return t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; }
   function btn(text, onclick, ghost) { return el('button', { type: 'button', style: 'padding:9px 13px;font:inherit;cursor:pointer;border:1px solid ' + C.accent + ';background:' + (ghost ? 'none' : C.accent) + ';color:' + (ghost ? C.accent : '#0E2219') + ';font-weight:600', text: text, onclick: onclick }); }
   function call(action, body) {
@@ -108,7 +112,7 @@
       if (o.parcel) {
         d.appendChild(el('p', { style: 'margin:0;font-size:14px' }, ['DPD parcel ', el('strong', { text: o.parcel }), ' · ', el('a', { href: o.track, target: '_blank', rel: 'noopener', text: 'Track' }),
           o.dpdStatus ? ' · DPD: ' + o.dpdStatus.text + (o.dpdStatus.at ? ' (' + o.dpdStatus.at + ')' : '') : '',
-          o.pickupDate ? el('br') : null, o.pickupDate ? 'Courier pickup booked for ' + o.pickupDate + '.' : null]));
+          o.pickupDate ? el('br') : null, o.pickupDate ? el('strong', { text: pickupText(o.pickupDate, o.pickupWindow) }) : null]));
         if (!o.pickupDate && !o.shipped) acts.appendChild(btn('Book DPD courier', function () { courier(o, msgs, this); }));
         acts.appendChild(btn('Download label (PDF)', function () { label(o, msgs); }, true));
         acts.appendChild(o.shipped ? btn('Undo: not handed over', function () { mark(o, 'handed_over', true, msgs); }, true) : btn('Handed to DPD', function () { mark(o, 'handed_over', false, msgs); }));

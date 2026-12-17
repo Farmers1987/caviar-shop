@@ -201,6 +201,22 @@ async function pickupOn(date) {
   return ((d && d.pickups) || []).find((p) => p.pickupDate === date && String(p.address || '').toLowerCase().includes(street)) || null;
 }
 
+// The courier's time window of a DPD pickup, as "12:00-17:00". DPD's field names differ between endpoints,
+// so look for fields whose names end in "From" / "To" (also one level down). Never guess from other times
+// in the object (created/updated timestamps would give a wrong window): no match means no window.
+function windowOf(p) {
+  if (!p || typeof p !== 'object') return null;
+  const hm = (v) => { const m = String(v || '').match(/^(?:\d{4}-\d{2}-\d{2}[T ])?(\d{1,2}:\d{2})/); return m ? m[1] : null; };
+  const find = (o, re) => {
+    for (const k of Object.keys(o)) if (re.test(k) && hm(o[k])) return hm(o[k]);
+    for (const k of Object.keys(o)) if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) { const v = find(o[k], re); if (v) return v; }
+    return null;
+  };
+  const f = find(p, /(^|time)from$|^from/i), t = find(p, /(^|time)to$|^to(time)?$/i);
+  return f && t ? `${f}-${t}` : null;
+}
+async function pickupWindow(date) { return windowOf(await pickupOn(date)); }
+
 // DPD's reply to a pickup order is logged and its id kept, so the order mail can show DPD's reference.
 function pickupRef(r) { const x = Array.isArray(r) ? r[0] : (r && (r.data || r.items) ? [].concat(r.data || r.items)[0] : r); return (x && (x.id || x.uuid || x.pickupId || x.number || x.orderNumber)) || null; }
 async function orderPickup(plan, shipmentId) {
@@ -260,4 +276,4 @@ async function removeShipment(id) {
   catch (e) { await dpd('/shipments/' + encodeURIComponent(id), 'DELETE'); return 'path'; }
 }
 
-module.exports = { isWorkingDay, isPickupDay, isHoliday, addDays, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce };
+module.exports = { isWorkingDay, isPickupDay, isHoliday, addDays, ensureLabel, parcelFor, B2B_SERVICE, removeShipment, mode, sender, pickupPlan, planPickup, pickupOn, createShipment, labelPdf, orderPickup, trackingUrl, vilniusNow, pickupMarked, markPickup, bookPickupOnce, windowOf, pickupWindow };
