@@ -88,6 +88,8 @@ async function shopOrders(req, res, key, who) {
     // Books the DPD courier for an order whose automatic booking failed (or never ran). One pickup per day:
     // if one is already booked at Dirva for that date (by the site or by hand in the portal), it is reused.
     if (action === 'order_pickup') {
+      // DPD Fresh is not collected by the courier the API orders (that is an ordinary courier): only in 'full' mode.
+      if (DPD.mode() !== 'full') return res.status(409).json({ error: 'fresh_manual' });
       const m = s.metadata || {};
       if (!m.dpd_shipment) return res.status(400).json({ error: 'no_shipment' });
       if (m.dpd_pickup_date) return res.status(200).json({ ok: true, existing: true, date: m.dpd_pickup_date });

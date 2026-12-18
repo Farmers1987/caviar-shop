@@ -103,7 +103,8 @@ ${mail.button(mail.SITE + '/dirva', 'Open the Dirva order list')}`);
 
 async function run(key) {
   const today = DPD.vilniusNow().date;
-  const list = await due(key);
+  // Without automatic courier booking (DPD_MODE=label, DPD Fresh arranged by hand) there is no pickup date to check.
+  const list = DPD.mode() === 'full' ? await due(key) : [];
   const jobs = await openJobs();
   if (!list.length && !jobs.length) return { due: 0, open: 0 };
   const to = DIRVA_TO();

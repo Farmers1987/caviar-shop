@@ -102,9 +102,8 @@
     if (j.delivery === 'dpd') {
       if (j.parcel || j.shipment) {
         d.appendChild(el('p', { style: 'margin:0;font-size:14px' }, ['DPD parcel ', el('strong', { text: j.parcel || 'label not made yet' }), j.track ? ' · ' : '', j.track ? el('a', { href: j.track, target: '_blank', rel: 'noopener', text: 'Track' }) : null,
-          j.pickupDate ? el('br') : null, j.pickupDate ? el('strong', { text: pickupText(j.pickupDate, j.pickupWindow) }) : null]));
+          el('br'), el('strong', { text: j.pickupDate ? pickupText(j.pickupDate, j.pickupWindow) : 'DPD Fresh pickup: arranged by Steffen. Keep it in the fridge until the courier comes.' })]));
         acts.appendChild(btn('Download label (PDF)', function () { label(j, msgs); }, true));
-        if (!j.pickupDate && !out) acts.appendChild(btn(j.kind === 'b2b' ? 'Book DPD courier (if not booked)' : 'Book DPD courier', function () { courier(j, msgs, this); }, true));
       } else d.appendChild(el('p', { style: 'margin:0;font-size:14px;color:' + C.bad, text: 'No DPD shipment was created for this order. Steffen creates it in the DPD portal, or call DPD on ' + DPD_PHONE + '.' }));
       if (j.packed) acts.appendChild(out ? btn('Undo: not handed over', function () { act('job_step', j, msgs, '', { step: 'handed_dpd', undo: true }); }, true) : btn('Handed to DPD', function () { act('job_step', j, msgs, 'Marked as handed to DPD.', { step: 'handed_dpd' }); }));
     } else if (j.delivery === 'bolt') {

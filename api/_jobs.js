@@ -125,7 +125,7 @@ function dirvaHtml(j, d) {
   if (j.delivery === 'pickup') how = mail.box('#f6e7b0', `<strong>The customer collects in Dirva.</strong> Pack it, keep it in the fridge marked <strong>${e(j.ref)}</strong> and <strong>${e(j.name)}</strong>.`);
   else if (j.delivery === 'bolt') how = mail.box('#f6e7b0', `<strong>Send with a Bolt courier.</strong> Pack it chilled with cold packs (a gel bag, or a styrofoam box for bigger orders), marked ${e(j.ref)}. Book a Bolt courier on Dirva's Bolt account (Farmers &amp; Company pays for the trips afterwards) to <strong>${e(j.address)}</strong>. Enter <strong>${e(j.name)}, ${e(j.phone)}</strong> as the recipient, so the customer gets Bolt's SMS with tracking.`);
   else if (d && d.error) how = mail.box('#f3c9bf', `<strong>The DPD shipment could not be created.</strong> Steffen has been told. Do not send it until it is sorted.`);
-  else how = mail.box('#dff0e4', `<strong>DPD${j.parcel ? `, parcel ${e(j.parcel)}` : ''}.</strong> ${d && d.label ? 'The label is attached. ' : 'Download the label in the order list. '}${d && d.plan && (d.pickup === 'booked' || d.pickup === 'existing') ? `Courier pickup ${e(d.plan.date)}, ${e(d.plan.from)}–${e(d.plan.to)}.` : d && d.pickup === 'failed' ? `The courier could not be booked automatically: press "Book DPD courier" in the order list or call DPD on 8 700 55 700.` : ''}`);
+  else how = mail.box('#dff0e4', `<strong>DPD${j.parcel ? `, parcel ${e(j.parcel)}` : ''}.</strong> ${d && d.label ? 'The label is attached. ' : 'Download the label in the order list. '}${d && d.plan && (d.pickup === 'booked' || d.pickup === 'existing') ? `Courier pickup ${e(d.plan.date)}, ${e(d.plan.from)}–${e(d.plan.to)}.` : 'Pack it with ice packs, put the label on and keep it in the fridge. Steffen arranges the DPD Fresh pickup and tells you the day.'}`);
   return mail.shell(`<h1 style="margin:0 0 14px;font-size:22px">${j.kind === 'b2b' ? 'B2B order' : 'New order'} ${e(j.ref)}: ${e(HOW[j.delivery])}</h1>
 ${how}
 <p style="margin:0 0 6px"><strong>Pack:</strong><br>${j.items.map((i) => `${e(i.qty)} × ${e(i.name)}`).join('<br>')}</p>
@@ -136,7 +136,7 @@ ${mail.button(mail.SITE + '/dirva', 'Open the Dirva order list')}`);
 function smsText(j, d) {
   const items = j.items.map((i) => `${SMS.shortItem(i.name)} x${i.qty}`).join(', ');
   const how = j.delivery === 'pickup' ? 'Atsiims parduotuveje.' : j.delivery === 'bolt' ? 'Siusti su Bolt kurjeriu.' :
-    d && d.plan && (d.pickup === 'booked' || d.pickup === 'existing') ? `DPD kurjeris ${d.plan.date.slice(5).replace('-', '.')} ${d.plan.from}-${d.plan.to}.` : 'DPD siunta.';
+    d && d.plan && (d.pickup === 'booked' || d.pickup === 'existing') ? `DPD kurjeris ${d.plan.date.slice(5).replace('-', '.')} ${d.plan.from}-${d.plan.to}.` : 'DPD Fresh siunta: laikykite saldytuve, kurjerio atvykimo diena pranes Steffen.';
   const site = (process.env.SITE_URL || 'https://caviar.farmersandcompany.lt').replace(/^https?:\/\//, '');
   return `Naujas uzsakymas ${j.ref}: ${items}. ${how} ${site}/dirva`.normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
@@ -238,6 +238,7 @@ async function label(b) {
   } catch (e) { console.error('job label failed', e.message); return { code: 502, body: { error: 'dpd_failed' } }; }
 }
 async function courier(b) {
+  if (DPD.mode() !== 'full') return { code: 409, body: { error: 'fresh_manual' } };
   const j = await loadJob(b.kind, b.id);
   if (!j || !j.shipment) return { code: 400, body: { error: 'no_shipment' } };
   try {

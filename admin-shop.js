@@ -112,8 +112,7 @@
       if (o.parcel) {
         d.appendChild(el('p', { style: 'margin:0;font-size:14px' }, ['DPD parcel ', el('strong', { text: o.parcel }), ' · ', el('a', { href: o.track, target: '_blank', rel: 'noopener', text: 'Track' }),
           o.dpdStatus ? ' · DPD: ' + o.dpdStatus.text + (o.dpdStatus.at ? ' (' + o.dpdStatus.at + ')' : '') : '',
-          o.pickupDate ? el('br') : null, o.pickupDate ? el('strong', { text: pickupText(o.pickupDate, o.pickupWindow) }) : null]));
-        if (!o.pickupDate && !o.shipped) acts.appendChild(btn('Book DPD courier', function () { courier(o, msgs, this); }));
+          el('br'), el('strong', { text: o.pickupDate ? pickupText(o.pickupDate, o.pickupWindow) : 'DPD Fresh pickup: arranged by Steffen. Keep it in the fridge until the courier comes.' })]));
         acts.appendChild(btn('Download label (PDF)', function () { label(o, msgs); }, true));
         acts.appendChild(o.shipped ? btn('Undo: not handed over', function () { mark(o, 'handed_over', true, msgs); }, true) : btn('Handed to DPD', function () { mark(o, 'handed_over', false, msgs); }));
       } else {
