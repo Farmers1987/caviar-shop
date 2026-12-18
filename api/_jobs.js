@@ -108,7 +108,11 @@ async function createManual(b) {
       const s = await DPD.createShipment({ ref: row.ref, name, email: row.email || undefined, phone, note: row.note, address: { line1: street, postal_code: postal, city, country: 'LT' } });
       d.parcel = s.parcel || null; d.label = s.label || null;
       const patch = { dpd_shipment: s.id, dpd_parcel: s.parcel || null };
-      try { const p = await DPD.bookPickupOnce(s.id); d.plan = p.plan; d.pickup = p.pickup; if (p.plan && p.pickup !== 'off') { patch.dpd_pickup_date = p.plan.date; patch.dpd_pickup_window = `${p.plan.from}-${p.plan.to}`; } }
+      try {
+        const p = await DPD.bookPickupOnce(s.id); d.plan = p.plan; d.pickup = p.pickup;
+        if (p.pickup === 'off') { d.plan = { date: require('./_fresh.js').pickupDate() }; d.pickup = 'fresh'; patch.dpd_pickup_date = d.plan.date; patch.dpd_pickup_window = 'fresh'; }
+        else if (p.plan) { patch.dpd_pickup_date = p.plan.date; patch.dpd_pickup_window = `${p.plan.from}-${p.plan.to}`; }
+      }
       catch (e) { d.pickup = 'failed'; console.error('manual order pickup', e.message); }
       await db.rest(`manual_orders?id=eq.${row.id}`, { method: 'PATCH', body: patch, prefer: 'return=minimal' });
       Object.assign(row, patch);
@@ -125,7 +129,7 @@ function dirvaHtml(j, d) {
   if (j.delivery === 'pickup') how = mail.box('#f6e7b0', `<strong>The customer collects in Dirva.</strong> Pack it, keep it in the fridge marked <strong>${e(j.ref)}</strong> and <strong>${e(j.name)}</strong>.`);
   else if (j.delivery === 'bolt') how = mail.box('#f6e7b0', `<strong>Send with a Bolt courier.</strong> Pack it chilled with cold packs (a gel bag, or a styrofoam box for bigger orders), marked ${e(j.ref)}. Book a Bolt courier on Dirva's Bolt account (Farmers &amp; Company pays for the trips afterwards) to <strong>${e(j.address)}</strong>. Enter <strong>${e(j.name)}, ${e(j.phone)}</strong> as the recipient, so the customer gets Bolt's SMS with tracking.`);
   else if (d && d.error) how = mail.box('#f3c9bf', `<strong>The DPD shipment could not be created.</strong> Steffen has been told. Do not send it until it is sorted.`);
-  else how = mail.box('#dff0e4', `<strong>DPD${j.parcel ? `, parcel ${e(j.parcel)}` : ''}.</strong> ${d && d.label ? 'The label is attached. ' : 'Download the label in the order list. '}${d && d.plan && (d.pickup === 'booked' || d.pickup === 'existing') ? `Courier pickup ${e(d.plan.date)}, ${e(d.plan.from)}–${e(d.plan.to)}.` : 'Pack it with ice packs, put the label on and keep it in the fridge. Steffen arranges the DPD Fresh pickup and tells you the day.'}`);
+  else how = mail.box('#dff0e4', `<strong>DPD${j.parcel ? `, parcel ${e(j.parcel)}` : ''}.</strong> ${d && d.label ? 'The label is attached. ' : 'Download the label in the order list. '}${d && d.plan && (d.pickup === 'booked' || d.pickup === 'existing') ? `Courier pickup ${e(d.plan.date)}, ${e(d.plan.from)}–${e(d.plan.to)}.` : d && d.pickup === 'fresh' && d.plan ? `<strong>Ready for DPD Fresh pickup on ${e(require('./_fresh.js').dayText(d.plan.date, 'en'))}.</strong> Pack it with ice packs, put the label on and keep it in the fridge until the courier comes.` : 'Pack it with ice packs, put the label on and keep it in the fridge until the DPD Fresh courier comes.'}`);
   return mail.shell(`<h1 style="margin:0 0 14px;font-size:22px">${j.kind === 'b2b' ? 'B2B order' : 'New order'} ${e(j.ref)}: ${e(HOW[j.delivery])}</h1>
 ${how}
 <p style="margin:0 0 6px"><strong>Pack:</strong><br>${j.items.map((i) => `${e(i.qty)} × ${e(i.name)}`).join('<br>')}</p>
@@ -136,7 +140,8 @@ ${mail.button(mail.SITE + '/dirva', 'Open the Dirva order list')}`);
 function smsText(j, d) {
   const items = j.items.map((i) => `${SMS.shortItem(i.name)} x${i.qty}`).join(', ');
   const how = j.delivery === 'pickup' ? 'Atsiims parduotuveje.' : j.delivery === 'bolt' ? 'Siusti su Bolt kurjeriu.' :
-    d && d.plan && (d.pickup === 'booked' || d.pickup === 'existing') ? `DPD kurjeris ${d.plan.date.slice(5).replace('-', '.')} ${d.plan.from}-${d.plan.to}.` : 'DPD Fresh siunta: laikykite saldytuve, kurjerio atvykimo diena pranes Steffen.';
+    d && d.plan && (d.pickup === 'booked' || d.pickup === 'existing') ? `DPD kurjeris ${d.plan.date.slice(5).replace('-', '.')} ${d.plan.from}-${d.plan.to}.` :
+    d && d.pickup === 'fresh' && d.plan ? `DPD Fresh kurjeris ${d.plan.date.slice(5).replace('-', '.')}. Paruoskite siunta, laikykite saldytuve.` : 'DPD Fresh siunta: laikykite saldytuve.';
   const site = (process.env.SITE_URL || 'https://caviar.farmersandcompany.lt').replace(/^https?:\/\//, '');
   return `Naujas uzsakymas ${j.ref}: ${items}. ${how} ${site}/dirva`.normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
@@ -145,6 +150,12 @@ async function notifyDirva(j, d) {
   const jobs = [];
   if (to.length) jobs.push(mail.send(`job-${j.ref}-dirva`, { to, cc: [mail.NOTIFY_TO], subject: `${j.kind === 'b2b' ? 'B2B order' : 'New order'} ${j.ref}: ${HOW[j.delivery]}`, html: dirvaHtml(j, d),
     attachments: d && d.label ? [{ filename: `DPD-label-${j.ref}.pdf`, content: d.label }] : undefined }).catch((e) => console.error('job Dirva mail failed', e.message)));
+  if (d && d.pickup === 'fresh' && d.plan && j.parcel) {
+    const F = require('./_fresh.js');
+    jobs.push(mail.send(`job-${j.ref}-fresh-form`, { to: [mail.NOTIFY_TO], subject: `Order DPD Fresh pickup for ${j.ref}: ${F.dayText(d.plan.date, 'en')}`,
+      html: mail.shell(`<h1 style="margin:0 0 14px;font-size:22px">DPD Fresh pickup for ${mail.esc(j.ref)}</h1>${F.formHtml(mail.esc, { date: d.plan.date, parcels: [j.parcel], ref: j.ref, contactEmail: mail.NOTIFY_TO })}`) })
+      .catch((e) => console.error('fresh form mail failed', e.message)));
+  }
   if (SMS.configured()) jobs.push(SMS.send(smsText(j, d)).then((r) => console.log('job Dirva SMS', j.ref, JSON.stringify(r))).catch((e) => console.error('job Dirva SMS failed', e.message)));
   await Promise.all(jobs);
 }

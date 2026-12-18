@@ -7,6 +7,7 @@
 // When DPD_MODE is set, it also books the DPD shipment first (see _dpd.js).
 
 const DPD = require('./_dpd.js');
+const Fresh = require('./_fresh.js');
 const Dirva = require('./_dirva.js');
 const DPD_PHONE = process.env.DPD_PHONE || '8 700 55 700'; // DPD Lietuva: courier pickups and help for contract customers
 const LOGO_URL =process.env.MAIL_LOGO_URL || 'https://caviar.farmersandcompany.lt/img/mail-logo.png';
@@ -186,10 +187,12 @@ function dpdBanner(o) {
   if (d.pickup === 'booked') pickup = `Pickup booked for ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}${d.pickupRef ? ` (DPD ref. ${esc(d.pickupRef)})` : ''}.`;
   else if (d.pickup === 'existing') pickup = `A pickup is already booked for ${esc(d.plan.date)}; this parcel goes with it.`;
   else if (d.pickup === 'failed') pickup = `<strong>The pickup could not be booked automatically. Dirva has been asked to call DPD (${esc(DPD_PHONE)}) and order it.</strong> Error: ${esc(d.pickupError)}`;
-  else pickup = '<strong>No courier booked automatically: order the DPD Fresh pickup with the DPD Fresh form (or the fixed weekly day) and tell Dirva the day.</strong>';
-  const late = d.plan && !d.plan.sameDay && d.pickup !== 'off' ? ` The order came in after today's cut-off or on a day Dirva is closed (DPD never collects on Mondays), so it is collected on ${esc(d.plan.date)}.` : '';
+  else if (d.pickup === 'fresh' && d.plan) pickup = `Dirva has been told to have it ready for DPD Fresh pickup on ${esc(Fresh.dayText(d.plan.date, 'en'))}.`;
+  else pickup = '<strong>No courier booked automatically: order the DPD Fresh pickup with the DPD Fresh form and tell Dirva the day.</strong>';
+  const late = d.plan && !d.plan.sameDay && d.pickup !== 'off' && d.pickup !== 'fresh' ? ` The order came in after today's cut-off or on a day Dirva is closed (DPD never collects on Mondays), so it is collected on ${esc(d.plan.date)}.` : '';
   const noLabel = o.label ? '' : box('#f3c9bf', `<strong>The DPD label could not be fetched, so it is not attached (Dirva did not get it either).</strong> Download it in the admin order list and send it to Dirva, or create it in the DPD portal. Parcel ${esc(o.parcel)}.`);
-  return noLabel + box('#dff0e4', `<strong>DPD shipment created: ${esc(o.parcel)}.</strong> ${o.label ? 'The label is attached and has also gone to Dirva. ' : ''}${pickup}${late}`);
+  const form = d.pickup === 'fresh' && d.plan ? `<div style="margin:0 0 18px;padding:12px 14px;background:#f6e7b0">${Fresh.formHtml(esc, { date: d.plan.date, parcels: [o.parcel], ref: o.ref, contactEmail: NOTIFY_TO })}</div>` : '';
+  return noLabel + box('#dff0e4', `<strong>DPD shipment created: ${esc(o.parcel)}.</strong> ${o.label ? 'The label is attached and has also gone to Dirva. ' : ''}${pickup}${late}`) + form;
 }
 
 // When a pickup order can be collected: the first day after today that Dirva is open.
@@ -224,7 +227,8 @@ ${tins}
   if (!o.dpd) problem = ''; // DPD automation switched off: the shipment is made by hand, nothing failed
   if (!o.parcel) courier = '<strong>The DPD shipment is not ready yet.</strong> Steffen will create it and send you the label – keep the tins aside in the fridge until then.';
   else if (d.pickup === 'booked' || d.pickup === 'existing') courier = `<strong>DPD collects on ${esc(d.plan.date)}, ${esc(d.plan.from)}–${esc(d.plan.to)}.</strong> Pack the tins in a cool box with ice packs and put ${o.label ? 'the attached label' : 'the label'} on it.`;
-  else if (o.label) courier = `<strong>Pack the tins in a cool box with ice packs and put the attached label on it.</strong>${d.pickup === 'failed' ? '' : ' Keep it in the fridge. Steffen arranges the DPD Fresh pickup and tells you the day.'}`;
+  else if (d.pickup === 'fresh' && d.plan) courier = `<strong>Ready for DPD Fresh pickup on ${esc(Fresh.dayText(d.plan.date, 'en'))}.</strong> Pack the tins in a cool box with ice packs, put ${o.label ? 'the attached label' : 'the label'} on it and keep it in the fridge until the courier comes.`;
+  else if (o.label) courier = `<strong>Pack the tins in a cool box with ice packs and put the attached label on it.</strong>${d.pickup === 'failed' ? '' : ' Keep it in the fridge until the DPD Fresh courier comes.'}`;
   else courier = '<strong>Pack the tins in a cool box with ice packs</strong> and put the label on it when you have it.';
   return shell(`<h1 style="margin:0 0 14px;font-size:24px">Caviar order ${esc(o.ref)}: pack for DPD</h1>${warn}
 ${problem ? `<p style="margin:0 0 18px;padding:12px 14px;background:#f3c9bf">${problem}</p>` : ''}
@@ -277,7 +281,13 @@ async function shipWithDpd(session, o, key) {
     o.parcel = parcel;
     o.label = label;
 
-    if (m !== 'full') { o.dpd.plan = DPD.pickupPlan(); o.dpd.pickup = 'off'; return; }
+    if (m !== 'full') {
+      // DPD Fresh: no courier booked by the API (that would be an ordinary courier). Steffen sends DPD's Fresh
+      // form; the earliest pickup day by DPD's rule is kept on the order and told to Dirva.
+      o.dpd.plan = { date: meta.dpd_pickup_date || Fresh.pickupDate() }; o.dpd.pickup = 'fresh';
+      if (!meta.dpd_pickup_date) await stripe(`checkout/sessions/${session.id}`, key, new URLSearchParams({ 'metadata[dpd_pickup_date]': o.dpd.plan.date, 'metadata[dpd_pickup_window]': 'fresh' }).toString());
+      return;
+    }
     const plan = await DPD.planPickup();
     o.dpd.plan = plan;
     if (meta.dpd_pickup_date) { o.dpd.pickup = 'booked'; return; }

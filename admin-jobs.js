@@ -20,6 +20,10 @@
     return e;
   }
   function btn(text, onclick, ghost) { return el('button', { type: 'button', style: 'padding:9px 13px;font:inherit;cursor:pointer;border:1px solid ' + C.accent + ';background:' + (ghost ? 'none' : C.accent) + ';color:' + (ghost ? C.accent : '#0E2219') + ';font-weight:600', text: text, onclick: onclick }); }
+  function freshText(date) {
+    var d = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return 'Ready for DPD Fresh pickup ' + d + ': packed, label on, in the fridge.';
+  }
   function pickupText(date, win) {
     var d = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
     return 'DPD courier collects ' + d + (win ? ', ' + win.replace('-', '–') : '') + '.';
@@ -102,7 +106,7 @@
     if (j.delivery === 'dpd') {
       if (j.parcel || j.shipment) {
         d.appendChild(el('p', { style: 'margin:0;font-size:14px' }, ['DPD parcel ', el('strong', { text: j.parcel || 'label not made yet' }), j.track ? ' · ' : '', j.track ? el('a', { href: j.track, target: '_blank', rel: 'noopener', text: 'Track' }) : null,
-          el('br'), el('strong', { text: j.pickupDate ? pickupText(j.pickupDate, j.pickupWindow) : 'DPD Fresh pickup: arranged by Steffen. Keep it in the fridge until the courier comes.' })]));
+          el('br'), el('strong', { text: j.pickupDate && j.pickupWindow === 'fresh' ? freshText(j.pickupDate) : j.pickupDate ? pickupText(j.pickupDate, j.pickupWindow) : 'DPD Fresh pickup: arranged by Steffen. Keep it in the fridge until the courier comes.' })]));
         acts.appendChild(btn('Download label (PDF)', function () { label(j, msgs); }, true));
       } else d.appendChild(el('p', { style: 'margin:0;font-size:14px;color:' + C.bad, text: 'No DPD shipment was created for this order. Steffen creates it in the DPD portal, or call DPD on ' + DPD_PHONE + '.' }));
       if (j.packed) acts.appendChild(out ? btn('Undo: not handed over', function () { act('job_step', j, msgs, '', { step: 'handed_dpd', undo: true }); }, true) : btn('Handed to DPD', function () { act('job_step', j, msgs, 'Marked as handed to DPD.', { step: 'handed_dpd' }); }));

@@ -18,6 +18,10 @@
     return e;
   }
   function money(c) { var s = (Math.round(c) / 100).toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1] + ' €'; }
+  function freshText(date) {
+    var d = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return 'Ready for DPD Fresh pickup ' + d + ': packed, label on, in the fridge.';
+  }
   function pickupText(date, win) {
     var d = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
     return 'DPD courier collects ' + d + (win ? ', ' + win.replace('-', '–') : '') + '.';
@@ -112,7 +116,7 @@
       if (o.parcel) {
         d.appendChild(el('p', { style: 'margin:0;font-size:14px' }, ['DPD parcel ', el('strong', { text: o.parcel }), ' · ', el('a', { href: o.track, target: '_blank', rel: 'noopener', text: 'Track' }),
           o.dpdStatus ? ' · DPD: ' + o.dpdStatus.text + (o.dpdStatus.at ? ' (' + o.dpdStatus.at + ')' : '') : '',
-          el('br'), el('strong', { text: o.pickupDate ? pickupText(o.pickupDate, o.pickupWindow) : 'DPD Fresh pickup: arranged by Steffen. Keep it in the fridge until the courier comes.' })]));
+          el('br'), el('strong', { text: o.pickupDate && o.pickupWindow === 'fresh' ? freshText(o.pickupDate) : o.pickupDate ? pickupText(o.pickupDate, o.pickupWindow) : 'DPD Fresh pickup: arranged by Steffen. Keep it in the fridge until the courier comes.' })]));
         acts.appendChild(btn('Download label (PDF)', function () { label(o, msgs); }, true));
         acts.appendChild(o.shipped ? btn('Undo: not handed over', function () { mark(o, 'handed_over', true, msgs); }, true) : btn('Handed to DPD', function () { mark(o, 'handed_over', false, msgs); }));
       } else {

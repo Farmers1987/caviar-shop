@@ -82,6 +82,7 @@ async function placeOrder(c, b, opts) {
       await db.rest(`b2b_orders?id=eq.${o.id}`, { method: 'PATCH', body: { status: split ? 'waiting' : 'shipped' }, prefer: 'return=minimal' });
       d.label = s.label || null;
       try { Object.assign(d, await DPD.bookPickupOnce(s.id)); } catch (e) { d.pickup = 'failed'; console.error('b2b pickup', e.message); }
+      if (d.pickup === 'off') { d.plan = { date: require('./_fresh.js').pickupDate() }; d.pickup = 'fresh'; } // DPD Fresh: form by hand
     } catch (e) { d = { error: e.message.slice(0, 200) }; console.error('b2b dpd failed', e.message); }
   }
 

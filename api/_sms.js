@@ -36,6 +36,7 @@ function orderText(o) {
   if (o.pickup) how = 'Atsiims parduotuveje.';
   else if ((d.pickup === 'booked' || d.pickup === 'existing') && d.plan) how = `DPD kurjeris ${d.plan.date.slice(5).replace('-', '.')} ${d.plan.from}-${d.plan.to}.`;
   else if (d.pickup === 'failed') how = `DPD kurjerio uzsakyti nepavyko: skambinkite ${DPD_PHONE}.`;
+  else if (d.pickup === 'fresh' && d.plan) how = `DPD Fresh kurjeris ${d.plan.date.slice(5).replace('-', '.')}. Paruoskite siunta, laikykite saldytuve.`;
   else how = 'DPD Fresh siunta: laikykite saldytuve, kurjerio atvykimo diena pranes Steffen.';
   return plain(`Naujas uzsakymas ${o.ref}: ${items}. ${how} ${SITE.replace(/^https?:\/\//, '')}/dirva`);
 }
