@@ -20,7 +20,7 @@ function strings(html) {
 
 // Christmas offer (same end as PROMO in index.html and PROMO_FREE_UNTIL in _shared.js): while it runs,
 // the "promo:<key>" texts replace the normal ones, so search engines see the same offer as visitors.
-const PROMO_END = Date.parse('2026-12-21T23:59:59+02:00');
+const PROMO_END = Date.parse('2026-12-28T23:59:59+02:00');
 const promoOn = () => Date.now() <= PROMO_END;
 
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -42,10 +42,10 @@ function fillTexts(html, dict, lang) {
 // The Lithuanian page served at /lt: Lithuanian HTML, head tags and its own canonical address.
 const LT_HEAD = {
   description: 'Švieži, nepasterizuoti sibirinio ir rusinio eršketo (Oscietra) ikrai nuo 45 €. Atvėsintus pristatome visoje Lietuvoje, o Vilniuje galite atsiimti nemokamai. Nemokamas pristatymas nuo 100 €.',
-  promoDescription: 'Švieži, nepasterizuoti sibirinio ir rusinio eršketo (Oscietra) ikrai nuo 45 €. Užsisakykite iki gruodžio 21 d., ir atvėsintus ikrus nemokamai pristatysime visoje Lietuvoje iki Kalėdų. Vilniuje galite atsiimti nemokamai.',
-  ogTitle: 'Juodieji eršketų ikrai Kalėdų stalui – Antonius Caviar',
-  ogDescription: 'Švieži sibirinio ir rusinio eršketo ikrai – nuo 45 €. Atvėsintus pristatome visoje Lietuvoje. Užsisakykite iki gruodžio 21 d.',
-  ogImageAlt: 'Atidaryta Antonius ikrų skardinė – juodieji eršketų ikrai Kalėdų stalui',
+  promoDescription: 'Švieži, nepasterizuoti sibirinio ir rusinio eršketo (Oscietra) ikrai nuo 45 €. Užsisakykite iki gruodžio 28 d., ir atvėsintus ikrus nemokamai pristatysime visoje Lietuvoje iki Naujųjų metų išvakarių. Vilniuje galite atsiimti nemokamai.',
+  ogTitle: 'Juodieji eršketų ikrai Naujųjų metų stalui – Antonius Caviar',
+  ogDescription: 'Švieži sibirinio ir rusinio eršketo ikrai – nuo 45 €. Atvėsintus pristatome visoje Lietuvoje. Užsisakykite iki gruodžio 28 d.',
+  ogImageAlt: 'Atidaryta Antonius ikrų skardinė – juodieji eršketų ikrai Naujųjų metų stalui',
   heroAlt: 'Atidaryta Antonius Oscietra eršketų ikrų skardinė'
 };
 
@@ -67,8 +67,8 @@ function lithuanian(html = readIndex()) {
   s = setMeta(s, 'property', 'og:locale', 'lt_LT');
   s = setMeta(s, 'property', 'og:locale:alternate', 'en_GB');
   s = s.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}/lt">`);
-  s = s.replace('"@id":"https://caviar.farmersandcompany.lt/#webpage","url":"https://caviar.farmersandcompany.lt/","name":"Antonius Caviar for Christmas – delivered chilled in Lithuania"',
-    `"@id":"${SITE}/lt#webpage","url":"${SITE}/lt","inLanguage":"lt","name":"Juodieji eršketų ikrai Kalėdoms – pristatymas visoje Lietuvoje"`);
+  s = s.replace('"@id":"https://caviar.farmersandcompany.lt/#webpage","url":"https://caviar.farmersandcompany.lt/","name":"Antonius Caviar for New Year’s Eve – delivered chilled in Lithuania"',
+    `"@id":"${SITE}/lt#webpage","url":"${SITE}/lt","inLanguage":"lt","name":"Juodieji eršketų ikrai Naujiesiems metams – pristatymas visoje Lietuvoje"`);
   s = s.replace('alt="Open tin of Antonius Oscietra 6* sturgeon caviar"', `alt="${escAttr(LT_HEAD.heroAlt)}"`);
   s = s.replace('data-lang="en" aria-pressed="true"', 'data-lang="en" aria-pressed="false"').replace('data-lang="lt" aria-pressed="false"', 'data-lang="lt" aria-pressed="true"');
   return s;

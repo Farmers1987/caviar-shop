@@ -16,10 +16,10 @@ async function stripe(path, key, body) {
   return { ok: r.ok, data: await r.json() };
 }
 
-// Christmas line until the order deadline (21 December, Vilnius time).
+// Holiday line until the New Year order deadline (28 December, Vilnius time).
 function beforeChristmasDeadline(now = new Date()) {
   const v = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Vilnius' }));
-  return v.getMonth() === 11 && v.getDate() <= 21;
+  return v.getMonth() === 11 && v.getDate() <= 28;
 }
 
 const T = {
@@ -28,7 +28,7 @@ const T = {
     hello: 'Hello,',
     intro: (items) => `you started an order for <strong>${items}</strong> but did not finish paying. We have saved your basket, so you can complete the order in a minute:`,
     btn: 'Complete my order',
-    xmas: 'Order by Monday 21 December and we deliver before Christmas.',
+    xmas: 'Order by Monday 28 December at 12:00 and we deliver before New Year’s Eve.',
     help: 'Something did not work, or do you have a question? Just reply to this email and we will help.',
     bye: 'Best regards,<br>Farmers &amp; Company',
     why: 'You get this one email because you started an order in our shop. We will not send you any more reminders.',
@@ -38,7 +38,7 @@ const T = {
     hello: 'Sveiki,',
     intro: (items) => `pradėjote užsakymą (<strong>${items}</strong>), bet jo neapmokėjote. Jūsų krepšelį išsaugojome, todėl užsakymą galite užbaigti vos per minutę:`,
     btn: 'Užbaigti užsakymą',
-    xmas: 'Užsisakykite iki gruodžio 21 d. (pirmadienio), ir ikrus pristatysime iki Kalėdų.',
+    xmas: 'Užsisakykite iki gruodžio 28 d. (pirmadienio) 12 val., ir ikrus pristatysime iki Naujųjų metų išvakarių.',
     help: 'Kažkas nepavyko ar turite klausimų? Tiesiog atsakykite į šį laišką, ir mes padėsime.',
     bye: 'Pagarbiai<br>Farmers &amp; Company',
     why: 'Šį laišką gavote, nes pradėjote užsakymą mūsų parduotuvėje. Daugiau priminimų nesiųsime.',
