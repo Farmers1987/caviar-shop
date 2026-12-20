@@ -54,7 +54,7 @@ const T = {
     orderIntro: (r) => `gavome Jūsų užsakymą <strong>${r}</strong>. Kai užsakymą išsiųsime, sąskaitą faktūrą gausite el. paštu; apmokėjimo terminas – 14 dienų.`,
     planDpdNow: 'Užsakymą atvėsintą nemokamai pristatys DPD. Kai siunta bus išsiųsta, gausite siuntos numerį ir sekimo nuorodą.',
     planBoltNow: 'Užsakymą atvėsintą pristatys „Bolt“ kurjeris iš „Dirvos“ (Dominikonų g. 11, Vilnius). Kurjeris Jums paskambins nurodytu telefono numeriu.',
-    planPickupNow: `Užsakymą galėsite atsiimti ${DIRVA_LT} nuo kitos „Dirvos“ darbo dienos („Dirva“ dirba antradieniais–šeštadieniais 11:00–19:00, sekmadieniais 11:00–17:00, pirmadieniais nedirba). Kai užsakymas bus paruoštas, informuosime el. paštu. Atvykdami turėkite užsakymo numerį.`,
+    planPickupNow: `Užsakymą galėsite atsiimti ${DIRVA_LT} nuo kitos „Dirvos“ darbo dienos („Dirva“ dirba antradieniais–šeštadieniais 11–19 val., sekmadieniais 11–17 val., pirmadieniais nedirba). Kai užsakymas bus paruoštas, informuosime el. paštu. Atvykdami turėkite užsakymo numerį.`,
     planSplit: 'Pasirinkote du pristatymus: sandėlyje esančias skardines siunčiame dabar, o pagal užsakymą gaminamas – kai jas gausime, dažniausiai per savaitę. Už kiekvieną pristatymą išrašoma atskira sąskaita.',
     planTogether: 'Jūsų užsakyme yra pagal užsakymą gaminamų skardinių, todėl viską išsiųsime kartu, kai jas gausime, dažniausiai per savaitę. Datą patvirtinsime el. paštu.',
     december: 'Gruodžio mėnesį negalime garantuoti, kad pagal užsakymą gaminamas skardines gausite iki Kalėdų. Datą patvirtinsime el. paštu.',

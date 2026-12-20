@@ -46,6 +46,6 @@ function formatDay(r, lang) {
 }
 
 // The regular week, for "opening hours" lines.
-const REGULAR_TEXT = { en: 'Tuesday–Saturday 11:00–19:00, Sunday 11:00–17:00, closed on Mondays', lt: 'antradieniais–šeštadieniais 11:00–19:00, sekmadieniais 11:00–17:00, pirmadieniais nedirba' };
+const REGULAR_TEXT = { en: 'Tuesday–Saturday 11:00–19:00, Sunday 11:00–17:00, closed on Mondays', lt: 'antradieniais–šeštadieniais 11–19 val., sekmadieniais 11–17 val., pirmadieniais nedirba' };
 
 module.exports = { hoursOn, readyFrom, formatDay, REGULAR_TEXT };
