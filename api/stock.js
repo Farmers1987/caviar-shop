@@ -12,11 +12,34 @@ const INFO = {
   spoon: { img: 'spoon_cut', d: 'Engraved Antonius Caviar mother-of-pearl spoon for serving caviar.' },
   opener: { img: 'opener_cut', d: 'Steel key for opening Antonius Caviar tins.' },
 };
+// Lithuanian language feed (Meta "language and country feed", override lt_LT): same ids, LT title and description.
+const LT = {
+  sib5: { t: 'Ikrai „Siberian“ 5*', d: 'Sibirinio eršketo (Acipenser baerii) ikrai, 5*. Intensyvaus, sudėtingo skonio, su prieskonių ir medienos natomis, švelniai sūrūs, su švariu, ilgai išliekančiu poskoniu.' },
+  sib6: { t: 'Ikrai „Siberian“ 6*', d: 'Sibirinio eršketo (Acipenser baerii) ikrai, 6*. Stambiausi šios rūšies ikreliai iš brandžiausių eršketų. Intensyvūs, su prieskonių ir medienos natomis.' },
+  osc5: { t: 'Ikrai „Oscietra“ 5*', d: 'Rusinio eršketo (Acipenser gueldenstaedtii) ikrai „Oscietra“, 5*. Kreminiai ir sviestiniai, su riešutų natomis ir subtiliu sūrumu.' },
+  osc6: { t: 'Ikrai „Oscietra“ 6*', d: 'Rusinio eršketo (Acipenser gueldenstaedtii) ikrai „Oscietra“, 6*. Stambiausi ikreliai iš eršketų, augintų iki 15 metų. Su sviesto ir riešutų natomis.' },
+  spoon: { t: 'Perlamutrinis šaukštelis ikrams', d: 'Graviruotas „Antonius Caviar“ perlamutrinis šaukštelis ikrams patiekti.' },
+  opener: { t: 'Ikrų skardinės atidarytuvas', d: 'Plieninis raktelis „Antonius Caviar“ ikrų skardinei atidaryti.' },
+};
+const LT_TAIL = ' Malossol, nepasterizuoti. Atvėsintus pristatome visoje Lietuvoje.';
+function ltRow(id) {
+  const [base, g] = id.split('-'), x = LT[base];
+  if (!x) return null;
+  return { title: g ? `${x.t}, ${g} g` : x.t, description: g ? x.d + LT_TAIL : x.d };
+}
 function csv(v) { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const meta = String((req.query && req.query.format) || '') === 'meta';
+  const fmt = String((req.query && req.query.format) || '');
+  if (fmt === 'meta-lt') {
+    const out = ['id,override,title,description'];
+    for (const id of Object.keys(CATALOG)) { const r = ltRow(id); if (r) out.push([id, 'lt_LT', r.title, r.description].map(csv).join(',')); }
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    return res.status(200).send(out.join('\n') + '\n');
+  }
+  const meta = fmt === 'meta';
   let av = null, degraded = false;
   try {
     const key = process.env.STRIPE_SECRET_KEY;

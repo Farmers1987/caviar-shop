@@ -9,7 +9,7 @@ const CATALOG = {
   'osc6-30': { name: 'Antonius Caviar Oscietra 6*, 30 g', cents: 7950 },
   'osc6-50': { name: 'Antonius Caviar Oscietra 6*, 50 g', cents: 13250 },
   spoon: { name: 'Mother-of-pearl caviar spoon', lt: 'Perlamutrinis šaukštelis ikrams', cents: 1500 },
-  opener: { name: 'Caviar tin opener', lt: 'Ikrų skardinių atidarytuvas', cents: 1500 },
+  opener: { name: 'Caviar tin opener', lt: 'Ikrų skardinės atidarytuvas', cents: 1500 },
 };
 
 const FREE_FROM_CENTS = 10000;
@@ -43,7 +43,7 @@ const MADE_TO_ORDER_SIZES = [125, 250]; // ordered from Antonius when not in sto
 // Spoon and opener for B2B: set a price (cents excl. VAT) to offer them; null hides them.
 const B2B_EXTRAS = {
   spoon: { name: 'Mother-of-pearl caviar spoon', lt: 'Perlamutrinis šaukštelis ikrams', cents: null },
-  opener: { name: 'Caviar tin opener', lt: 'Ikrų skardinių atidarytuvas', cents: null },
+  opener: { name: 'Caviar tin opener', lt: 'Ikrų skardinės atidarytuvas', cents: null },
 };
 const B2B_CATALOG = {};
 for (const k of Object.keys(CAVIARS)) for (const g of B2B_SIZES) {
