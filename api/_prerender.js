@@ -45,7 +45,7 @@ const LT_HEAD = {
   promoDescription: 'Švieži, nepasterizuoti ikrai „Siberian“ ir „Oscietra“ iš „Antonius Caviar“, nuo 45 €. Užsisakykite iki gruodžio 28 d. (pirmadienio) 12 val. ir atvėsintus ikrus nemokamai pristatysime visoje Lietuvoje prieš Naujųjų metų išvakares. Vilniuje užsakymą galite atsiimti nemokamai.',
   ogTitle: 'Juodieji eršketų ikrai Naujųjų metų stalui – Antonius Caviar',
   ogDescription: 'Švieži ikrai „Siberian“ ir „Oscietra“ iš „Antonius Caviar“, nuo 45 €. Atvėsintus pristatome visoje Lietuvoje. Užsisakykite iki gruodžio 28 d.',
-  ogImageAlt: 'Atidaryta Antonius ikrų skardinė – juodieji eršketų ikrai Naujųjų metų stalui',
+  ogImageAlt: 'Atidaryta „Antonius Caviar“ ikrų skardinė – juodieji eršketų ikrai Naujųjų metų stalui',
   heroAlt: 'Atidaryta Antonius Oscietra eršketų ikrų skardinė'
 };
 
