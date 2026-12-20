@@ -39,7 +39,7 @@ const T = {
     intro: (items) => `pradėjote užsakymą (<strong>${items}</strong>), bet jo neapmokėjote. Jūsų krepšelį išsaugojome, todėl užsakymą galite užbaigti vos per minutę:`,
     btn: 'Užbaigti užsakymą',
     xmas: 'Užsisakykite iki gruodžio 28 d. (pirmadienio) 12 val. ir ikrus pristatysime prieš Naujųjų metų išvakares.',
-    help: 'Kažkas nepavyko ar turite klausimų? Tiesiog atsakykite į šį laišką, ir mes padėsime.',
+    help: 'Kažkas nepavyko ar turite klausimų? Tiesiog atsakykite į šį laišką ir mes padėsime.',
     bye: 'Pagarbiai<br>Farmers &amp; Company',
     why: 'Šį laišką gavote, nes pradėjote užsakymą mūsų parduotuvėje. Daugiau priminimų nesiųsime.',
   },

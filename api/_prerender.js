@@ -41,12 +41,12 @@ function fillTexts(html, dict, lang) {
 
 // The Lithuanian page served at /lt: Lithuanian HTML, head tags and its own canonical address.
 const LT_HEAD = {
-  description: 'Švieži, nepasterizuoti sibirinio ir rusinio eršketo (Oscietra) ikrai nuo 45 €. Atvėsintus pristatome visoje Lietuvoje, o Vilniuje galite atsiimti nemokamai. Nemokamas pristatymas nuo 100 €.',
+  description: 'Švieži, nepasterizuoti ikrai „Siberian“ ir „Oscietra“ iš „Antonius Caviar“, nuo 45 €. Atvėsintus pristatome visoje Lietuvoje, o Vilniuje galite atsiimti nemokamai. Nemokamas pristatymas nuo 100 €.',
   promoDescription: 'Švieži, nepasterizuoti ikrai „Siberian“ ir „Oscietra“ iš „Antonius Caviar“, nuo 45 €. Užsisakykite iki gruodžio 28 d. (pirmadienio) 12 val. ir atvėsintus ikrus nemokamai pristatysime visoje Lietuvoje prieš Naujųjų metų išvakares. Vilniuje užsakymą galite atsiimti nemokamai.',
-  ogTitle: 'Juodieji eršketų ikrai Naujųjų metų stalui – Antonius Caviar',
+  ogTitle: 'Juodieji eršketų ikrai Naujųjų metų stalui – „Antonius Caviar“',
   ogDescription: 'Švieži ikrai „Siberian“ ir „Oscietra“ iš „Antonius Caviar“, nuo 45 €. Atvėsintus pristatome visoje Lietuvoje. Užsisakykite iki gruodžio 28 d.',
-  ogImageAlt: 'Atidaryta „Antonius Caviar“ ikrų skardinė – juodieji eršketų ikrai Naujųjų metų stalui',
-  heroAlt: 'Atidaryta Antonius Oscietra eršketų ikrų skardinė'
+  ogImageAlt: 'Atidaryta „Antonius Caviar“ ikrų skardinė Naujųjų metų stalui',
+  heroAlt: 'Atidaryta ikrų „Oscietra“ skardinė'
 };
 
 function setMeta(html, attr, name, value) {
