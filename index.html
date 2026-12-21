@@ -502,6 +502,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'promo:dDpdSub': 'Within 1–2 working days. Free until 28 December. Orders placed at the weekend or on a Monday are sent on Tuesday.',
       'promo:freeYes': 'Free delivery until 28 December.',
       'shipNote': 'Free delivery from 100 €. Delivered chilled within 1–2 working days.',
+      'serve30': '30 g: a tasting for two', 'serve50': '50 g: a starter for 2–3',
       'promo:shipNote': 'Free delivery. Order by Monday 28 December at 12:00 to get it before New Year’s Eve.',
       'freeYes': 'Your order qualifies for free delivery.', 'freeMore': function (m) { return 'Add ' + m + ' more for free delivery.'; },
       'dHow': 'Delivery or pick-up', 'dDpd': 'Chilled delivery by DPD in Lithuania', 'dDpdSub': 'Within 1–2 working days. 10 €, free from 100 €. Orders placed at the weekend or on a Monday are sent on Tuesday.',
@@ -573,6 +574,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'promo:dDpdSub': 'Per 1–2 darbo dienas. Iki gruodžio 28 d. nemokamai. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį.',
       'promo:freeYes': 'Iki gruodžio 28 d. pristatymas nemokamas.',
       'shipNote': 'Nemokamas pristatymas nuo 100 €. Atvėsintus ikrus pristatome per 1–2 darbo dienas.',
+      'serve30': '30 g: degustacijai dviese', 'serve50': '50 g: užkandžiui 2–3 asmenims',
       'promo:shipNote': 'Nemokamas pristatymas. Užsisakykite iki gruodžio 28 d. (pirmadienio) 12 val. ir ikrus gausite prieš Naujųjų metų išvakares.',
       'freeYes': 'Jūsų užsakymui taikomas nemokamas pristatymas.', 'freeMore': function (m) { return 'Iki nemokamo pristatymo trūksta ' + m + '.'; },
       'dHow': 'Pristatymas arba atsiėmimas', 'dDpd': 'Atvėsintas DPD pristatymas Lietuvoje', 'dDpdSub': 'Per 1–2 darbo dienas. 10 €, nemokamai nuo 100 €. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį.',
@@ -783,6 +785,7 @@ header nav a{padding:8px 0;white-space:nowrap}
           el('p', { class: changedPrice === p.id ? 'price swap' : 'price', text: money(price) }),
           el('p', { class: 'small', style: 'font-size:13px', text: perKg(price / size * 1000) })
         ]),
+        el('p', { class: 'small serve', style: 'font-size:14px;margin-top:-4px', text: t('serve' + size) }),
         stockLine(p.id + '-' + size),
         seenWatch(addButton(p.id + '-' + size), p.id),
         el('p', { class: 'shipnote', text: t('shipNote') }),
