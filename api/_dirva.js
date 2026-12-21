@@ -9,6 +9,10 @@ const SPECIAL = {
   '2026-12-15': ['11:00', '20:00'], '2026-12-16': ['11:00', '20:00'],
   '2026-12-17': ['11:00', '21:00'], '2026-12-18': ['11:00', '21:00'], '2026-12-19': ['11:00', '21:00'],
   '2026-12-20': ['09:00', '19:00'],
+  // Between Christmas and New Year (Aleksandr via Steffen, 21 Dec): weekdays 11–19, weekends 11–21.
+  // 24–26 Dec and 1 Jan are public holidays (closed); Monday 28 Dec closed as always.
+  '2026-12-27': ['11:00', '21:00'],
+  '2027-01-02': ['11:00', '21:00'], '2027-01-03': ['11:00', '21:00'],
 };
 
 const weekday = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
@@ -34,6 +38,8 @@ const EN_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July'
 const LT_DAY = ['sekmadienio', 'pirmadienio', 'antradienio', 'trečiadienio', 'ketvirtadienio', 'penktadienio', 'šeštadienio']; // genitive: used after "nuo"
 const LT_MONTH = ['sausio', 'vasario', 'kovo', 'balandžio', 'gegužės', 'birželio', 'liepos', 'rugpjūčio', 'rugsėjo', 'spalio', 'lapkričio', 'gruodžio'];
 const hm = (t) => t.replace(/^0/, '');
+const ltT = (t) => hm(t).replace(/:00$/, ''); // Lithuanian running text: "11–19 val.", not "11:00–19:00"
+
 
 // Follows "from" / "nuo": "Tuesday 15 December (open 11:00–20:00 that day)" /
 // "gruodžio 15 d., antradienio (tą dieną „Dirva“ dirba 11:00–20:00)"
@@ -41,7 +47,7 @@ function formatDay(r, lang) {
   const [, m, d] = r.date.split('-').map(Number);
   const w = weekday(r.date);
   return lang === 'lt'
-    ? `${LT_MONTH[m - 1]} ${d} d., ${LT_DAY[w]} (tą dieną „Dirva“ dirba ${hm(r.from)}–${hm(r.to)})`
+    ? `${LT_MONTH[m - 1]} ${d} d., ${LT_DAY[w]} (tą dieną „Dirva“ dirba ${ltT(r.from)}–${ltT(r.to)} val.)`
     : `${EN_DAY[w]} ${d} ${EN_MONTH[m - 1]} (open ${hm(r.from)}–${hm(r.to)} that day)`;
 }
 
