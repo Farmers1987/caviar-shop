@@ -408,8 +408,8 @@ header nav a{padding:8px 0;white-space:nowrap}
 (function () {
   // Holiday offer: free delivery on all orders until 28 December (the server decides; /api/config confirms).
   var PROMO = Date.now() <= Date.parse('2026-12-28T23:59:59+02:00');
-  var FREE_FROM = PROMO ? 0 : 100;
-  var feeCents = 1000; // same as the server default; /api/config overrides it
+  var FREE_FROM = PROMO ? 0 : 60;
+  var feeCents = 499; // same as the server default; /api/config overrides it
   var PICKUP_MAP = 'https://www.google.com/maps/search/?api=1&query=Dominikon%C5%B3%20g.%2011%2C%2001131%20Vilnius';
   var delivery = 'dpd';
   try { if (localStorage.getItem('fc-delivery') === 'pickup') delivery = 'pickup'; } catch (e) {}
@@ -458,7 +458,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'tr.3h': 'Secure payment', 'tr.3p': 'By card, through Stripe',
       'tr.4h': 'Questions?', 'tr.4p': 'Write to us – we reply the same day',
       'tr.refs': 'Also served at',
-      'hero.small': 'We deliver in Lithuania only. Free delivery from 100 €.',
+      'hero.small': 'We deliver in Lithuania only. Free delivery from 60 €.',
       'hero.aria': 'A tin of Antonius Oscietra caviar with the lid sliding off',
       'xmas.label': 'New Year',
       'xmas.p': 'Order by Monday 28 December at 12:00 for delivery before New Year’s Eve. Ordering later? Collect it at Dirva in Vilnius from the next day the shop is open. Missed out at Christmas? Start the year with a tin for yourself, or give one with a mother-of-pearl spoon.',
@@ -471,7 +471,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'about.s.h': 'How to serve', 'about.s.p': 'Open the tin just before serving. Serve it in glass or crystal, or in the tin on crushed ice, and use a mother-of-pearl spoon rather than silver.',
       'del.eyebrow': 'Delivery and care', 'del.h2': 'From our cold room to your fridge',
       'del.1.h': 'Within 1–2 working days', 'del.1.p': 'We deliver with DPD Fresh, so the caviar stays chilled all the way from our cold room to your door, within 1–2 working days of your order. Orders placed at the weekend or on a Monday are sent on Tuesday. We do not ship to other countries. You can also pick up your order free of charge at Dirva, Dominikonų g. 11, Vilnius.',
-      'del.2.h': 'Free from 100 €', 'del.2.p': 'Delivery is free on orders from 100 €.',
+      'del.2.h': 'Free from 60 €', 'del.2.p': 'Delivery is free on orders from 60 €.',
       'del.fee': function (m) { return 'Below that, delivery costs ' + m + '.'; },
       'del.3.h': 'Keep it cold', 'del.3.p': 'Store unopened tins in the fridge at −3 to +2 °C. Never freeze caviar. Once opened, enjoy within 48 hours. The best-before date is printed on each tin.',
       'order.eyebrow': 'Your basket', 'order.h2': 'Review and pay',
@@ -503,11 +503,11 @@ header nav a{padding:8px 0;white-space:nowrap}
       'promo:del.fee': function () { return ''; },
       'promo:dDpdSub': 'Within 1–2 working days. Free until 28 December. Orders placed at the weekend or on a Monday are sent on Tuesday.',
       'promo:freeYes': 'Free delivery until 28 December.',
-      'shipNote': 'Free delivery from 100 €. Delivered chilled within 1–2 working days.',
+      'shipNote': 'Free delivery from 60 €. Delivered chilled within 1–2 working days.',
       'serve30': '30 g: a tasting for two', 'serve50': '50 g: a starter for 2–3',
       'promo:shipNote': 'Free delivery. Order by Monday 28 December at 12:00 to get it before New Year’s Eve.',
       'freeYes': 'Your order qualifies for free delivery.', 'freeMore': function (m) { return 'Add ' + m + ' more for free delivery.'; },
-      'dHow': 'Delivery or pick-up', 'dDpd': 'Chilled delivery by DPD in Lithuania', 'dDpdSub': 'Within 1–2 working days. 10 €, free from 100 €. Orders placed at the weekend or on a Monday are sent on Tuesday.',
+      'dHow': 'Delivery or pick-up', 'dDpd': 'Chilled delivery by DPD in Lithuania', 'dDpdSub': 'Within 1–2 working days. 4,99 €, free from 60 €. Orders placed at the weekend or on a Monday are sent on Tuesday.',
       'dPick': 'Pick up at Dirva, Dominikonų g. 11, Vilnius', 'dPickSub': 'Free. Ready from the next day Dirva is open (Tue–Sat 11–⁠19, Sun 11–⁠17, closed on Mondays). Bring your order number.', 'dMap': 'Show on map', 'pickupRow': 'Pick-up at Dirva',
       'totalVat': 'Total incl. VAT', 'pay': 'Continue to payment', 'opening': 'Opening payment…',
       'errOff': 'Payment is not switched on yet. Please try again later.',
@@ -530,7 +530,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'tr.3h': 'Saugus mokėjimas', 'tr.3p': 'Kortele per „Stripe“',
       'tr.4h': 'Turite klausimų?', 'tr.4p': 'Parašykite – atsakome tą pačią dieną',
       'tr.refs': 'Šiuos ikrus rasite ir restoranuose',
-      'hero.small': 'Pristatome tik Lietuvoje. Nemokamas pristatymas nuo 100 €.',
+      'hero.small': 'Pristatome tik Lietuvoje. Nemokamas pristatymas nuo 60 €.',
       'hero.aria': 'Ikrų „Oscietra“ skardinė, nuo kurios nuslysta dangtelis',
       'xmas.label': 'Naujieji metai',
       'xmas.p': 'Užsisakykite iki gruodžio 28 d. (pirmadienio) 12 val., kad ikrus gautumėte prieš Naujųjų metų išvakares. Vėliau pateiktą užsakymą galėsite atsiimti Vilniuje, parduotuvėje „Dirva“, nuo kitos jos darbo dienos. Nespėjote užsisakyti per Kalėdas? Pradėkite naujus metus palepindami save ikrais arba padovanokite skardinę su perlamutriniu šaukšteliu.',
@@ -543,7 +543,7 @@ header nav a{padding:8px 0;white-space:nowrap}
       'about.s.h': 'Kaip patiekti', 'about.s.p': 'Skardinę atidarykite prieš pat patiekdami. Patiekite stikliniame ar krištoliniame inde arba skardinėje ant smulkinto ledo; naudokite perlamutrinį, o ne sidabrinį šaukštelį.',
       'del.eyebrow': 'Pristatymas ir laikymas', 'del.h2': 'Iš mūsų šaldymo kameros – į jūsų šaldytuvą',
       'del.1.h': 'Per 1–2 darbo dienas', 'del.1.p': 'Ikrus siunčiame per DPD Fresh, todėl nuo mūsų šaldymo kameros iki jūsų namų jie keliauja atvėsinti. Pristatome bet kuriuo adresu Lietuvoje per 1–2 darbo dienas nuo užsakymo. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį. Į kitas šalis nesiunčiame. Užsakymą taip pat galite nemokamai atsiimti „Dirvoje“, Dominikonų g. 11, Vilniuje.',
-      'del.2.h': 'Nemokamai nuo 100 €', 'del.2.p': 'Užsakymams nuo 100 € pristatymas nemokamas.',
+      'del.2.h': 'Nemokamai nuo 60 €', 'del.2.p': 'Užsakymams nuo 60 € pristatymas nemokamas.',
       'del.fee': function (m) { return 'Mažesniems užsakymams pristatymas kainuoja ' + m + '.'; },
       'del.3.h': 'Laikykite šaltai', 'del.3.p': 'Neatidarytas skardines laikykite šaldytuve, nuo −3 iki +2 °C temperatūroje. Ikrų niekada neužšaldykite. Atidarytus suvalgykite per 48 valandas. Tinkamumo vartoti terminas nurodytas ant kiekvienos skardinės.',
       'order.eyebrow': 'Jūsų krepšelis', 'order.h2': 'Peržiūrėkite ir apmokėkite',
@@ -575,11 +575,11 @@ header nav a{padding:8px 0;white-space:nowrap}
       'promo:del.fee': function () { return ''; },
       'promo:dDpdSub': 'Per 1–2 darbo dienas. Iki gruodžio 28 d. nemokamai. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį.',
       'promo:freeYes': 'Iki gruodžio 28 d. pristatymas nemokamas.',
-      'shipNote': 'Nemokamas pristatymas nuo 100 €. Atvėsintus ikrus pristatome per 1–2 darbo dienas.',
+      'shipNote': 'Nemokamas pristatymas nuo 60 €. Atvėsintus ikrus pristatome per 1–2 darbo dienas.',
       'serve30': '30 g: degustacijai dviese', 'serve50': '50 g: užkandžiui 2–3 asmenims',
       'promo:shipNote': 'Nemokamas pristatymas. Užsisakykite iki gruodžio 28 d. (pirmadienio) 12 val. ir ikrus gausite prieš Naujųjų metų išvakares.',
       'freeYes': 'Jūsų užsakymui taikomas nemokamas pristatymas.', 'freeMore': function (m) { return 'Iki nemokamo pristatymo trūksta ' + m + '.'; },
-      'dHow': 'Pristatymas arba atsiėmimas', 'dDpd': 'Atvėsintas DPD pristatymas Lietuvoje', 'dDpdSub': 'Per 1–2 darbo dienas. 10 €, nemokamai nuo 100 €. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį.',
+      'dHow': 'Pristatymas arba atsiėmimas', 'dDpd': 'Atvėsintas DPD pristatymas Lietuvoje', 'dDpdSub': 'Per 1–2 darbo dienas. 4,99 €, nemokamai nuo 60 €. Savaitgalį ar pirmadienį pateiktus užsakymus išsiunčiame antradienį.',
       'dPick': 'Atsiėmimas „Dirvoje“, Dominikonų g. 11, Vilnius', 'dPickSub': 'Nemokamai. Galėsite atsiimti nuo kitos „Dirvos“ darbo dienos (II–VI 11–⁠19 val., VII 11–⁠17 val., pirmadieniais nedirba). Atvykdami turėkite užsakymo numerį.', 'dMap': 'Rodyti žemėlapyje', 'pickupRow': 'Atsiėmimas „Dirvoje“',
       'totalVat': 'Iš viso su PVM', 'pay': 'Pereiti prie apmokėjimo', 'opening': 'Atidaromas apmokėjimas…',
       'errOff': 'Apmokėjimas dar neįjungtas. Bandykite vėliau.',

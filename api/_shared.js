@@ -12,12 +12,12 @@ const CATALOG = {
   opener: { name: 'Caviar tin opener', lt: 'Ikrų skardinės atidarytuvas', cents: 1500 },
 };
 
-const FREE_FROM_CENTS = 10000;
+const FREE_FROM_CENTS = 6000;
 // Holiday offer: free delivery on every order until Monday 28 December 2026, 23:59 Vilnius time.
 const PROMO_FREE_UNTIL = Date.parse('2026-12-28T23:59:59+02:00');
 function freeFromCents(now = Date.now()) { return now <= PROMO_FREE_UNTIL ? 0 : FREE_FROM_CENTS; }
 
-// Delivery fee for orders under the free-delivery limit. Set SHIPPING_FEE_CENTS in Vercel (e.g. 790 for 7,90 €).
+// Delivery fee for orders under the free-delivery limit. Set SHIPPING_FEE_CENTS in Vercel (499 = 4,99 €).
 function shippingFeeCents() {
   const raw = process.env.SHIPPING_FEE_CENTS;
   if (raw === undefined || raw === '') return null;
