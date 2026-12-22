@@ -1,6 +1,6 @@
 // Stock status for the shop page: per product "in" / "low" / "out" and how many can be ordered.
 // ?format=meta returns a product feed (CSV) for the Meta catalog, with live availability.
-// ?format=google returns a Lithuanian product feed (TSV) for Google Merchant Center (free listings), same ids.
+// ?format=google returns an English product feed (TSV) for Google Merchant Center (free listings), same ids.
 const stock = require('./_stock.js');
 const { CATALOG, freeFromCents, shippingFeeCents } = require('./_shared.js');
 
@@ -60,17 +60,18 @@ module.exports = async (req, res) => {
   }
   const view = stock.publicView(av);
   if (google) {
+    // Google Merchant Center does not take Lithuanian as a feed language for Lithuania, so this feed is in English
+    // (Google lists English for Lithuania). Same ids, prices, stock and delivery rules as the shop.
     const cols = ['id', 'title', 'description', 'link', 'image_link', 'availability', 'price', 'condition', 'brand', 'identifier_exists', 'item_group_id', 'google_product_category', 'product_type', 'shipping'];
     const rows = [cols.join('\t')];
     for (const id of Object.keys(CATALOG)) {
-      const base = id.split('-')[0], info = INFO[base] || {}, lt = ltRow(id), acc = id === 'spoon' || id === 'opener';
-      if (!lt) continue;
+      const base = id.split('-')[0], info = INFO[base] || {}, acc = id === 'spoon' || id === 'opener';
       rows.push([
-        id, acc ? lt.title : lt.title + ' – „Antonius Caviar“', lt.description, SITE + '/lt#caviar', SITE + '/img/feed/' + info.img + '.jpg',
+        id, CATALOG[id].name, info.d || CATALOG[id].name, SITE + '/#caviar', SITE + '/img/feed/' + info.img + '.jpg',
         view[id] && view[id].status === 'out' ? 'out_of_stock' : 'in_stock', eur(CATALOG[id].cents), 'new',
         acc ? 'Farmers & Company' : 'Antonius Caviar', 'no', info.group || '',
         acc ? 'Home & Garden > Kitchen & Dining > Tableware' : 'Food, Beverages & Tobacco > Food Items > Seafood',
-        acc ? 'Ikrų priedai' : 'Ikrai', 'LT:::' + eur(shipCents(id)),
+        acc ? 'Caviar accessories' : 'Caviar', 'LT:::' + eur(shipCents(id)),
       ].map(tsv).join('\t'));
     }
     res.setHeader('Content-Type', 'text/tab-separated-values; charset=utf-8');
