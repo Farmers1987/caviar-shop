@@ -1,7 +1,8 @@
 // Stock status for the shop page: per product "in" / "low" / "out" and how many can be ordered.
 // ?format=meta returns a product feed (CSV) for the Meta catalog, with live availability.
+// ?format=google returns a Lithuanian product feed (TSV) for Google Merchant Center (free listings), same ids.
 const stock = require('./_stock.js');
-const { CATALOG } = require('./_shared.js');
+const { CATALOG, freeFromCents, shippingFeeCents } = require('./_shared.js');
 
 const SITE = (process.env.SITE_URL || 'https://caviar.farmersandcompany.lt').replace(/\/$/, '');
 const INFO = {
@@ -27,6 +28,15 @@ function ltRow(id) {
   if (!x) return null;
   return { title: g ? `${x.t}, ${g} g` : x.t, description: g ? x.d + LT_TAIL : x.d };
 }
+// Delivery price for one unit, following the shop's live rules: free during the holiday offer,
+// otherwise free from the free-delivery limit and SHIPPING_FEE_CENTS below it.
+function shipCents(id) {
+  const free = freeFromCents(), fee = shippingFeeCents();
+  if (free === 0 || CATALOG[id].cents >= free || fee === null) return 0;
+  return fee;
+}
+const eur = (c) => (c / 100).toFixed(2) + ' EUR';
+function tsv(v) { return String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' '); }
 function csv(v) { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 
 module.exports = async (req, res) => {
@@ -39,7 +49,7 @@ module.exports = async (req, res) => {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     return res.status(200).send(out.join('\n') + '\n');
   }
-  const meta = fmt === 'meta';
+  const meta = fmt === 'meta', google = fmt === 'google';
   let av = null, degraded = false;
   try {
     const key = process.env.STRIPE_SECRET_KEY;
@@ -49,6 +59,23 @@ module.exports = async (req, res) => {
     degraded = true; // the page still works; checkout checks again before payment
   }
   const view = stock.publicView(av);
+  if (google) {
+    const cols = ['id', 'title', 'description', 'link', 'image_link', 'availability', 'price', 'condition', 'brand', 'identifier_exists', 'item_group_id', 'google_product_category', 'product_type', 'shipping'];
+    const rows = [cols.join('\t')];
+    for (const id of Object.keys(CATALOG)) {
+      const base = id.split('-')[0], info = INFO[base] || {}, lt = ltRow(id), acc = id === 'spoon' || id === 'opener';
+      if (!lt) continue;
+      rows.push([
+        id, acc ? lt.title : lt.title + ' – „Antonius Caviar“', lt.description, SITE + '/lt#caviar', SITE + '/img/feed/' + info.img + '.jpg',
+        view[id] && view[id].status === 'out' ? 'out_of_stock' : 'in_stock', eur(CATALOG[id].cents), 'new',
+        acc ? 'Farmers & Company' : 'Antonius Caviar', 'no', info.group || '',
+        acc ? 'Home & Garden > Kitchen & Dining > Tableware' : 'Food, Beverages & Tobacco > Food Items > Seafood',
+        acc ? 'Ikrų priedai' : 'Ikrai', 'LT:::' + eur(shipCents(id)),
+      ].map(tsv).join('\t'));
+    }
+    res.setHeader('Content-Type', 'text/tab-separated-values; charset=utf-8');
+    return res.status(200).send(rows.join('\n') + '\n');
+  }
   if (!meta) return res.status(200).json(degraded ? { items: view, degraded: true } : { items: view });
   const cols = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'brand', 'item_group_id', 'google_product_category', 'shipping'];
   const rows = [cols.join(',')];
@@ -59,7 +86,7 @@ module.exports = async (req, res) => {
       view[id] && view[id].status === 'out' ? 'out of stock' : 'in stock', 'new',
       (CATALOG[id].cents / 100).toFixed(2) + ' EUR', SITE + '/#caviar', SITE + '/img/feed/' + info.img + '.jpg',
       id === 'spoon' || id === 'opener' ? 'Farmers & Company' : 'Antonius Caviar', info.group || '',
-      id === 'spoon' || id === 'opener' ? 'Home & Garden > Kitchen & Dining > Tableware' : 'Food, Beverages & Tobacco > Food Items > Seafood', 'LT:::10.00 EUR',
+      id === 'spoon' || id === 'opener' ? 'Home & Garden > Kitchen & Dining > Tableware' : 'Food, Beverages & Tobacco > Food Items > Seafood', 'LT:::' + eur(shipCents(id)),
     ].map(csv).join(','));
   }
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
