@@ -67,7 +67,7 @@ module.exports = async (req, res) => {
     for (const id of Object.keys(CATALOG)) {
       const base = id.split('-')[0], info = INFO[base] || {}, acc = id === 'spoon' || id === 'opener';
       rows.push([
-        id, CATALOG[id].name, info.d || CATALOG[id].name, SITE + '/#caviar', SITE + '/img/feed/' + info.img + '.jpg',
+        id, CATALOG[id].name, info.d || CATALOG[id].name, SITE + '/?utm_source=google&utm_medium=free_listings#caviar', SITE + '/img/feed/' + info.img + '.jpg',
         view[id] && view[id].status === 'out' ? 'out_of_stock' : 'in_stock', eur(CATALOG[id].cents), 'new',
         acc ? 'Farmers & Company' : 'Antonius Caviar', 'no', info.group || '',
         acc ? 'Home & Garden > Kitchen & Dining > Tableware' : 'Food, Beverages & Tobacco > Food Items > Seafood',
