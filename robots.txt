@@ -1,6 +1,7 @@
 User-agent: *
 Disallow: /admin.html
 Disallow: /b2b/
+Allow: /api/stock
 Disallow: /api/
 Disallow: /success.html
 Disallow: /dirva.html
