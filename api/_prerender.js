@@ -43,9 +43,9 @@ function fillTexts(html, dict, lang) {
 const LT_HEAD = {
   description: 'Švieži, nepasterizuoti ikrai „Siberian“ ir „Oscietra“ iš „Antonius Caviar“, nuo 45 €. Atvėsintus pristatome visoje Lietuvoje, o Vilniuje galite atsiimti nemokamai. Nemokamas pristatymas nuo 60 €.',
   promoDescription: 'Švieži, nepasterizuoti ikrai „Siberian“ ir „Oscietra“ iš „Antonius Caviar“, nuo 45 €. Užsisakykite iki gruodžio 28 d. (pirmadienio) 12 val. ir atvėsintus ikrus nemokamai pristatysime visoje Lietuvoje prieš Naujųjų metų išvakares. Vilniuje užsakymą galite atsiimti nemokamai.',
-  ogTitle: 'Juodieji eršketų ikrai Naujųjų metų stalui – „Antonius Caviar“',
+  ogTitle: 'Kasdienė prabanga – „Antonius Caviar“',
   ogDescription: 'Švieži ikrai „Siberian“ ir „Oscietra“ iš „Antonius Caviar“, nuo 45 €. Atvėsintus pristatome visoje Lietuvoje, nemokamai nuo 60 €.',
-  ogImageAlt: 'Atidaryta „Antonius Caviar“ ikrų skardinė Naujųjų metų stalui',
+  ogImageAlt: 'Atidaryta „Antonius Caviar“ ikrų skardinė',
   heroAlt: 'Atidaryta ikrų „Oscietra“ skardinė'
 };
 
@@ -67,8 +67,8 @@ function lithuanian(html = readIndex()) {
   s = setMeta(s, 'property', 'og:locale', 'lt_LT');
   s = setMeta(s, 'property', 'og:locale:alternate', 'en_GB');
   s = s.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}/lt">`);
-  s = s.replace('"@id":"https://caviar.farmersandcompany.lt/#webpage","url":"https://caviar.farmersandcompany.lt/","name":"Antonius Caviar for New Year’s Eve – delivered chilled in Lithuania"',
-    `"@id":"${SITE}/lt#webpage","url":"${SITE}/lt","inLanguage":"lt","name":"Juodieji eršketų ikrai Naujiesiems metams – pristatymas visoje Lietuvoje"`);
+  s = s.replace('"@id":"https://caviar.farmersandcompany.lt/#webpage","url":"https://caviar.farmersandcompany.lt/","name":"Sturgeon caviar – everyday luxury for your table"',
+    `"@id":"${SITE}/lt#webpage","url":"${SITE}/lt","inLanguage":"lt","name":"Juodieji eršketų ikrai – kasdienė prabanga jūsų stalui"`);
   s = s.replace('alt="Open tin of Antonius Oscietra 6* sturgeon caviar"', `alt="${escAttr(LT_HEAD.heroAlt)}"`);
   s = s.replace('data-lang="en" aria-pressed="true"', 'data-lang="en" aria-pressed="false"').replace('data-lang="lt" aria-pressed="false"', 'data-lang="lt" aria-pressed="true"');
   return s;
